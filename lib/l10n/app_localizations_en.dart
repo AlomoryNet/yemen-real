@@ -2321,6 +2321,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get set_notifications_hint => 'Shows in-app confirmations for reports, shared links and offline map downloads.';
 
   @override
+  String get set_demo_mode => 'Demo data';
+
+  @override
+  String get set_demo_mode_title => 'Show demo data';
+
+  @override
+  String get set_demo_mode_hint => 'Shows the sample catalogue and demo accounts instead of live data. Switching modes signs out first.';
+
+  @override
   String get set_reset_all_hint => 'Restores language, theme, display, location, notifications and currency choices.';
 
   @override

@@ -64,7 +64,7 @@ void main() {
   );
 
   test(
-    'empty live catalogue falls back to the same demo feeds as nearby/map',
+    'empty live catalogue stays empty unless the demo toggle is enabled',
     () async {
       final container = ProviderContainer(
         overrides: [
@@ -85,31 +85,15 @@ void main() {
         propertiesForRentProvider.future,
       );
 
-      expect(featuredPreview, isNotEmpty);
-      expect(featuredPreview.every((property) => property.isFeatured), isTrue);
-      expect(forSalePreview, isNotEmpty);
-      expect(
-        forSalePreview.every((p) => p.dealType == AppConstants.dealSale),
-        isTrue,
-      );
-      expect(forRentPreview, isNotEmpty);
-      expect(
-        forRentPreview.every((p) => p.dealType == AppConstants.dealRent),
-        isTrue,
-      );
+      // The stub repository returns no rows regardless of the demo flag, so
+      // the providers must not inject demo listings behind its back.
+      expect(featuredPreview, isEmpty);
+      expect(forSalePreview, isEmpty);
+      expect(forRentPreview, isEmpty);
 
-      expect(
-        await container.read(featuredCountProvider.future),
-        greaterThan(0),
-      );
-      expect(
-        await container.read(propertiesForSaleCountProvider.future),
-        greaterThan(0),
-      );
-      expect(
-        await container.read(propertiesForRentCountProvider.future),
-        greaterThan(0),
-      );
+      expect(await container.read(featuredCountProvider.future), 0);
+      expect(await container.read(propertiesForSaleCountProvider.future), 0);
+      expect(await container.read(propertiesForRentCountProvider.future), 0);
     },
   );
 

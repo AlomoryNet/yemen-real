@@ -33,8 +33,6 @@ import '../../../shared/widgets/map/user_location.dart';
 import '../../../core/theme/property_text_styles.dart';
 import '../../../shared/widgets/property_card.dart';
 import '../../../shared/widgets/property_filter_sheet.dart';
-import '../../../data/demo_properties_generator.dart';
-import '../../../services/supabase_service.dart';
 import '../services/map_cluster_service.dart';
 import 'map_screen_args.dart';
 import 'property_map_view.dart';
@@ -620,16 +618,6 @@ class _YemenMapScreenState extends ConsumerState<YemenMapView>
     return MapClusterService.getPropertyCoordinates(prop);
   }
 
-  /// All listings available to this screen (backend result or demo fallback).
-  List<Property> _allListings() {
-    final remote = ref.read(allMapPropertiesProvider).value;
-    if (remote != null && remote.isNotEmpty) return remote;
-    if (SupabaseService.demoProperties.isNotEmpty) {
-      return SupabaseService.demoProperties;
-    }
-    return DemoPropertiesGenerator.cachedDemoProperties;
-  }
-
   /// Frame the filtered listings so the map lands on their actual area instead
   /// of a governorate centroid that can leave every result outside the view.
   void _fitToFiltered(List<Property> filtered) {
@@ -915,14 +903,8 @@ class _YemenMapScreenState extends ConsumerState<YemenMapView>
       body: AppPageBody(
         child: propertiesAsync.when(
           data: (allProperties) {
-            final effectiveList = allProperties.isNotEmpty
-                ? allProperties
-                : SupabaseService.demoProperties.isNotEmpty
-                ? SupabaseService.demoProperties
-                : DemoPropertiesGenerator.cachedDemoProperties;
-
             final filteredProperties = filterMapProperties(
-              listings: effectiveList,
+              listings: allProperties,
               query: query,
               drawnPolygon: _drawnPolygon,
             );
@@ -933,7 +915,7 @@ class _YemenMapScreenState extends ConsumerState<YemenMapView>
               WidgetsBinding.instance.addPostFrameCallback((_) {
                 if (mounted) {
                   _fitToFiltered(filterMapProperties(
-                    listings: _allListings(),
+                    listings: allProperties,
                     query: ref.read(mapQueryProvider),
                     drawnPolygon: _drawnPolygon,
                   ));

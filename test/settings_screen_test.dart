@@ -128,4 +128,23 @@ void main() {
     expect(container.read(settingsProvider).currencyCode, 'YER');
     expect(find.text('إعادة تعيين جميع الإعدادات؟'), findsNothing);
   });
+
+  testWidgets('demo data toggle persists the preference', (tester) async {
+    final container = await readyContainer();
+    await tester.pumpWidget(_settingsApp(container));
+
+    final toggle = find.widgetWithText(
+      SwitchListTile,
+      'عرض البيانات التجريبية',
+    );
+    await tester.scrollUntilVisible(
+      toggle,
+      600,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+
+    expect(container.read(settingsProvider).showDemoData, isTrue);
+  });
 }

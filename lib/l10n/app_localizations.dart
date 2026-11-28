@@ -4703,6 +4703,24 @@ abstract class AppLocalizations {
   /// **'Shows in-app confirmations for reports, shared links and offline map downloads.'**
   String get set_notifications_hint;
 
+  /// No description provided for @set_demo_mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo data'**
+  String get set_demo_mode;
+
+  /// No description provided for @set_demo_mode_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Show demo data'**
+  String get set_demo_mode_title;
+
+  /// No description provided for @set_demo_mode_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows the sample catalogue and demo accounts instead of live data. Switching modes signs out first.'**
+  String get set_demo_mode_hint;
+
   /// No description provided for @set_reset_all_hint.
   ///
   /// In en, this message translates to:

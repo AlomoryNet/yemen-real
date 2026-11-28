@@ -218,7 +218,22 @@ Living roadmap. Update as items are completed. Full change history stays in `AGE
         note was switched to theme-aware `warningFill`/`warningInk` (13sp) after
         it proved hard to read in dark mode. Temporary user/listing/requests
         were deleted and the protected account remains.
-      - First-run onboarding: location permission + city selection.
+      - [x] Real-data default + demo toggle (2026-11-29): removed every
+        provider/UI fallback that injected the 440-listing demo catalogue while
+        real Supabase credentials were configured. Home previews/counts, nearby,
+        `/map` and property detail now come only from the repository, which
+        serves demo data solely when the new Settings → Demo data toggle is on
+        (or when credentials are absent). Added a runtime override in
+        `AppConfig`, an idempotent `SupabaseService.ensureDemoData()`, mode-safe
+        sign-out, cached-provider invalidation and demo detail-ID resolution.
+        `flutter analyze` clean, `flutter test` 196/196; USB `ZY22G4C24N`
+        verified real-empty Home and `/map` → demo enabled (20 nearby listings,
+        20 map results and a demo card opening its detail page) → demo disabled
+        back to real-empty Home/map. A fresh `flutter run` confirmed the setting
+        stays off across reinstall; DTD reported no runtime errors.
+      - First-run onboarding: location permission + city selection. Deferred
+        (2026-11-29): first-run location consent and Settings retry already
+        exist; explicit city selection still needs design and implementation.
       - Offline cache of viewed properties + favorites (Hive).
 
 - [ ] **Quality / DX**

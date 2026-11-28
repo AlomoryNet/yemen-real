@@ -473,6 +473,7 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
       }
 
       ref.refresh(searchPropertiesProvider);
+      ref.refresh(allMapPropertiesProvider);
       ref.refresh(featuredPropertiesProvider);
       ref.refresh(propertiesForSaleProvider);
       ref.refresh(propertiesForRentProvider);

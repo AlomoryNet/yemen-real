@@ -6,7 +6,6 @@ import 'package:yemen_real_estate_portal/features/home/presentation/home_nearby_
 import 'package:yemen_real_estate_portal/models/property.dart';
 import 'package:yemen_real_estate_portal/providers/home_nearby_properties_provider.dart';
 import 'package:yemen_real_estate_portal/providers/property_provider.dart';
-import 'package:yemen_real_estate_portal/services/supabase_service.dart';
 
 Property _property(
   String id, {
@@ -54,17 +53,16 @@ void main() {
     expect(result.map((property) => property.id).toList(), ['nearer', 'near']);
   });
 
-  test('nearbyPropertiesProvider caches the scan until its inputs change', () {
-    final original = SupabaseService.demoProperties;
-    SupabaseService.demoProperties = [
-      _property('near', latitude: 13.9767, longitude: 44.1833),
-    ];
-    addTearDown(() => SupabaseService.demoProperties = original);
-
+  test('nearbyPropertiesProvider caches the scan until its inputs change', () async {
     final container = ProviderContainer(
       overrides: [
         homeCenterProvider.overrideWith((ref) => ibb),
         homeSearchRadiusProvider.overrideWithValue(25),
+        allMapPropertiesProvider.overrideWith(
+          (ref) async => [
+            _property('near', latitude: 13.9767, longitude: 44.1833),
+          ],
+        ),
         featuredPropertiesProvider.overrideWith((ref) async => const []),
         propertiesForSaleProvider.overrideWith((ref) async => const []),
         propertiesForRentProvider.overrideWith((ref) async => const []),
@@ -72,6 +70,9 @@ void main() {
     );
     addTearDown(container.dispose);
 
+    // The nearby provider watches the cached AsyncValue, so resolve the stub
+    // before reading it for the first time.
+    await container.read(allMapPropertiesProvider.future);
     final first = container.read(nearbyPropertiesProvider);
     expect(first, hasLength(1));
     expect(identical(first, container.read(nearbyPropertiesProvider)), isTrue);

@@ -18,6 +18,7 @@ import '../core/l10n/app_labels_en.dart';
 class SupabaseService {
   static SupabaseClient? _client;
   static bool _initialized = false;
+  static bool _demoDataInitialized = false;
 
   static SupabaseClient? get client => _client;
   static bool get isInitialized => _initialized;
@@ -27,7 +28,7 @@ class SupabaseService {
       debugPrint(
         'Running in Demo Mode. Supabase credentials not set or using placeholder.',
       );
-      _initDemoData();
+      ensureDemoData();
       return;
     }
 
@@ -47,7 +48,7 @@ class SupabaseService {
       debugPrint(
         'Supabase initialization failed: $e. Falling back to Demo Mode.',
       );
-      _initDemoData();
+      ensureDemoData();
     }
   }
 
@@ -66,7 +67,16 @@ class SupabaseService {
   static UserProfile? demoCurrentUser;
   static List<UserProfile> demoUsers = [];
 
-  static void _initDemoData() {
+  /// Clear an in-memory demo session when the Settings toggle is switched off.
+  static void clearDemoSession() {
+    demoCurrentUser = null;
+  }
+
+  /// Populate the in-memory demo stores once. Safe to call when the Settings
+  /// demo toggle is enabled after the real Supabase client has already started.
+  static void ensureDemoData() {
+    if (_demoDataInitialized) return;
+    _demoDataInitialized = true;
     demoCurrentUser = null;
     demoUsers = [
       UserProfile(

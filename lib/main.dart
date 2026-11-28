@@ -16,6 +16,7 @@ import 'core/utils/property_links.dart';
 import 'core/theme/app_theme.dart';
 import 'l10n/app_localizations.dart';
 import 'providers/auth_provider.dart' hide AuthState;
+import 'providers/demo_mode_provider.dart';
 import 'providers/settings_provider.dart';
 import 'services/map_offline_service.dart';
 import 'services/supabase_service.dart';
@@ -190,6 +191,9 @@ class _YemenRealEstateAppState extends ConsumerState<YemenRealEstateApp>
 
   @override
   Widget build(BuildContext context) {
+    // Applies the persisted demo toggle to the repositories and keeps its
+    // cached results in sync for the whole app.
+    ref.watch(demoModeSyncProvider);
     final settings = ref.watch(settingsProvider);
     // Mirror locale for data-layer helpers that have no BuildContext.
     AppLocale.current = settings.locale;

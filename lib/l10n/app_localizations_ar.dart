@@ -2321,6 +2321,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get set_notifications_hint => 'يعرض تأكيدات داخل التطبيق للبلاغات وروابط المشاركة وتنزيل الخرائط دون اتصال.';
 
   @override
+  String get set_demo_mode => 'البيانات التجريبية';
+
+  @override
+  String get set_demo_mode_title => 'عرض البيانات التجريبية';
+
+  @override
+  String get set_demo_mode_hint => 'يعرض العقارات والحسابات التجريبية بدلًا من البيانات الحية، ويتم تسجيل الخروج عند التبديل بين الوضعين.';
+
+  @override
   String get set_reset_all_hint => 'يعيد اللغة والمظهر والعرض والموقع والإشعارات والعملة إلى الإعدادات الافتراضية.';
 
   @override

@@ -328,6 +328,30 @@ class SettingsScreen extends ConsumerWidget {
               ),
 
               const SizedBox(height: 20),
+              _sectionHeader(Icons.science_outlined, l10n.set_demo_mode),
+              Card(
+                child: SwitchListTile(
+                  secondary: Icon(
+                    Icons.science_outlined,
+                    color: AppColors.primaryInk,
+                  ),
+                  title: Text(
+                    l10n.set_demo_mode_title,
+                    style: AppFonts.cairo(fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: Text(
+                    l10n.set_demo_mode_hint,
+                    style: AppFonts.cairo(
+                      fontSize: 11.5,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                  value: settings.showDemoData,
+                  onChanged: (v) => notifier.setShowDemoData(v),
+                ),
+              ),
+
+              const SizedBox(height: 20),
               _sectionHeader(Icons.attach_money_rounded, l10n.set_currency),
               Card(
                 child: Column(

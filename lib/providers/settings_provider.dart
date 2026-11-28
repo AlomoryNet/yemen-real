@@ -22,6 +22,7 @@ class SettingsState {
   final String distanceUnit; // 'km' | 'miles'
   final String textSize; // 'small' | 'medium' | 'large'
   final String defaultMapView; // 'list' | 'map'
+  final bool showDemoData; // presentation-only demo catalogue / accounts
 
   const SettingsState({
     this.locale = const Locale('ar', 'YE'),
@@ -39,6 +40,7 @@ class SettingsState {
     this.distanceUnit = 'km',
     this.textSize = 'medium',
     this.defaultMapView = 'map',
+    this.showDemoData = false,
   });
 
   SettingsState copyWith({
@@ -57,6 +59,7 @@ class SettingsState {
     String? distanceUnit,
     String? textSize,
     String? defaultMapView,
+    bool? showDemoData,
   }) {
     return SettingsState(
       locale: locale ?? this.locale,
@@ -74,6 +77,7 @@ class SettingsState {
       distanceUnit: distanceUnit ?? this.distanceUnit,
       textSize: textSize ?? this.textSize,
       defaultMapView: defaultMapView ?? this.defaultMapView,
+      showDemoData: showDemoData ?? this.showDemoData,
     );
   }
 
@@ -119,6 +123,7 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
   static const _kDistanceUnit = 'settings_distance_unit';
   static const _kTextSize = 'settings_text_size';
   static const _kDefaultMapView = 'settings_default_map_view';
+  static const _kShowDemoData = 'settings_show_demo_data';
 
   Future<void> _load() async {
     try {
@@ -149,6 +154,7 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
         distanceUnit: prefs.getString(_kDistanceUnit) ?? 'km',
         textSize: prefs.getString(_kTextSize) ?? 'medium',
         defaultMapView: prefs.getString(_kDefaultMapView) ?? 'map',
+        showDemoData: prefs.getBool(_kShowDemoData) ?? false,
       );
     } catch (_) {
       // use defaults when prefs unavailable
@@ -258,6 +264,12 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
     await prefs.setString(_kDefaultMapView, view);
   }
 
+  Future<void> setShowDemoData(bool enabled) async {
+    state = state.copyWith(showDemoData: enabled);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_kShowDemoData, enabled);
+  }
+
   Future<void> setSearchRadius(double radius) async {
     state = state.copyWith(searchRadiusKm: radius);
     final prefs = await SharedPreferences.getInstance();
@@ -317,6 +329,7 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
       _kDistanceUnit,
       _kTextSize,
       _kDefaultMapView,
+      _kShowDemoData,
     ]) {
       await prefs.remove(key);
     }

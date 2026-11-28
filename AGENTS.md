@@ -79,6 +79,27 @@ flutter test      → suite (last known: 173 tests)
 ```
 
 ## Status - latest
+- Real-data default + Settings demo toggle (uncommitted, 2026-11-29): removed
+  every provider/UI fallback that injected the 440-listing demo catalogue while
+  real Supabase credentials are configured. Home previews/counts, nearby, `/map`
+  and property detail now go through the repository, which serves demo data only
+  when Settings → Demo data → `Show demo data` is on (or credentials are absent,
+  so builds without `.env` still boot into a usable demo). `AppConfig` gained a
+  tri-state runtime override (`true`/`null`; `false` is not persisted), the
+  persisted `SettingsState.showDemoData` defaults to `false`, and the new
+  `demoModeSyncProvider` (watched in `main.dart`) signs out before flipping
+  modes, seeds/clears demo stores via idempotent
+  `SupabaseService.ensureDemoData()`/`clearDemoSession()`, and invalidates lazy
+  cached providers without instantiating eager admin paginators. Detail lookup
+  resolves demo IDs from both mutable and generated catalogues, and admin
+  approval/add-edit now refresh `allMapPropertiesProvider` too. Added
+  `set_demo_mode*` keys to both ARBs and regenerated l10n. `flutter analyze`
+  clean, `flutter test` 196/196; a tracked-file audit found no real credentials,
+  keys or project URLs (only redacted/placeholder examples). USB
+  `ZY22G4C24N`: real-empty Home (0 nearby) and `/map` (0 results) → enabled demo
+  (20 nearby, 20 map results, demo card opened its detail page) → disabled demo
+  back to real-empty Home/map. A fresh install kept the setting off; DTD
+  reported no runtime errors. `TODO.md` updated; no commit/push made.
 - Rental-request visit scheduling (uncommitted, 2026-11-28): added a distinct
   `scheduled_visit_at TIMESTAMPTZ` field (not the move-in date) via
   `supabase/migrations/20261128_rental_request_visits.sql` (also folded into

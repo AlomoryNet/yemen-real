@@ -385,6 +385,7 @@ class _AdminPendingPropertyCardState
       ref.refresh(adminStatsProvider);
       ref.refresh(searchPropertiesProvider);
       ref.refresh(allMapPropertiesProvider);
+      ref.refresh(featuredPropertiesProvider);
       ref.refresh(propertiesForSaleProvider);
       ref.refresh(propertiesForRentProvider);
 
@@ -484,6 +485,9 @@ class _AdminPendingPropertyCardState
         ref.refresh(adminStatsProvider);
         ref.refresh(searchPropertiesProvider);
         ref.refresh(allMapPropertiesProvider);
+        ref.refresh(featuredPropertiesProvider);
+        ref.refresh(propertiesForSaleProvider);
+        ref.refresh(propertiesForRentProvider);
 
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(

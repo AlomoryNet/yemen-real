@@ -1,11 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart' as latlong;
 
-import '../data/demo_properties_generator.dart';
 import '../features/home/presentation/home_nearby_calculator.dart';
 import '../models/property.dart';
 import '../services/device_location_service.dart';
-import '../services/supabase_service.dart';
 import 'property_provider.dart';
 import 'settings_provider.dart';
 
@@ -26,16 +24,16 @@ final homeSearchRadiusProvider = Provider<double>(
 /// work off `HomeScreen.build`, which previously repeated it on every rebuild.
 final nearbyPropertiesProvider = Provider<List<Property>>((ref) {
   // Subscribing to the dashboard feeds invalidates the cached result after an
-  // add/edit/refresh without adding any new network requests.
+  // add/edit/refresh. The listing source itself comes from the repository via
+  // allMapPropertiesProvider, so real mode with an empty backend shows nothing.
   ref.watch(featuredPropertiesProvider);
   ref.watch(propertiesForSaleProvider);
   ref.watch(propertiesForRentProvider);
+  final allListings = ref.watch(allMapPropertiesProvider).valueOrNull;
 
   final center = ref.watch(homeCenterProvider);
   final radiusKm = ref.watch(homeSearchRadiusProvider);
-  final listings = SupabaseService.demoProperties.isNotEmpty
-      ? SupabaseService.demoProperties
-      : DemoPropertiesGenerator.cachedDemoProperties;
+  final listings = allListings ?? const <Property>[];
 
   return computeNearbyProperties(
     listings: listings,

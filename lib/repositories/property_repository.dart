@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../config/app_config.dart';
 import '../core/constants/app_constants.dart';
+import '../data/demo_properties_generator.dart';
 import '../core/exceptions/app_exception.dart';
 import '../models/property.dart';
 import '../models/property_image.dart';
@@ -194,11 +195,18 @@ class PropertyRepository {
   /// Get property details by ID
   Future<Property> getPropertyById(String id) async {
     if (AppConfig.isDemoMode || _client == null) {
-      final prop = SupabaseService.demoProperties.firstWhere(
-        (p) => p.id == id,
-        orElse: () => throw AppException(tr.sys_property_not_found),
-      );
-      return prop;
+      // Cards rendered from either demo source must open in demo mode, even if
+      // the mutable demo store has not been seeded yet.
+      final sources = <List<Property>>[
+        SupabaseService.demoProperties,
+        DemoPropertiesGenerator.cachedDemoProperties,
+      ];
+      for (final source in sources) {
+        for (final prop in source) {
+          if (prop.id == id) return prop;
+        }
+      }
+      throw AppException(tr.sys_property_not_found);
     }
 
     try {
