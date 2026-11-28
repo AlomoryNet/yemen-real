@@ -79,7 +79,8 @@ flutter test      → suite (last known: 173 tests)
 ```
 
 ## Status - latest
-- Real-data default + Settings demo toggle (uncommitted, 2026-11-29): removed
+- Real-data default + Settings demo toggle (commit `09729ec`, pushed
+  2026-11-29): removed
   every provider/UI fallback that injected the 440-listing demo catalogue while
   real Supabase credentials are configured. Home previews/counts, nearby, `/map`
   and property detail now go through the repository, which serves demo data only
@@ -99,7 +100,7 @@ flutter test      → suite (last known: 173 tests)
   `ZY22G4C24N`: real-empty Home (0 nearby) and `/map` (0 results) → enabled demo
   (20 nearby, 20 map results, demo card opened its detail page) → disabled demo
   back to real-empty Home/map. A fresh install kept the setting off; DTD
-  reported no runtime errors. `TODO.md` updated; no commit/push made.
+  reported no runtime errors. `TODO.md` updated.
 - Rental-request visit scheduling (uncommitted, 2026-11-28): added a distinct
   `scheduled_visit_at TIMESTAMPTZ` field (not the move-in date) via
   `supabase/migrations/20261128_rental_request_visits.sql` (also folded into
