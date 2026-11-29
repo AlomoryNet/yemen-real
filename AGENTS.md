@@ -85,10 +85,24 @@ demo/offline fallback (DemoPropertiesGenerator). State: Riverpod. Routing: GoRou
 ```
 flutter analyze   → expect "No issues found!"
 flutter run -d ZY22G4C24N   (USB, preferred)
-flutter test      → suite (last known: 206 tests)
+flutter test      → suite (last known: 218 tests)
 ```
 
 ## Status - latest
+- Local Quality/DX test hardening (pushed 2026-11-30): added widget
+  regressions for all four `PropertyCard` layouts, shared filter-sheet
+  Reset/Save behaviour and `AdminPagedList` prefix/external paging/loading
+  states (`test/property_card_layouts_test.dart`,
+  `test/property_filter_sheet_behavior_test.dart`,
+  `test/admin_paged_list_widget_test.dart`). Added three golden regressions
+  (`test/golden_screens_test.dart` + `test/goldens/`) for the Arabic home shell
+  in light/dark and the English advanced filter sheet; the Cairo font is loaded
+  explicitly in the golden test so narrow widths do not falsely overflow with
+  the test font. `flutter analyze` clean, `flutter test` 218/218. Pushed to
+  `origin/main`; no external or device action was taken.
+- Docs commit `cdf90e4` pushed to `origin/main` (2026-11-30): records the pushed
+  identity/App Links batch and the Cloudflare verification status in `TODO.md`
+  and this file. No source or dependency changes in that commit.
 - Commit `1a9de94` pushed to `origin/main` (2026-11-30): includes the unified
   identity/App Links app-side work, M3 palette/systemic contrast + link-host
   hardening, the password-reset redirect regression, web/native labels and the

@@ -4,6 +4,13 @@ Living roadmap. Update as items are completed. Full change history stays in `AGE
 
 ## Next up
 
+- [x] **Local Quality/DX test hardening (2026-11-30, pushed)** — added
+      widget regressions for all four `PropertyCard` layouts, filter-sheet
+      Reset/Save behaviour and `AdminPagedList` prefix/external paging/loading
+      states, plus three golden regressions (Arabic home shell light/dark and
+      English advanced filter sheet). Golden tests load the bundled Cairo font
+      explicitly so narrow widths use real metrics. `flutter analyze` clean,
+      `flutter test` 218/218. Pushed to `origin/main`; no external/device action.
 - [x] **Identity/link/theme batch pushed (2026-11-30)** — commit `1a9de94`
       pushed to `origin/main`. Includes unified `Estate Portal` /
       `البوابة العقارية` identity, Android App Links app-side readiness,
