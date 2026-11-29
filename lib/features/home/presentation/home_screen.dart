@@ -18,6 +18,7 @@ import '../../../shared/widgets/app_drawer.dart';
 import '../../../shared/widgets/app_footer.dart';
 import '../../../shared/widgets/app_header.dart';
 import '../../../shared/widgets/app_page_body.dart';
+import '../../../shared/widgets/city_selection_sheet.dart';
 import '../../../shared/widgets/property_category_section.dart';
 import '../../../shared/widgets/property_filter_sheet.dart';
 import '../../map/presentation/map_screen_args.dart';
@@ -45,7 +46,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     // this State. Capture the notifiers via `ref.read` here (safe in initState)
     // instead of touching `ref` or inherited widgets after the async gaps.
     final settingsNotifier = ref.read(settingsProvider.notifier);
-    final settings = ref.read(settingsProvider);
     final centerNotifier = ref.read(homeCenterProvider.notifier);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       // Keep the first interactive frame free of plugin work. On the USB test
@@ -53,36 +53,65 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       // input focus and triggered an ANR; a short delay keeps the first-run
       // prompt while letting the window settle first.
       await Future<void>.delayed(const Duration(seconds: 2));
-      await _requestLocationOnFirstRun(
-        settings,
-        settingsNotifier,
-        centerNotifier,
-      );
+      await settingsNotifier.loaded;
+      await _requestLocationOnFirstRun(settingsNotifier, centerNotifier);
     });
   }
 
-  /// Ask once on the first dashboard visit. If the user denies it, Settings
-  /// keeps an explicit retry action — we never nag on every rebuild.
+  /// Ask once on the first dashboard visit, then confirm the city scope.
+  /// A denied permission still lets the user choose a city manually; Settings
+  /// keeps the explicit permission retry, so we never nag on every rebuild.
   Future<void> _requestLocationOnFirstRun(
-    SettingsState settings,
     SettingsNotifier settingsNotifier,
     StateController<latlong.LatLng> centerNotifier,
   ) async {
     if (!mounted) return;
-    // A denial is still a completed first-run prompt — Settings owns retry.
+    final settings = ref.read(settingsProvider);
+    centerNotifier.state = _centerForCity(settings.selectedGovernorate);
     if (settings.locationPromptShown) return;
 
-    // Ask first, then persist the "shown" flag: no SharedPreferences write
-    // competes with the OS permission dialog or the first frame.
+    // Ask before touching SharedPreferences so no write competes with the OS
+    // permission dialog. The "shown" flag is persisted after city confirmation.
     final result = await DeviceLocationService.requestLocation();
-    await settingsNotifier.markLocationPromptShown();
-    if (!result.granted || result.position == null) return;
-    await settingsNotifier.setLocation(
-      result.position!.latitude,
-      result.position!.longitude,
-    );
     if (!mounted) return;
-    centerNotifier.state = result.position!;
+
+    final detectedGovernorate = result.granted && result.position != null
+        ? AppConstants.getNearestGovernorate(
+            result.position!.latitude,
+            result.position!.longitude,
+          )
+        : null;
+    final current = ref.read(settingsProvider);
+    final selection = await showCitySelectionSheet(
+      context: context,
+      initial: CitySelection(
+        governorate: detectedGovernorate ?? current.selectedGovernorate,
+        district: detectedGovernorate != null ? '' : current.selectedDistrict,
+      ),
+    );
+    if (!mounted || selection == null) return;
+
+    await settingsNotifier.setCity(
+      selection.governorate,
+      district: selection.district,
+    );
+    if (result.granted && result.position != null) {
+      await settingsNotifier.setLocation(
+        result.position!.latitude,
+        result.position!.longitude,
+      );
+      if (mounted) centerNotifier.state = result.position!;
+    } else {
+      await settingsNotifier.markLocationPromptShown();
+      if (mounted) {
+        centerNotifier.state = _centerForCity(selection.governorate);
+      }
+    }
+  }
+
+  latlong.LatLng _centerForCity(String governorate) {
+    final coords = AppConstants.getCoordinatesForGovernorate(governorate);
+    return latlong.LatLng(coords.$1, coords.$2);
   }
 
   void _onSearchSubmit() {

@@ -115,7 +115,7 @@ class DashboardFilterNotifier extends StateNotifier<DashboardFilterState> {
 
 final dashboardFilterProvider =
     StateNotifierProvider<DashboardFilterNotifier, DashboardFilterState>((ref) {
-  final notifier = DashboardFilterNotifier();
-  ref.onDispose(notifier.dispose);
-  return notifier;
-});
+      // StateNotifierProvider already disposes the notifier. Adding an explicit
+      // ref.onDispose(notifier.dispose) double-disposes its TextEditingController.
+      return DashboardFilterNotifier();
+    });

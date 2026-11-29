@@ -16,6 +16,8 @@ class SettingsState {
   final bool locationPromptShown;
   final double? latitude;
   final double? longitude;
+  final String selectedGovernorate; // canonical Arabic governorate key
+  final String selectedDistrict; // empty = all districts
   final String currencyCode; // 'YER' | 'SAR' | 'USD'
   final double usdToYerRate; // display-only reference rate, user-editable
   final double sarToYerRate;
@@ -34,6 +36,8 @@ class SettingsState {
     this.locationPromptShown = false,
     this.latitude,
     this.longitude,
+    this.selectedGovernorate = 'إب',
+    this.selectedDistrict = '',
     this.currencyCode = 'YER',
     this.usdToYerRate = CurrencyRates.defaultUsdToYer,
     this.sarToYerRate = CurrencyRates.defaultSarToYer,
@@ -53,6 +57,8 @@ class SettingsState {
     bool? locationPromptShown,
     double? latitude,
     double? longitude,
+    String? selectedGovernorate,
+    String? selectedDistrict,
     String? currencyCode,
     double? usdToYerRate,
     double? sarToYerRate,
@@ -71,6 +77,8 @@ class SettingsState {
       locationPromptShown: locationPromptShown ?? this.locationPromptShown,
       latitude: latitude ?? this.latitude,
       longitude: longitude ?? this.longitude,
+      selectedGovernorate: selectedGovernorate ?? this.selectedGovernorate,
+      selectedDistrict: selectedDistrict ?? this.selectedDistrict,
       currencyCode: currencyCode ?? this.currencyCode,
       usdToYerRate: usdToYerRate ?? this.usdToYerRate,
       sarToYerRate: sarToYerRate ?? this.sarToYerRate,
@@ -89,15 +97,12 @@ class SettingsState {
   };
 
   /// Radius values stay stored in kilometres; convert only for display.
-  double displayDistance(num kilometers) => distanceUnit == 'miles'
-      ? kilometers / 1.609344
-      : kilometers.toDouble();
+  double displayDistance(num kilometers) =>
+      distanceUnit == 'miles' ? kilometers / 1.609344 : kilometers.toDouble();
 
   /// Reference rates entered in Settings, never fetched from a network.
-  CurrencyRates get currencyRates => CurrencyRates(
-    usdToYer: usdToYerRate,
-    sarToYer: sarToYerRate,
-  );
+  CurrencyRates get currencyRates =>
+      CurrencyRates(usdToYer: usdToYerRate, sarToYer: sarToYerRate);
 }
 
 class SettingsNotifier extends StateNotifier<SettingsState> {
@@ -117,6 +122,8 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
   static const _kLocationPrompt = 'settings_location_prompt_shown';
   static const _kLatitude = 'settings_latitude';
   static const _kLongitude = 'settings_longitude';
+  static const _kGovernorate = 'settings_governorate';
+  static const _kDistrict = 'settings_district';
   static const _kCurrency = 'settings_currency';
   static const _kUsdRate = 'settings_usd_to_yer_rate';
   static const _kSarRate = 'settings_sar_to_yer_rate';
@@ -142,6 +149,11 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
         locationPromptShown: prefs.getBool(_kLocationPrompt) ?? false,
         latitude: prefs.getDouble(_kLatitude),
         longitude: prefs.getDouble(_kLongitude),
+        selectedGovernorate:
+            prefs.getString(_kGovernorate)?.trim().isNotEmpty == true
+            ? prefs.getString(_kGovernorate)!.trim()
+            : 'إب',
+        selectedDistrict: prefs.getString(_kDistrict)?.trim() ?? '',
         currencyCode: prefs.getString(_kCurrency) ?? 'YER',
         usdToYerRate: CurrencyRates.sanitize(
           prefs.getDouble(_kUsdRate) ?? CurrencyRates.defaultUsdToYer,
@@ -296,6 +308,20 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
     await prefs.setBool(_kLocationPrompt, true);
   }
 
+  /// Persists the city chosen in first-run onboarding or Settings.
+  Future<void> setCity(String governorate, {String district = ''}) async {
+    final gov = governorate.trim().isEmpty ? 'إب' : governorate.trim();
+    final city = district.trim();
+    state = state.copyWith(selectedGovernorate: gov, selectedDistrict: city);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_kGovernorate, gov);
+    if (city.isEmpty) {
+      await prefs.remove(_kDistrict);
+    } else {
+      await prefs.setString(_kDistrict, city);
+    }
+  }
+
   /// Settings → reset location (prompts again on the next dashboard visit).
   Future<void> resetLocation() async {
     state = state.copyWith(
@@ -323,6 +349,8 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
       _kLocationPrompt,
       _kLatitude,
       _kLongitude,
+      _kGovernorate,
+      _kDistrict,
       _kCurrency,
       _kUsdRate,
       _kSarRate,
@@ -336,7 +364,8 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
   }
 }
 
-final settingsProvider =
-    StateNotifierProvider<SettingsNotifier, SettingsState>((ref) {
-  return SettingsNotifier();
-});
+final settingsProvider = StateNotifierProvider<SettingsNotifier, SettingsState>(
+  (ref) {
+    return SettingsNotifier();
+  },
+);

@@ -93,9 +93,7 @@ class _YemenMapScreenScopeState extends ConsumerState<YemenMapScreen> {
   Widget build(BuildContext context) {
     return ProviderScope(
       overrides: [
-        mapQueryProvider.overrideWith(
-          (_) => MapQueryNotifier(_initialQuery),
-        ),
+        mapQueryProvider.overrideWith((_) => MapQueryNotifier(_initialQuery)),
       ],
       child: YemenMapView(
         initialListView: widget.initialListView,
@@ -370,7 +368,11 @@ class _YemenMapScreenState extends ConsumerState<YemenMapView>
         settings.latitude != null && settings.longitude != null
         ? LatLng(settings.latitude!, settings.longitude!)
         : _ibbCenter;
-    final defaultGovernorate = _governorateForLocation(storedLocation);
+    final savedCity = settings.selectedGovernorate.trim();
+    final defaultGovernorate = savedCity.isEmpty
+        ? _governorateForLocation(storedLocation)
+        : _governorateForName(savedCity) ??
+              _governorateForLocation(storedLocation);
 
     final view = incoming != null
         ? (incoming.initialListView ? MapViewMode.list : MapViewMode.map)
@@ -428,7 +430,11 @@ class _YemenMapScreenState extends ConsumerState<YemenMapView>
         settings.latitude != null && settings.longitude != null
         ? LatLng(settings.latitude!, settings.longitude!)
         : _ibbCenter;
-    final defaultGovernorate = _governorateForLocation(storedLocation);
+    final savedCity = settings.selectedGovernorate.trim();
+    final defaultGovernorate = savedCity.isEmpty
+        ? _governorateForLocation(storedLocation)
+        : _governorateForName(savedCity) ??
+              _governorateForLocation(storedLocation);
 
     if (seed.governorate != null) {
       final gov = _governorateForName(seed.governorate!) ?? defaultGovernorate;
@@ -496,7 +502,10 @@ class _YemenMapScreenState extends ConsumerState<YemenMapView>
       return;
     }
 
-    final governorate = _governorateForLocation(location);
+    final savedCity = ref.read(settingsProvider).selectedGovernorate.trim();
+    final governorate = savedCity.isEmpty
+        ? _governorateForLocation(location)
+        : _governorateForName(savedCity) ?? _governorateForLocation(location);
     setState(() {
       _initialFocus = LatLng(governorate.latitude, governorate.longitude);
       _initialZoom = governorate.defaultZoom;
@@ -533,9 +542,9 @@ class _YemenMapScreenState extends ConsumerState<YemenMapView>
     final governorate = _governorateForLocation(position);
     if (query.governorate != governorate.name) {
       _skipNextQueryFit = true;
-      ref.read(mapQueryProvider.notifier).update(
-            (current) => current.copyWith(governorate: governorate.name),
-          );
+      ref
+          .read(mapQueryProvider.notifier)
+          .update((current) => current.copyWith(governorate: governorate.name));
     }
 
     setState(() {
@@ -622,12 +631,15 @@ class _YemenMapScreenState extends ConsumerState<YemenMapView>
   /// of a governorate centroid that can leave every result outside the view.
   void _fitToFiltered(List<Property> filtered) {
     if (filtered.isEmpty || !mounted) return;
-    final points = filtered.map((p) {
-      final coords = _getPropertyCoords(p);
-      return LatLng(coords.$1, coords.$2);
-    }).where((point) {
-      return point.latitude.isFinite && point.longitude.isFinite;
-    }).toList();
+    final points = filtered
+        .map((p) {
+          final coords = _getPropertyCoords(p);
+          return LatLng(coords.$1, coords.$2);
+        })
+        .where((point) {
+          return point.latitude.isFinite && point.longitude.isFinite;
+        })
+        .toList();
     if (points.isEmpty) return;
 
     var minLat = points.map((p) => p.latitude).reduce(math.min);
@@ -814,11 +826,9 @@ class _YemenMapScreenState extends ConsumerState<YemenMapView>
     final name = result.name.trim();
     if (name.isEmpty) return;
 
-    final created = await ref.read(savedSearchesProvider.notifier).addSavedSearch(
-          name: name,
-          query: query,
-          notify: result.notify,
-        );
+    final created = await ref
+        .read(savedSearchesProvider.notifier)
+        .addSavedSearch(name: name, query: query, notify: result.notify);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -914,11 +924,13 @@ class _YemenMapScreenState extends ConsumerState<YemenMapView>
               _pendingFitToFiltered = false;
               WidgetsBinding.instance.addPostFrameCallback((_) {
                 if (mounted) {
-                  _fitToFiltered(filterMapProperties(
-                    listings: allProperties,
-                    query: ref.read(mapQueryProvider),
-                    drawnPolygon: _drawnPolygon,
-                  ));
+                  _fitToFiltered(
+                    filterMapProperties(
+                      listings: allProperties,
+                      query: ref.read(mapQueryProvider),
+                      drawnPolygon: _drawnPolygon,
+                    ),
+                  );
                 }
               });
             }
@@ -1299,8 +1311,12 @@ class _YemenMapScreenState extends ConsumerState<YemenMapView>
                         ),
                         onPressed: () {
                           final showingList = isListView;
-                          ref.read(mapQueryProvider.notifier).setView(
-                                showingList ? MapViewMode.map : MapViewMode.list,
+                          ref
+                              .read(mapQueryProvider.notifier)
+                              .setView(
+                                showingList
+                                    ? MapViewMode.map
+                                    : MapViewMode.list,
                               );
                           if (showingList) _requestFitToFiltered();
                         },
@@ -1591,14 +1607,17 @@ class _YemenMapScreenState extends ConsumerState<YemenMapView>
     }
 
     if (query.onlyFeatured) {
-      add(context.l10n.sh_property_featured, (q) => q.copyWith(onlyFeatured: false));
+      add(
+        context.l10n.sh_property_featured,
+        (q) => q.copyWith(onlyFeatured: false),
+      );
     }
 
     if (query.nearbyCenter != null && query.radiusKm != null) {
-      add(context.l10n.near_you, (q) => q.copyWith(
-            nearbyCenter: null,
-            radiusKm: null,
-          ));
+      add(
+        context.l10n.near_you,
+        (q) => q.copyWith(nearbyCenter: null, radiusKm: null),
+      );
     }
 
     if (query.dealType.isNotEmpty) {
@@ -1611,27 +1630,31 @@ class _YemenMapScreenState extends ConsumerState<YemenMapView>
     }
 
     if (query.propertyTypeId != null && query.propertyTypeId!.isNotEmpty) {
-      add(_propertyTypeLabel(query.propertyTypeId!), (q) => q.copyWith(
-            propertyTypeId: null,
-          ));
+      add(
+        _propertyTypeLabel(query.propertyTypeId!),
+        (q) => q.copyWith(propertyTypeId: null),
+      );
     }
 
     if (query.governorate != null && query.governorate!.isNotEmpty) {
-      add(AppConstants.getGovernorateNameAr(query.governorate!), (q) => q.copyWith(
-            governorate: null,
-          ));
+      add(
+        AppConstants.getGovernorateNameAr(query.governorate!),
+        (q) => q.copyWith(governorate: null),
+      );
     }
 
     if (query.district != null && query.district!.isNotEmpty) {
-      add(AppConstants.getDistrictNameAr(query.district!), (q) => q.copyWith(
-            district: null,
-          ));
+      add(
+        AppConstants.getDistrictNameAr(query.district!),
+        (q) => q.copyWith(district: null),
+      );
     }
 
     if (query.minBedrooms != null) {
-      add('${query.minBedrooms} ${context.l10n.map_bedrooms}', (q) => q.copyWith(
-            minBedrooms: null,
-          ));
+      add(
+        '${query.minBedrooms} ${context.l10n.map_bedrooms}',
+        (q) => q.copyWith(minBedrooms: null),
+      );
     }
 
     if (query.minPrice != null || query.maxPrice != null) {
@@ -1643,9 +1666,10 @@ class _YemenMapScreenState extends ConsumerState<YemenMapView>
     }
 
     if (query.onlyExactCoordinates) {
-      add(context.l10n.map_exact_gps_only, (q) => q.copyWith(
-            onlyExactCoordinates: false,
-          ));
+      add(
+        context.l10n.map_exact_gps_only,
+        (q) => q.copyWith(onlyExactCoordinates: false),
+      );
     }
 
     if (chips.length > 1) {
@@ -2015,10 +2039,7 @@ class _YemenMapScreenState extends ConsumerState<YemenMapView>
 }
 
 class _SavedSearchDialogResult {
-  const _SavedSearchDialogResult({
-    required this.name,
-    required this.notify,
-  });
+  const _SavedSearchDialogResult({required this.name, required this.notify});
 
   final String name;
   final bool notify;
@@ -2055,9 +2076,7 @@ class _SaveSearchDialogState extends State<_SaveSearchDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       title: Text(context.l10n.saved_search_create_title),
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -2089,11 +2108,11 @@ class _SaveSearchDialogState extends State<_SaveSearchDialog> {
         ),
         FilledButton(
           onPressed: () => Navigator.of(context).pop(
-                _SavedSearchDialogResult(
-                  name: _nameController.text,
-                  notify: _notify,
-                ),
-              ),
+            _SavedSearchDialogResult(
+              name: _nameController.text,
+              notify: _notify,
+            ),
+          ),
           child: Text(context.l10n.saved_search_save_action),
         ),
       ],

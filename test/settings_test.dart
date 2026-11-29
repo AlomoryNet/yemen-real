@@ -28,6 +28,24 @@ void main() {
     expect(notifier.state.distanceUnit, 'km');
     expect(notifier.state.textSize, 'medium');
     expect(notifier.state.defaultMapView, 'map');
+    expect(notifier.state.selectedGovernorate, 'إب');
+    expect(notifier.state.selectedDistrict, isEmpty);
+  });
+
+  test('selected city persists and resets with all settings', () async {
+    final notifier = await readyNotifier();
+    await notifier.setCity('عدن', district: 'المنصورة');
+    expect(notifier.state.selectedGovernorate, 'عدن');
+    expect(notifier.state.selectedDistrict, 'المنصورة');
+
+    final reloaded = SettingsNotifier();
+    await reloaded.loaded;
+    expect(reloaded.state.selectedGovernorate, 'عدن');
+    expect(reloaded.state.selectedDistrict, 'المنصورة');
+
+    await reloaded.resetAll();
+    expect(reloaded.state.selectedGovernorate, 'إب');
+    expect(reloaded.state.selectedDistrict, isEmpty);
   });
 
   test('theme mode changes via setThemeMode', () async {

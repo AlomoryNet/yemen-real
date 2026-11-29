@@ -4,7 +4,8 @@ Living roadmap. Update as items are completed. Full change history stays in `AGE
 
 ## Next up
 
-- [x] **Local Quality/DX test hardening (2026-11-30, pushed)** — added
+- [x] **Local Quality/DX test hardening (2026-11-30, commit `3ed31d3`
+      pushed)** — added
       widget regressions for all four `PropertyCard` layouts, filter-sheet
       Reset/Save behaviour and `AdminPagedList` prefix/external paging/loading
       states, plus three golden regressions (Arabic home shell light/dark and
@@ -273,14 +274,27 @@ Living roadmap. Update as items are completed. Full change history stays in `AGE
         20 map results and a demo card opening its detail page) → demo disabled
         back to real-empty Home/map. A fresh `flutter run` confirmed the setting
         stays off across reinstall; DTD reported no runtime errors.
-      - First-run onboarding: location permission + city selection. Deferred
-        (2026-11-29): first-run location consent and Settings retry already
-        exist; explicit city selection still needs design and implementation.
+      - [x] First-run onboarding: location permission + city selection
+        (2026-11-30, committed): `HomeScreen` now asks for location once,
+        preselects the detected governorate (or إب fallback), and shows a
+        non-dismissible M3 `CitySelectionSheet` to confirm the governorate and
+        district before marking the prompt shown. Settings has a City tile to
+        change it later. Persisted via `settings_governorate` /
+        `settings_district`; Home nearby and `/map` defaults use the saved city.
+        Added `city_selection_sheet_test.dart` and
+        `first_run_city_selection_test.dart`; fixed a double-dispose of the
+        dashboard search controller found by the new tests. Device verification
+        also caught a stale district label after changing governorate; the
+        district picker now renders an empty hint and is keyed by governorate,
+        covered by a regression. `flutter analyze` clean, `flutter test`
+        224/224. USB `ZY22G4C24N` verified denied and granted first-run paths,
+        Settings persistence and the `/map` saved-city chip; no runtime errors.
       - Offline cache of viewed properties + favorites (Hive).
 
 - [ ] **Quality / DX**
-      - More widget tests (filter sheet, pagination, PropertyCard layouts).
-      - Golden tests for key screens.
+      - [x] More widget tests (filter sheet, pagination, PropertyCard layouts)
+        (2026-11-30, commit `3ed31d3`).
+      - [x] Golden tests for key screens (2026-11-30, commit `3ed31d3`).
       - [x] CI: `.github/workflows/ci.yml` runs `flutter pub get`,
         `flutter analyze` and `flutter test` on pushes to `main` and on PRs,
         using Flutter 3.47.6 stable and Java 17 (2026-11-28, uncommitted).

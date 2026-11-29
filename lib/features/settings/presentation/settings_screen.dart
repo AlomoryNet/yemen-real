@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:latlong2/latlong.dart' as latlong;
 import 'package:yemen_real_estate_portal/core/theme/app_fonts.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../providers/home_nearby_properties_provider.dart';
 import '../../../providers/settings_provider.dart';
 import '../../../services/device_location_service.dart';
 import '../../../shared/widgets/app_page_body.dart';
+import '../../../shared/widgets/city_selection_sheet.dart';
 import '../../../shared/widgets/map_cache_tile.dart';
 
 /// Settings screen — per-device preferences (language, theme, display,
@@ -28,6 +31,12 @@ class SettingsScreen extends ConsumerWidget {
     final displayRadius = settings
         .displayDistance(settings.searchRadiusKm)
         .round();
+    final governorateLabel = AppConstants.getGovernorateNameAr(
+      settings.selectedGovernorate,
+    );
+    final cityLabel = settings.selectedDistrict.isEmpty
+        ? governorateLabel
+        : '$governorateLabel · ${AppConstants.getDistrictNameAr(settings.selectedDistrict)}';
 
     return Scaffold(
       appBar: AppBar(
@@ -201,6 +210,55 @@ class SettingsScreen extends ConsumerWidget {
                         onPressed: () => notifier.resetLocation(),
                         child: Text(
                           l10n.set_reset_location,
+                          style: AppFonts.cairo(fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                    ),
+                    const Divider(height: 1),
+                    ListTile(
+                      leading: Icon(
+                        Icons.location_city_outlined,
+                        color: AppColors.primaryInk,
+                      ),
+                      title: Text(
+                        l10n.set_city,
+                        style: AppFonts.cairo(fontWeight: FontWeight.w600),
+                      ),
+                      subtitle: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(cityLabel),
+                          Text(
+                            l10n.set_city_hint,
+                            style: AppFonts.cairo(fontSize: 11),
+                          ),
+                        ],
+                      ),
+                      trailing: TextButton(
+                        onPressed: () async {
+                          final selection = await showCitySelectionSheet(
+                            context: context,
+                            initial: CitySelection(
+                              governorate: settings.selectedGovernorate,
+                              district: settings.selectedDistrict,
+                            ),
+                          );
+                          if (!context.mounted || selection == null) return;
+                          await notifier.setCity(
+                            selection.governorate,
+                            district: selection.district,
+                          );
+                          final coords =
+                              AppConstants.getCoordinatesForGovernorate(
+                                selection.governorate,
+                              );
+                          if (context.mounted) {
+                            ref.read(homeCenterProvider.notifier).state =
+                                latlong.LatLng(coords.$1, coords.$2);
+                          }
+                        },
+                        child: Text(
+                          l10n.set_city_change,
                           style: AppFonts.cairo(fontWeight: FontWeight.bold),
                         ),
                       ),
@@ -623,15 +681,9 @@ class SettingsScreen extends ConsumerWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        title: Text(
-          title,
-          style: AppFonts.cairo(fontWeight: FontWeight.bold),
-        ),
+        title: Text(title, style: AppFonts.cairo(fontWeight: FontWeight.bold)),
         content: SingleChildScrollView(
-          child: Text(
-            body,
-            style: AppFonts.cairo(fontSize: 13.5, height: 1.7),
-          ),
+          child: Text(body, style: AppFonts.cairo(fontSize: 13.5, height: 1.7)),
         ),
         actions: [
           TextButton(

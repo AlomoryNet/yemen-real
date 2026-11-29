@@ -28,8 +28,9 @@ void main() {
     return container;
   }
 
-  testWidgets('About section renders a real version string, not a closure',
-      (tester) async {
+  testWidgets('About section renders a real version string, not a closure', (
+    tester,
+  ) async {
     final container = await readyContainer();
     await tester.pumpWidget(_settingsApp(container));
 
@@ -43,14 +44,18 @@ void main() {
     expect(find.textContaining('() =>'), findsNothing);
   });
 
-  testWidgets('currency rate fields change state and the live preview',
-      (tester) async {
+  testWidgets('currency rate fields change state and the live preview', (
+    tester,
+  ) async {
     final container = await readyContainer();
     await tester.pumpWidget(_settingsApp(container));
 
     final usdField = find.byKey(const ValueKey('usd_rate_field'));
-    await tester.scrollUntilVisible(usdField, 600,
-        scrollable: find.byType(Scrollable).first);
+    await tester.scrollUntilVisible(
+      usdField,
+      600,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.enterText(
       find.descendant(of: usdField, matching: find.byType(TextField)),
       '300',
@@ -61,16 +66,20 @@ void main() {
     expect(find.textContaining('مثال:'), findsWidgets);
 
     final resetRates = find.byKey(const ValueKey('reset_currency_rates'));
-    await tester.scrollUntilVisible(resetRates, 600,
-        scrollable: find.byType(Scrollable).first);
+    await tester.scrollUntilVisible(
+      resetRates,
+      600,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(resetRates);
     await tester.pumpAndSettle();
     expect(container.read(settingsProvider).usdToYerRate, 250);
     expect(container.read(settingsProvider).sarToYerRate, 66.7);
   });
 
-  testWidgets('tapping a currency field keeps the keyboard attached',
-      (tester) async {
+  testWidgets('tapping a currency field keeps the keyboard attached', (
+    tester,
+  ) async {
     final container = await readyContainer();
     await tester.pumpWidget(_settingsApp(container));
 
@@ -80,6 +89,8 @@ void main() {
       600,
       scrollable: find.byType(Scrollable).first,
     );
+    await tester.ensureVisible(usdField);
+    await tester.pump();
     final textField = find.descendant(
       of: usdField,
       matching: find.byType(TextField),
@@ -109,8 +120,13 @@ void main() {
     await tester.pumpWidget(_settingsApp(container));
 
     final resetButton = find.byKey(const ValueKey('reset_all_settings'));
-    await tester.scrollUntilVisible(resetButton, 600,
-        scrollable: find.byType(Scrollable).first);
+    await tester.scrollUntilVisible(
+      resetButton,
+      600,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(resetButton);
+    await tester.pump();
     await tester.tap(resetButton);
     await tester.pumpAndSettle();
 

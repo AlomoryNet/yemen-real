@@ -2217,6 +2217,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get set_current_location => 'Current location';
 
   @override
+  String get onb_city_title => 'Choose your city';
+
+  @override
+  String get onb_city_message => 'We\'ll use it to show nearby listings. You can change it later in Settings.';
+
+  @override
+  String get onb_city_confirm => 'Confirm city';
+
+  @override
+  String get set_city => 'City';
+
+  @override
+  String get set_city_hint => 'Choose a governorate and district to personalize nearby results.';
+
+  @override
+  String get set_city_change => 'Change';
+
+  @override
   String get set_default_ibb => 'Ibb (default)';
 
   @override

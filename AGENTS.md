@@ -85,11 +85,30 @@ demo/offline fallback (DemoPropertiesGenerator). State: Riverpod. Routing: GoRou
 ```
 flutter analyze   → expect "No issues found!"
 flutter run -d ZY22G4C24N   (USB, preferred)
-flutter test      → suite (last known: 218 tests)
+flutter test      → suite (last known: 224 tests)
 ```
 
 ## Status - latest
-- Local Quality/DX test hardening (pushed 2026-11-30): added widget
+- First-run city selection (committed 2026-11-30): the dashboard now confirms a
+  governorate/district after the one-time location permission result via a new
+  non-dismissible `lib/shared/widgets/city_selection_sheet.dart`. The detected
+  governorate is preselected when permission is granted (إب fallback otherwise);
+  `SettingsState` persists `settings_governorate`/`settings_district` via
+  `setCity()`, Home's nearby centre and plain `/map` defaults use the saved city,
+  and Settings gained a City tile to change it later. Added ARB keys in both
+  locales, regenerated l10n, and added `test/city_selection_sheet_test.dart` and
+  `test/first_run_city_selection_test.dart`. Also fixed a real double-dispose in
+  `dashboard_filter_provider.dart` (Riverpod already disposes the notifier) and
+  updated two Settings tests that relied on the old shorter page. Device
+  verification caught a stale district label after changing governorate; the
+  district `DropdownMenu` now renders a hint when empty and is keyed by
+  governorate, covered by a regression. `flutter analyze` clean, `flutter test`
+  224/224. USB `ZY22G4C24N`: fresh install with location denied showed the sheet,
+  changing to الحديدة cleared the stale district label, Settings showed المدينة
+  = الحديدة, and `/map` opened with a الحديدة chip. A fresh granted run with a
+  known Ibb fix preselected إب, stored the coordinates and marked the prompt
+  shown; location permission was revoked again afterwards. No runtime errors.
+- Local Quality/DX test hardening (commit `3ed31d3`, pushed 2026-11-30): added widget
   regressions for all four `PropertyCard` layouts, shared filter-sheet
   Reset/Save behaviour and `AdminPagedList` prefix/external paging/loading
   states (`test/property_card_layouts_test.dart`,

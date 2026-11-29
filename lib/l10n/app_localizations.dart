@@ -4499,6 +4499,42 @@ abstract class AppLocalizations {
   /// **'Current location'**
   String get set_current_location;
 
+  /// No description provided for @onb_city_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your city'**
+  String get onb_city_title;
+
+  /// No description provided for @onb_city_message.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll use it to show nearby listings. You can change it later in Settings.'**
+  String get onb_city_message;
+
+  /// No description provided for @onb_city_confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm city'**
+  String get onb_city_confirm;
+
+  /// No description provided for @set_city.
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get set_city;
+
+  /// No description provided for @set_city_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a governorate and district to personalize nearby results.'**
+  String get set_city_hint;
+
+  /// No description provided for @set_city_change.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get set_city_change;
+
   /// No description provided for @set_default_ibb.
   ///
   /// In en, this message translates to:

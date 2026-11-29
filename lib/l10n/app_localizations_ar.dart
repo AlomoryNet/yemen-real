@@ -2217,6 +2217,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get set_current_location => 'موقعك الحالي';
 
   @override
+  String get onb_city_title => 'اختر مدينتك';
+
+  @override
+  String get onb_city_message => 'سنستخدمها لعرض أقرب الإعلانات إليك. يمكنك تغييرها لاحقًا من الإعدادات.';
+
+  @override
+  String get onb_city_confirm => 'تأكيد المدينة';
+
+  @override
+  String get set_city => 'المدينة';
+
+  @override
+  String get set_city_hint => 'اختر المحافظة والمديرية لتخصيص النتائج القريبة منك.';
+
+  @override
+  String get set_city_change => 'تغيير';
+
+  @override
   String get set_default_ibb => 'إب (افتراضي)';
 
   @override
