@@ -4,6 +4,13 @@ Living roadmap. Update as items are completed. Full change history stays in `AGE
 
 ## Next up
 
+- [x] **Identity/link/theme batch pushed (2026-11-30)** — commit `1a9de94`
+      pushed to `origin/main`. Includes unified `Estate Portal` /
+      `البوابة العقارية` identity, Android App Links app-side readiness,
+      platform-aware email/share links, M3 palette/systemic contrast and the
+      theme back-stack fix. `flutter analyze` clean, `flutter test` 207/207.
+      Exact-path Cloudflare cache refresh and App Link verification remain
+      pending because the Cloudflare account is unavailable.
 - [x] **Supabase signup/reset email delivery (2026-11-28)** —
       Verified end to end on `ZY22G4C24N`; credentials stayed in `.env` only and
       no values were printed or copied into tracked files. Earlier UI/API retries
@@ -174,7 +181,8 @@ Living roadmap. Update as items are completed. Full change history stays in `AGE
         App Links / iOS Universal Links later if a hosted domain is provided
         (`APP_BASE_URL`, `assetlinks.json`/AASA).
       - [x] Unified identity + Android App Links app-side work (2026-11-29,
-        uncommitted): one `AppIdentity` source drives `Estate Portal` /
+        commit `1a9de94` pushed 2026-11-30): one `AppIdentity` source drives
+        `Estate Portal` /
         `البوابة العقارية`, `https://alomory.net` and `net.alomory.estateportal`.
         Dart package stays `yemen_real_estate_portal`. Native launcher labels,
         native IDs, web metadata, share links and auth redirects are updated;

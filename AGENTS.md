@@ -89,7 +89,15 @@ flutter test      → suite (last known: 206 tests)
 ```
 
 ## Status - latest
-- Unified identity + Android App Links app-side work (uncommitted, 2026-11-29): added
+- Commit `1a9de94` pushed to `origin/main` (2026-11-30): includes the unified
+  identity/App Links app-side work, M3 palette/systemic contrast + link-host
+  hardening, the password-reset redirect regression, web/native labels and the
+  new identity/theme/link tests. A tracked-file audit found no `.env` values,
+  keys, tokens or old project URLs (only placeholders/role names). Exact-path
+  Cloudflare cache refresh and Android App Link verification remain pending
+  because the Cloudflare account is unavailable.
+- Unified identity + Android App Links app-side work (commit `1a9de94`, pushed
+  2026-11-30): added
   `lib/core/constants/app_identity.dart` as the canonical source for `Estate Portal` /
   `البوابة العقارية`, `https://alomory.net` and `net.alomory.estateportal`.
   `AppConstants`, `MaterialApp.title`, both ARBs (l10n regenerated), web title/OG/manifest
@@ -118,9 +126,10 @@ flutter test      → suite (last known: 206 tests)
   Supabase Auth config was changed before the user's stop-external-changes
   instruction: `site_url` is `https://alomory.net/login-callback` and the allow
   list keeps both HTTPS callbacks and both `yemenreal://` callbacks. No further
-  external changes made. Flutter-repo changes remain uncommitted; no Flutter
-  commit or push performed.
-- M3 palette/systemic contrast + link-host hardening (uncommitted, 2026-11-29):
+  external changes made. Flutter-repo changes were committed as `1a9de94` and
+  pushed to `origin/main`.
+- M3 palette/systemic contrast + link-host hardening (commit `1a9de94`, pushed
+  2026-11-30):
   replaced the mutable `AppColors.isDark` mirror with an immutable
   `AppPalette extends ThemeExtension` attached to seed-generated
   `ColorScheme.fromSeed` light/dark themes. `main.dart` syncs the facade in
