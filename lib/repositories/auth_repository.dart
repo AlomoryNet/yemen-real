@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../config/app_config.dart';
 import '../core/constants/app_constants.dart';
+import '../core/constants/app_identity.dart';
 import '../core/exceptions/app_exception.dart';
 import '../models/user_profile.dart';
 import '../services/supabase_service.dart';
@@ -11,11 +12,17 @@ class AuthRepository {
   final SupabaseClient? _client = SupabaseService.client;
   static DateTime? _lastResendTime;
 
-  /// Dynamic email redirect URL based on platform
+  /// Dynamic email redirect URL based on platform.
+  ///
+  /// Android uses the verified HTTPS App Link, iOS keeps the custom scheme,
+  /// and web uses the current origin.
   static String getEmailRedirectUrl() {
     if (kIsWeb) {
       final origin = Uri.base.origin;
       return '$origin/login-callback';
+    }
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      return '${AppIdentity.webOrigin}/login-callback';
     }
     return 'yemenreal://login-callback';
   }
@@ -43,7 +50,8 @@ class AuthRepository {
       }
 
       // If profile does not exist yet in DB, safely insert it once (upsert with DO NOTHING)
-      final fullName = user.userMetadata?['full_name'] as String? ?? tr.misc_user;
+      final fullName =
+          user.userMetadata?['full_name'] as String? ?? tr.misc_user;
       final phone = user.userMetadata?['phone'] as String?;
       try {
         await _client.from('profiles').upsert({
@@ -172,10 +180,7 @@ class AuthRepository {
         (u) => u.email?.toLowerCase() == cleanEmail,
       );
       if (exists) {
-        throw AppException(
-          tr.sys_user_exists,
-          code: 'user_already_exists',
-        );
+        throw AppException(tr.sys_user_exists, code: 'user_already_exists');
       }
 
       final newUser = UserProfile(
@@ -208,10 +213,7 @@ class AuthRepository {
 
       // Check if user already exists in Supabase (identities will be empty on duplicate signup)
       if (user.identities != null && user.identities!.isEmpty) {
-        throw AppException(
-          tr.sys_user_exists,
-          code: 'user_already_exists',
-        );
+        throw AppException(tr.sys_user_exists, code: 'user_already_exists');
       }
 
       final isConfirmed = user.emailConfirmedAt != null;
@@ -234,20 +236,14 @@ class AuthRepository {
   Future<void> resendConfirmationEmail(String email) async {
     final cleanEmail = email.trim().toLowerCase();
     if (cleanEmail.isEmpty) {
-      throw AppException(
-        tr.sys_enter_email_first,
-        code: 'invalid_email',
-      );
+      throw AppException(tr.sys_enter_email_first, code: 'invalid_email');
     }
 
     if (_lastResendTime != null) {
       final diff = DateTime.now().difference(_lastResendTime!);
       if (diff.inSeconds < 60) {
         final remaining = 60 - diff.inSeconds;
-        throw AppException(
-          tr.sys_resend_wait(remaining),
-          code: 'rate_limit',
-        );
+        throw AppException(tr.sys_resend_wait(remaining), code: 'rate_limit');
       }
     }
 
@@ -297,7 +293,10 @@ class AuthRepository {
       return;
     }
     try {
-      await _client.auth.resetPasswordForEmail(email);
+      await _client.auth.resetPasswordForEmail(
+        email,
+        redirectTo: getEmailRedirectUrl(),
+      );
     } catch (e) {
       throw AppException.fromSupabase(e);
     }

@@ -6,6 +6,7 @@ import 'package:yemen_real_estate_portal/core/theme/app_fonts.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/l10n/context_l10n.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme_scope.dart';
 import '../../../../providers/admin_provider.dart';
 import '../../../../providers/auth_provider.dart';
 import '../../../../repositories/commission_repository.dart';
@@ -13,7 +14,7 @@ import '../../../../repositories/commission_repository.dart';
 /// Shared CSV preview/copy dialog used by the admin tabs.
 class AdminCsvDialog {
   static void show(BuildContext context, String title, String csvContent) {
-    showDialog(
+    showAppDialog(
       context: context,
       builder: (dialogCtx) => AlertDialog(
         title: Text(title, style: AppFonts.cairo(fontWeight: FontWeight.bold)),
@@ -64,7 +65,7 @@ class AdminCommissionDialog {
     String liableParty = AppConstants.liableBoth;
     String currency = AppConstants.currencyUsd;
 
-    showDialog(
+    showAppDialog(
       context: context,
       builder: (dialogCtx) => StatefulBuilder(
         builder: (context, setModalState) => AlertDialog(

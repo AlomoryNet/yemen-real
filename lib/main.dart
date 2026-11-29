@@ -8,7 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:maplibre/maplibre.dart' as ml;
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'config/app_router.dart';
-import 'core/constants/app_constants.dart';
+import 'core/constants/app_identity.dart';
 import 'core/constants/map_sources.dart';
 import 'core/l10n/app_locale.dart';
 import 'core/theme/app_colors.dart';
@@ -112,9 +112,9 @@ class _YemenRealEstateAppState extends ConsumerState<YemenRealEstateApp>
     if (!mounted) return;
     final fragmentParams = Uri.splitQueryString(uri.fragment);
     bool has(String key) =>
-        uri.queryParameters.containsKey(key) ||
-        fragmentParams.containsKey(key);
-    final isAuthCallback = has('access_token') ||
+        uri.queryParameters.containsKey(key) || fragmentParams.containsKey(key);
+    final isAuthCallback =
+        has('access_token') ||
         has('code') ||
         has('error') ||
         has('error_code') ||
@@ -139,22 +139,6 @@ class _YemenRealEstateAppState extends ConsumerState<YemenRealEstateApp>
     _authSubscription?.cancel();
     _linkSubscription?.cancel();
     super.dispose();
-  }
-
-  /// Keep the static `AppColors.isDark` mirror in sync when the OS brightness
-  /// changes while `themeMode` is `system`. Without this, MaterialApp picks up
-  /// the system theme but `AppColors.isDark` stays stale, leaving some screens
-  /// stuck in the previous brightness.
-  @override
-  void didChangePlatformBrightness() {
-    super.didChangePlatformBrightness();
-    final settings = ref.read(settingsProvider);
-    if (settings.themeMode == ThemeMode.system) {
-      AppColors.isDark =
-          WidgetsBinding.instance.platformDispatcher.platformBrightness ==
-          Brightness.dark;
-      setState(() {});
-    }
   }
 
   /// معالجة الضغط على زر الرجوع (Back) من نخبة التطبيق.
@@ -198,21 +182,8 @@ class _YemenRealEstateAppState extends ConsumerState<YemenRealEstateApp>
     // Mirror locale for data-layer helpers that have no BuildContext.
     AppLocale.current = settings.locale;
 
-    // Mirror the effective brightness so the semantic color tokens used by
-    // screens (text, surfaces, dividers, teal ink) stay readable in dark mode.
-    final systemBrightness =
-        WidgetsBinding.instance.platformDispatcher.platformBrightness;
-    final effectiveBrightness = settings.themeMode == ThemeMode.system
-        ? systemBrightness
-        : (settings.themeMode == ThemeMode.dark
-              ? Brightness.dark
-              : Brightness.light);
-    AppColors.isDark = effectiveBrightness == Brightness.dark;
-
     return MaterialApp.router(
-      title: AppLocale.isArabic
-          ? AppConstants.appNameAr
-          : AppConstants.appNameEn,
+      title: AppIdentity.nameFor(settings.locale),
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
@@ -222,29 +193,38 @@ class _YemenRealEstateAppState extends ConsumerState<YemenRealEstateApp>
       routeInformationProvider: appRouter.routeInformationProvider,
       routeInformationParser: appRouter.routeInformationParser,
       routerDelegate: appRouter.routerDelegate,
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(
-          context,
-        ).copyWith(textScaler: TextScaler.linear(settings.textScaleFactor)),
-        child: GlobalAppBackHandler(
-          child: GestureDetector(
-            // Tap anywhere outside the focused field (and on non-interactive
-            // surfaces) dismisses the keyboard — standard mobile behaviour.
-            // Only receive taps that no interactive child (e.g. a TextField)
-            // consumed. `translucent` also fired for taps *on* fields, so
-            // focusing the bottom register fields instantly unfocused them and
-            // hid the keyboard.
-            behavior: HitTestBehavior.deferToChild,
-            onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
-            child: FocusTraversalGroup(
-              // Explicit reading-order traversal gives web/desktop keyboard
-              // users a deterministic tab order through every route.
-              policy: ReadingOrderTraversalPolicy(),
-              child: child ?? const SizedBox.shrink(),
+      builder: (context, child) {
+        // One palette source for every route, dialog, sheet and snackbar. The
+        // palette is immutable and attached to ThemeData, so theme-aware
+        // widgets rebuild through the normal InheritedWidget mechanism; the
+        // context-free facade is refreshed here for helpers that have no
+        // BuildContext. The central ShellRoute scope handles widgets that only
+        // read AppColors.
+        AppColors.sync(AppPalette.of(context));
+        return MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: TextScaler.linear(settings.textScaleFactor)),
+          child: GlobalAppBackHandler(
+            child: GestureDetector(
+              // Tap anywhere outside the focused field (and on non-interactive
+              // surfaces) dismisses the keyboard — standard mobile behaviour.
+              // Only receive taps that no interactive child (e.g. a TextField)
+              // consumed. `translucent` also fired for taps *on* fields, so
+              // focusing the bottom register fields instantly unfocused them and
+              // hid the keyboard.
+              behavior: HitTestBehavior.deferToChild,
+              onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+              child: FocusTraversalGroup(
+                // Explicit reading-order traversal gives web/desktop keyboard
+                // users a deterministic tab order through every route.
+                policy: ReadingOrderTraversalPolicy(),
+                child: child ?? const SizedBox.shrink(),
+              ),
             ),
           ),
-        ),
-      ),
+        );
+      },
 
       // Localization — Arabic-first (Yemen), switchable at runtime from Settings.
       locale: settings.locale,

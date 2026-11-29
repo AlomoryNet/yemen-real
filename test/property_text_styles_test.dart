@@ -32,13 +32,16 @@ void main() {
       'Cairo styles are reused across rebuilds but stay brightness-aware',
       () {
         AppColors.isDark = false;
+        final lightInk = AppColors.primaryInk;
         final light = PropertyTextStyles.price();
-        expect(light.color, AppColors.primary);
+        expect(light.color, lightInk);
         expect(identical(light, PropertyTextStyles.price()), isTrue);
 
         AppColors.isDark = true;
+        final darkInk = AppColors.primaryInk;
+        expect(darkInk, isNot(lightInk));
         final dark = PropertyTextStyles.price();
-        expect(dark.color, AppColors.primaryLight);
+        expect(dark.color, darkInk);
         expect(identical(dark, light), isFalse);
         expect(identical(dark, PropertyTextStyles.price()), isTrue);
 
@@ -62,8 +65,10 @@ void main() {
     test('featuredBadge keeps AA contrast on the deep amber fill', () {
       expect(PropertyTextStyles.featuredBadge().color, AppColors.onAccentBadge);
 
-      final contrast =
-          _contrastRatio(AppColors.onAccentBadge, AppColors.accentBadgeFill);
+      final contrast = _contrastRatio(
+        AppColors.onAccentBadge,
+        AppColors.accentBadgeFill,
+      );
       expect(contrast, greaterThanOrEqualTo(4.5));
     });
   });

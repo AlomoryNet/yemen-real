@@ -1,4 +1,4 @@
-// Yemen Real Estate Portal — بوابة اليمن العقارية
+// Estate Portal — البوابة العقارية
 // Contract Preview & Print Screen — شاشة معاينة وطباعة وتشكيل العقد اليمني
 
 import 'dart:io';
@@ -11,6 +11,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme_scope.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/l10n/context_l10n.dart';
 import '../../../models/property.dart';
@@ -85,7 +86,7 @@ class _ContractPreviewScreenState extends ConsumerState<ContractPreviewScreen> {
       return;
     }
 
-    showModalBottomSheet(
+    showAppBottomSheet(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -560,7 +561,7 @@ class _ContractPreviewScreenState extends ConsumerState<ContractPreviewScreen> {
       await file.writeAsBytes(pdfBytes);
 
       if (mounted) {
-        showDialog(
+        showAppDialog(
           context: context,
           builder: (ctx) => AlertDialog(
             shape: RoundedRectangleBorder(

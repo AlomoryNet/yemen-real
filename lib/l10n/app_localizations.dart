@@ -98,13 +98,13 @@ abstract class AppLocalizations {
   /// No description provided for @app_name.
   ///
   /// In en, this message translates to:
-  /// **'Yemen Real Estate Portal'**
+  /// **'Estate Portal'**
   String get app_name;
 
   /// No description provided for @app_name_english.
   ///
   /// In en, this message translates to:
-  /// **'Yemen Real Estate Portal'**
+  /// **'Estate Portal'**
   String get app_name_english;
 
   /// No description provided for @title_dashboard.
@@ -1070,7 +1070,7 @@ abstract class AppLocalizations {
   /// No description provided for @login_subtitle.
   ///
   /// In en, this message translates to:
-  /// **'Welcome back to the Yemen Real Estate Portal'**
+  /// **'Welcome back to the Estate Portal'**
   String get login_subtitle;
 
   /// No description provided for @login_sending.
@@ -1382,7 +1382,7 @@ abstract class AppLocalizations {
   /// No description provided for @callback_waiting.
   ///
   /// In en, this message translates to:
-  /// **'Please wait a few seconds while we confirm your account with the Yemen Real Estate Portal servers.'**
+  /// **'Please wait a few seconds while we confirm your account with the Estate Portal servers.'**
   String get callback_waiting;
 
   /// No description provided for @callback_success_title.
@@ -1394,7 +1394,7 @@ abstract class AppLocalizations {
   /// No description provided for @callback_success_message.
   ///
   /// In en, this message translates to:
-  /// **'Welcome to the Yemen Real Estate Portal. Your email ownership has been confirmed and your account is now fully active.'**
+  /// **'Welcome to the Estate Portal. Your email ownership has been confirmed and your account is now fully active.'**
   String get callback_success_message;
 
   /// No description provided for @callback_continue_operation.
@@ -1550,7 +1550,7 @@ abstract class AppLocalizations {
   /// No description provided for @admin_restricted_desc.
   ///
   /// In en, this message translates to:
-  /// **'This page is reserved for Yemen Real Estate Portal administrators and you do not have permission to access it.'**
+  /// **'This page is reserved for Estate Portal administrators and you do not have permission to access it.'**
   String get admin_restricted_desc;
 
   /// No description provided for @admin_back_home.
@@ -2498,7 +2498,7 @@ abstract class AppLocalizations {
   /// No description provided for @admin_pdf_republic.
   ///
   /// In en, this message translates to:
-  /// **'Republic of Yemen — Yemen Real Estate Portal'**
+  /// **'Republic of Yemen — Estate Portal'**
   String get admin_pdf_republic;
 
   /// No description provided for @admin_pdf_report_header.
@@ -3008,7 +3008,7 @@ abstract class AppLocalizations {
   /// No description provided for @contract_portal_name_suffix.
   ///
   /// In en, this message translates to:
-  /// **'— Yemen Real Estate Portal'**
+  /// **'— Estate Portal'**
   String get contract_portal_name_suffix;
 
   /// No description provided for @contract_pdf_saved_title.
@@ -3278,7 +3278,7 @@ abstract class AppLocalizations {
   /// No description provided for @contract_footer_notice.
   ///
   /// In en, this message translates to:
-  /// **'Official document issued by the Yemen Real Estate Portal — Hiba Soft © 2026'**
+  /// **'Official document issued by the Estate Portal — Hiba Soft © 2026'**
   String get contract_footer_notice;
 
   /// No description provided for @contract_write_edit.
@@ -3854,7 +3854,7 @@ abstract class AppLocalizations {
   /// No description provided for @landing_trust_title.
   ///
   /// In en, this message translates to:
-  /// **'Why choose Yemen Real Estate Portal?'**
+  /// **'Why choose Estate Portal?'**
   String get landing_trust_title;
 
   /// No description provided for @landing_trust_subtitle.
@@ -5618,7 +5618,7 @@ abstract class AppLocalizations {
   /// No description provided for @map_whatsapp_prefix.
   ///
   /// In en, this message translates to:
-  /// **'Assalamu alaikum, regarding the property listed on the Yemen Real Estate Portal'**
+  /// **'Assalamu alaikum, regarding the property listed on the Estate Portal'**
   String get map_whatsapp_prefix;
 
   /// No description provided for @map_yemen_atlas.
@@ -5756,7 +5756,7 @@ abstract class AppLocalizations {
   /// No description provided for @addprop_published_success.
   ///
   /// In en, this message translates to:
-  /// **'Listing published successfully on the Yemen Real Estate Portal'**
+  /// **'Listing published successfully on the Estate Portal'**
   String get addprop_published_success;
 
   /// No description provided for @addprop_request_sent_success.
@@ -6416,7 +6416,7 @@ abstract class AppLocalizations {
   /// No description provided for @sh_brand_name.
   ///
   /// In en, this message translates to:
-  /// **'Yemen Real Estate Portal'**
+  /// **'Estate Portal'**
   String get sh_brand_name;
 
   /// No description provided for @sh_drawer_admin_greeting.
@@ -6608,7 +6608,7 @@ abstract class AppLocalizations {
   /// No description provided for @sh_footer_tagline_mobile.
   ///
   /// In en, this message translates to:
-  /// **'Yemen Real Estate Portal — your trusted platform for renting, buying, and selling properties in Yemen.'**
+  /// **'Estate Portal — your trusted platform for renting, buying, and selling properties in Yemen.'**
   String get sh_footer_tagline_mobile;
 
   /// No description provided for @sh_auth_login_required.
@@ -6926,7 +6926,7 @@ abstract class AppLocalizations {
   /// No description provided for @misc_whatsapp_inquiry.
   ///
   /// In en, this message translates to:
-  /// **'Hello, regarding the property listed on Yemen Real Estate Portal: \"{propertyTitle}\" (ID: {propertyId}), I would like to ask about the details.'**
+  /// **'Hello, regarding the property listed on Estate Portal: \"{propertyTitle}\" (ID: {propertyId}), I would like to ask about the details.'**
   String misc_whatsapp_inquiry(Object propertyId, Object propertyTitle);
 
   /// No description provided for @misc_area_unit.

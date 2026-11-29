@@ -94,7 +94,7 @@ class _PropertyImageGalleryState extends State<PropertyImageGallery> {
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
                           color: isSelected
-                              ? colors.primary
+                              ? colors.onPrimaryContainer
                               : colors.outlineVariant,
                           width: isSelected ? 2.5 : 1.5,
                         ),

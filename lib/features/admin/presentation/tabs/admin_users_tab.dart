@@ -18,6 +18,7 @@ class AdminUsersTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final palette = AppPalette.of(context);
     final authUser = ref.watch(authProvider).user;
     final bool isSuperAdmin =
         authUser?.role == AppConstants.roleSuperAdmin ||
@@ -106,17 +107,13 @@ class AdminUsersTab extends ConsumerWidget {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.successMuted,
+                      color: palette.successFill,
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: AppColors.success),
+                      border: Border.all(color: palette.successInk),
                     ),
                     child: Row(
                       children: [
-                        const Icon(
-                          Icons.lock,
-                          size: 14,
-                          color: AppColors.success,
-                        ),
+                        Icon(Icons.lock, size: 14, color: palette.successInk),
                         const SizedBox(width: 4),
                         Flexible(
                           child: Text(
@@ -124,7 +121,7 @@ class AdminUsersTab extends ConsumerWidget {
                             style: AppFonts.cairo(
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.success,
+                              color: palette.successInk,
                             ),
                           ),
                         ),
@@ -138,20 +135,20 @@ class AdminUsersTab extends ConsumerWidget {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: AppColors.successMuted,
+                color: palette.successFill,
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: AppColors.success),
+                border: Border.all(color: palette.successInk),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.info_outline, color: Colors.green, size: 18),
+                  Icon(Icons.info_outline, color: palette.successInk, size: 18),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       context.l10n.admin_data_protection,
                       style: AppFonts.cairo(
                         fontSize: 11,
-                        color: Colors.green.shade900,
+                        color: palette.successInk,
                       ),
                     ),
                   ),

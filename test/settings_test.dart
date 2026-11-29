@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:yemen_real_estate_portal/core/theme/app_theme_scope.dart';
+import 'package:yemen_real_estate_portal/core/theme/app_colors.dart';
+import 'package:yemen_real_estate_portal/core/theme/app_theme.dart';
 import 'package:yemen_real_estate_portal/providers/settings_provider.dart';
 
 void main() {
@@ -139,8 +140,10 @@ void main() {
   });
 
   test('distance display converts stored kilometres to miles', () {
-    expect(const SettingsState(distanceUnit: 'km').displayDistance(16.09344),
-        16.09344);
+    expect(
+      const SettingsState(distanceUnit: 'km').displayDistance(16.09344),
+      16.09344,
+    );
     expect(
       const SettingsState(distanceUnit: 'miles').displayDistance(16.09344),
       closeTo(10, 0.00001),
@@ -164,49 +167,64 @@ void main() {
     expect(reloaded.state.defaultMapView, 'list');
   });
 
-  testWidgets('theme scope rebuilds route subtree on brightness change',
-      (tester) async {
+  testWidgets('semantic palette follows the active Material theme', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     final container = ProviderContainer();
     addTearDown(container.dispose);
     await container.read(settingsProvider.notifier).loaded;
-    final buildCount = ValueNotifier<int>(0);
+    final brightness = ValueNotifier<Brightness>(Brightness.light);
 
     await tester.pumpWidget(
       ProviderScope(
         parent: container,
-        child: MaterialApp(home: _ThemeProbe(buildCount: buildCount)),
+        child: Consumer(
+          builder: (context, ref, _) {
+            final mode = ref.watch(
+              settingsProvider.select((state) => state.themeMode),
+            );
+            return MaterialApp(
+              theme: AppTheme.lightTheme,
+              darkTheme: AppTheme.darkTheme,
+              themeMode: mode,
+              home: _ThemeProbe(brightness: brightness),
+            );
+          },
+        ),
       ),
     );
 
-    final before = buildCount.value;
+    expect(brightness.value, Brightness.light);
     await tester.tap(find.byKey(const ValueKey('switch_theme')));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     expect(container.read(settingsProvider).themeMode, ThemeMode.dark);
-    expect(buildCount.value, greaterThan(before));
+    expect(brightness.value, Brightness.dark);
+    expect(AppColors.isDark, isTrue);
   });
 }
 
 class _ThemeProbe extends ConsumerWidget {
-  const _ThemeProbe({required this.buildCount});
+  const _ThemeProbe({required this.brightness});
 
-  final ValueNotifier<int> buildCount;
+  final ValueNotifier<Brightness> brightness;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Mirrors main.dart's root builder: read the ThemeExtension, then expose it
+    // to the context-free AppColors facade.
+    final palette = AppPalette.of(context);
+    AppColors.sync(palette);
+    brightness.value = palette.brightness;
+
     return Scaffold(
-      body: AppThemeScope(
-        child: Builder(
-          builder: (context) {
-            buildCount.value++;
-            return TextButton(
-              key: const ValueKey('switch_theme'),
-              onPressed: () =>
-                  ref.read(settingsProvider.notifier).setThemeMode(ThemeMode.dark),
-              child: const Text('switch'),
-            );
-          },
+      body: Center(
+        child: TextButton(
+          key: const ValueKey('switch_theme'),
+          onPressed: () =>
+              ref.read(settingsProvider.notifier).setThemeMode(ThemeMode.dark),
+          child: const Text('switch'),
         ),
       ),
     );

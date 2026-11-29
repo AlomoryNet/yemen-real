@@ -1,12 +1,13 @@
-// Yemen Real Estate Portal — بوابة اليمن العقارية
+// Estate Portal — البوابة العقارية
 // Core Constants
 
+import 'app_identity.dart';
 import '../l10n/app_labels_en.dart';
 import '../l10n/app_locale.dart';
 
 class AppConstants {
-  static const String appNameAr = 'بوابة اليمن العقارية';
-  static const String appNameEn = 'Yemen Real Estate Portal';
+  static const String appNameAr = AppIdentity.nameAr;
+  static const String appNameEn = AppIdentity.nameEn;
   static const String appTaglineAr = 'منصتك الموثوقة للعقارات في اليمن';
   // Keep in sync with `version:` in pubspec.yaml (2.4.1+19).
   static const String appVersion = '2.4.1+19';

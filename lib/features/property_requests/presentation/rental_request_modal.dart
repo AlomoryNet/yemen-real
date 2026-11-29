@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:yemen_real_estate_portal/core/theme/app_fonts.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme_scope.dart';
 import '../../../core/l10n/context_l10n.dart';
 import '../../../core/utils/date_time_pickers.dart';
 import '../../../core/utils/formatters.dart';
@@ -18,7 +19,7 @@ class RentalRequestModal extends ConsumerStatefulWidget {
   const RentalRequestModal({super.key, required this.property});
 
   static Future<void> show(BuildContext context, Property property) {
-    return showModalBottomSheet(
+    return showAppBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

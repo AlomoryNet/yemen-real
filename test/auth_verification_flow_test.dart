@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:yemen_real_estate_portal/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -96,9 +99,38 @@ void main() {
   group('2. Registration & Email Verification Lifecycle Tests', () {
     final repo = AuthRepository();
 
-    test('Mobile deep link redirect URL is formatted correctly', () {
+    setUp(() {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    });
+
+    tearDown(() {
+      debugDefaultTargetPlatformOverride = null;
+    });
+
+    test('Android email redirect URL uses the verified HTTPS App Link', () {
+      final url = AuthRepository.getEmailRedirectUrl();
+      expect(url, equals('https://alomory.net/login-callback'));
+    });
+
+    test('iOS email redirect URL stays on the custom scheme', () {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
       final url = AuthRepository.getEmailRedirectUrl();
       expect(url, equals('yemenreal://login-callback'));
+    });
+
+    test('password reset email uses the platform-aware redirect URL', () {
+      final source = File(
+        'lib/repositories/auth_repository.dart',
+      ).readAsStringSync();
+
+      expect(
+        source,
+        matches(
+          RegExp(
+            r'resetPasswordForEmail\(\s*email,\s*redirectTo: getEmailRedirectUrl\(\),?\s*\)',
+          ),
+        ),
+      );
     });
 
     test(
@@ -231,7 +263,14 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        const ProviderScope(child: MaterialApp(localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, locale: Locale('ar', 'YE'), home: AuthCallbackScreen())),
+        const ProviderScope(
+          child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: Locale('ar', 'YE'),
+            home: AuthCallbackScreen(),
+          ),
+        ),
       );
 
       await tester.pumpAndSettle();
@@ -249,7 +288,10 @@ void main() {
         await tester.pumpWidget(
           const ProviderScope(
             child: MaterialApp(
-              localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, locale: Locale('ar', 'YE'), home: AuthCallbackScreen(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              locale: Locale('ar', 'YE'),
+              home: AuthCallbackScreen(
                 queryParams: {'redirectTo': '/add-property'},
               ),
             ),
@@ -271,7 +313,10 @@ void main() {
         await tester.pumpWidget(
           const ProviderScope(
             child: MaterialApp(
-              localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, locale: Locale('ar', 'YE'), home: AuthCallbackScreen(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              locale: Locale('ar', 'YE'),
+              home: AuthCallbackScreen(
                 queryParams: {'error_code': 'otp_expired'},
               ),
             ),
@@ -297,7 +342,10 @@ void main() {
       (tester) async {
         await tester.pumpWidget(
           MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, locale: const Locale('ar', 'YE'), home: Builder(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: const Locale('ar', 'YE'),
+            home: Builder(
               builder: (context) => ElevatedButton(
                 onPressed: () => AuthPromptDialog.show(
                   context,
@@ -363,4 +411,3 @@ void main() {
     );
   });
 }
-

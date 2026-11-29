@@ -12,6 +12,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/constants/map_sources.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme_scope.dart';
 import '../../../core/theme/property_text_styles.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/app_feedback.dart';
@@ -81,10 +82,8 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
     _mapController.move(position, 15);
   }
 
-  String _shareUrl(Property property) => propertyShareUrl(
-        property.id,
-        webOrigin: kIsWeb ? Uri.base.origin : null,
-      );
+  String _shareUrl(Property property) =>
+      propertyShareUrl(property.id, webOrigin: kIsWeb ? Uri.base.origin : null);
 
   void _showReportDialog(BuildContext context, Property property) {
     final reasonController = TextEditingController();
@@ -98,7 +97,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
       context.l10n.detail_reason_other,
     ];
 
-    showDialog(
+    showAppDialog(
       context: context,
       builder: (dialogCtx) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
@@ -279,8 +278,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                           child: Text(
                             context.l10n.detail_home,
                             style: AppFonts.cairo(
-                              textStyle:
-                                  Theme.of(context).textTheme.bodySmall,
+                              textStyle: Theme.of(context).textTheme.bodySmall,
                               color: colors.onSurfaceVariant,
                             ),
                           ),
@@ -302,8 +300,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                           child: Text(
                             context.l10n.detail_properties,
                             style: AppFonts.cairo(
-                              textStyle:
-                                  Theme.of(context).textTheme.bodySmall,
+                              textStyle: Theme.of(context).textTheme.bodySmall,
                               color: colors.onSurfaceVariant,
                             ),
                           ),
@@ -321,8 +318,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppFonts.cairo(
-                              textStyle:
-                                  Theme.of(context).textTheme.bodySmall,
+                              textStyle: Theme.of(context).textTheme.bodySmall,
                               color: colors.onSurface,
                               fontWeight: FontWeight.bold,
                             ),
@@ -469,7 +465,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
               ),
               style: AppFonts.cairo(
                 textStyle: textTheme.headlineSmall,
-                color: colors.primary,
+                color: colors.onPrimaryContainer,
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -477,10 +473,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
               Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: Text(
-                  Formatters.formatCurrency(
-                    property.price,
-                    property.currency,
-                  ),
+                  Formatters.formatCurrency(property.price, property.currency),
                   style: AppFonts.cairo(
                     textStyle: textTheme.bodyMedium,
                     color: colors.onSurfaceVariant,
@@ -566,14 +559,17 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
               child: OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 14),
-                  side: BorderSide(color: colors.primary, width: 1.5),
+                  side: BorderSide(
+                    color: colors.onPrimaryContainer,
+                    width: 1.5,
+                  ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
                   ),
                 ),
                 icon: Icon(
                   Icons.description_outlined,
-                  color: colors.primary,
+                  color: colors.onPrimaryContainer,
                   size: 20,
                 ),
                 label: Text(
@@ -582,7 +578,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                   overflow: TextOverflow.ellipsis,
                   style: AppFonts.cairo(
                     textStyle: textTheme.labelLarge,
-                    color: colors.primary,
+                    color: colors.onPrimaryContainer,
                   ),
                 ),
                 onPressed: () => context.push('/contract', extra: property),
@@ -678,7 +674,11 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(Icons.location_on_outlined, color: colors.primary, size: 20),
+            Icon(
+              Icons.location_on_outlined,
+              color: colors.onPrimaryContainer,
+              size: 20,
+            ),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
@@ -859,7 +859,9 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                                       ),
                                       decoration: BoxDecoration(
                                         color: colors.primary,
-                                        borderRadius: BorderRadius.circular(999),
+                                        borderRadius: BorderRadius.circular(
+                                          999,
+                                        ),
                                         border: Border.all(
                                           color: colors.surface,
                                           width: 2,
@@ -883,8 +885,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                                                 property.currency,
                                               ),
                                               style: AppFonts.cairo(
-                                                textStyle:
-                                                    textTheme.labelSmall,
+                                                textStyle: textTheme.labelSmall,
                                                 color: colors.onPrimary,
                                                 fontWeight: FontWeight.bold,
                                               ),
@@ -1019,7 +1020,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 20, color: colors.primary),
+          Icon(icon, size: 20, color: colors.onPrimaryContainer),
           const SizedBox(width: 8),
           Expanded(
             child: Column(

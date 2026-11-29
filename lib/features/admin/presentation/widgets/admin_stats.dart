@@ -94,7 +94,11 @@ class AdminStatCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: color.withAlpha(AppColors.isDark ? 52 : 28),
+                color: color.withAlpha(
+                  AppPalette.of(context).brightness == Brightness.dark
+                      ? 52
+                      : 28,
+                ),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Icon(icon, color: color, size: 22),

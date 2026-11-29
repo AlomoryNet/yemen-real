@@ -39,7 +39,10 @@ class _AdminPendingPropertiesSectionState
       elevation: 2,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: Colors.amber.shade300, width: 1.5),
+        side: BorderSide(
+          color: AppPalette.of(context).accentInk.withAlpha(180),
+          width: 1.5,
+        ),
       ),
       child: Padding(
         padding: const EdgeInsets.all(20),

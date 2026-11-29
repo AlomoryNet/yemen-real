@@ -30,7 +30,7 @@ class PropertyCluster {
   double get lngSpan => (maxLng - minLng).abs();
 }
 
-/// High-performance spatial clustering engine for Yemen Real Estate Portal
+/// High-performance spatial clustering engine for Estate Portal
 class MapClusterService {
   /// Gets exact coordinates for a property or provides deterministic district fallback
   static (double, double) getPropertyCoordinates(Property prop) {

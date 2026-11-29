@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -26,20 +27,24 @@ void main() {
   tearDownAll(() => AppConfig.setForceDemoModeForTesting(false));
 
   testWidgets('share action copies a property link', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
     tester.view.physicalSize = const Size(1080, 1920);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(() => tester.view.resetPhysicalSize());
     mockGeolocator(checkPermission: LocationPermission.denied);
     final property = DemoPropertiesGenerator.cachedDemoProperties.first;
     String? copiedLink;
-    const platformChannel = MethodChannel('flutter/platform', JSONMethodCodec());
+    const platformChannel = MethodChannel(
+      'flutter/platform',
+      JSONMethodCodec(),
+    );
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(platformChannel, (call) async {
-      if (call.method == 'Clipboard.setData') {
-        copiedLink = call.arguments['text'] as String;
-      }
-      return null;
-    });
+          if (call.method == 'Clipboard.setData') {
+            copiedLink = call.arguments['text'] as String;
+          }
+          return null;
+        });
     addTearDown(() {
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(platformChannel, null);
@@ -66,9 +71,10 @@ void main() {
     );
     await tester.tap(shareButton);
     await tester.pump(const Duration(milliseconds: 100));
+    debugDefaultTargetPlatformOverride = null;
 
     expect(find.text('تم نسخ رابط العقار للمشاركة'), findsOneWidget);
-    expect(copiedLink, 'yemenreal://property/${property.id}');
+    expect(copiedLink, 'https://alomory.net/property/${property.id}');
     expect(tester.takeException(), isNull);
   });
 }

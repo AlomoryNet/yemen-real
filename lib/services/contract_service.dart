@@ -1,4 +1,4 @@
-// Yemen Real Estate Portal — بوابة اليمن العقارية
+// Estate Portal — البوابة العقارية
 // Contract Service — إدارة نماذج وحفظ عقود الملاك
 
 import 'dart:convert';

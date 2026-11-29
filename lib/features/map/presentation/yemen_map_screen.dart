@@ -1822,7 +1822,7 @@ class _YemenMapScreenState extends ConsumerState<YemenMapView>
         border: Border.all(color: AppColors.divider),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withAlpha(AppColors.isDark ? 70 : 20),
+            color: AppPalette.of(context).shadow,
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),

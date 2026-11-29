@@ -98,19 +98,21 @@ class _NavDestination extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = AppColors.isDark;
-    final activeColor = AppColors.primaryInk; // bright teal in dark mode
+    final palette = AppPalette.of(context);
+    final isDark = palette.brightness == Brightness.dark;
+    final activeColor = palette.primaryInk; // bright teal in dark mode
     final inactiveColor = isDark
-        ? AppColors.textMuted // lighter muted gray on dark surface
-        : AppColors.textSecondary;
+        ? palette
+              .textMuted // lighter muted gray on dark surface
+        : palette.textSecondary;
     final pillFill = isDark
-        ? AppColors.primaryMuted.withAlpha(120) // lighter in dark
-        : AppColors.primaryMuted;
+        ? palette.primaryMuted.withAlpha(120) // lighter in dark
+        : palette.primaryMuted;
 
     return InkResponse(
       onTap: onTap,
       radius: 34,
-      splashColor: AppColors.primaryMuted.withAlpha(160),
+      splashColor: palette.primaryMuted.withAlpha(160),
       highlightColor: Colors.transparent,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,

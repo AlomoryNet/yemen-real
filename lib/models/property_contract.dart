@@ -1,4 +1,4 @@
-// Yemen Real Estate Portal — بوابة اليمن العقارية
+// Estate Portal — البوابة العقارية
 // Property Contract Model — نموذج عقد الإيجار والبيع اليمني القابل للتشكيل والطباعة
 
 import 'contract_default_text.dart';

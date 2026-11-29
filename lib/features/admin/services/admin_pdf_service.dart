@@ -11,6 +11,7 @@ import 'package:pdf/widgets.dart' as pw;
 import '../../../core/constants/app_constants.dart';
 import '../../../core/l10n/context_l10n.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme_scope.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../providers/admin_provider.dart';
 import '../../../providers/property_provider.dart';
@@ -439,7 +440,7 @@ class AdminPdfService {
       await file.writeAsBytes(pdfBytes);
 
       if (context.mounted) {
-        showDialog(
+        showAppDialog(
           context: context,
           builder: (dialogCtx) => AlertDialog(
             shape: RoundedRectangleBorder(

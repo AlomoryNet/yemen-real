@@ -29,6 +29,10 @@ demo/offline fallback (DemoPropertiesGenerator). State: Riverpod. Routing: GoRou
    current fallback (there is no keystore in the repo); ask for signing details if
    a properly signed APK is required.
 
+10. SCOPE: do not modify, deploy, configure, commit or push anything outside this
+    Flutter repo without explicit per-action permission. Read-only checks are OK
+    only when the user asks for them (e.g. checking the published assetlinks URL).
+
 ## Environment (do not fight it)
 - Flutter 3.47.6 stable / Dart 3.13.5, JAVA_HOME Corretto 17. Android SDK at
   `C:\Users\komar\AppData\Local\Android\sdk` (android-36/37, NDK 26.3.11579264 REQUIRED, installed).
@@ -70,15 +74,74 @@ demo/offline fallback (DemoPropertiesGenerator). State: Riverpod. Routing: GoRou
 - Map screen: floating top bar has back button + search + filter chips only (user avatar removed;
   menu button mobile-only). Full-screen /map has no app bar by design.
 - No language toggle anywhere (i18n not implemented). If real i18n lands, restore from git history.
+- Public identity is centralized in `lib/core/constants/app_identity.dart`: `Estate Portal` /
+  `البوابة العقارية`, canonical origin `https://alomory.net`, native IDs
+  `net.alomory.estateportal`. The Dart `pubspec.yaml` package intentionally stays
+  `yemen_real_estate_portal`; renaming it later would churn every `package:` import.
+  Android labels are localized via `res/values{,-ar}/strings.xml`; iOS uses
+  `ar.lproj/InfoPlist.strings`. iOS keeps `yemenreal://`; only Android gets HTTPS App Links.
 
 ## How to verify
 ```
 flutter analyze   → expect "No issues found!"
 flutter run -d ZY22G4C24N   (USB, preferred)
-flutter test      → suite (last known: 173 tests)
+flutter test      → suite (last known: 206 tests)
 ```
 
 ## Status - latest
+- Unified identity + Android App Links app-side work (uncommitted, 2026-11-29): added
+  `lib/core/constants/app_identity.dart` as the canonical source for `Estate Portal` /
+  `البوابة العقارية`, `https://alomory.net` and `net.alomory.estateportal`.
+  `AppConstants`, `MaterialApp.title`, both ARBs (l10n regenerated), web title/OG/manifest
+  and native launcher labels now use it; the Dart package name deliberately remains
+  `yemen_real_estate_portal`. Android `namespace`/`applicationId` and the Kotlin `MainActivity`
+  package moved to `net.alomory.estateportal`; iOS bundle IDs changed too and
+  `ios/Runner/ar.lproj/InfoPlist.strings` provides the Arabic launcher name. Added an
+  `android:autoVerify="true"` filter for `https://alomory.net/property/*`,
+  `/login-callback*` and `/auth-callback*` while keeping the custom-scheme filters.
+  Property shares and Supabase email redirects are now platform-aware: Android HTTPS,
+  iOS `yemenreal://`, web current origin; `propertyIdFromLink()` accepts the canonical
+  host without an env override. Added `test/app_identity_test.dart`, expanded
+  `property_links_test.dart`, `auth_verification_flow_test.dart` and
+  `property_detail_share_test.dart`. `sendPasswordReset()` now also passes that
+  platform-aware redirect, with a regression in `auth_verification_flow_test.dart`.
+  `flutter analyze` clean; `flutter test` 207/207.
+  With explicit approval, the website source now has
+  `artifacts/alomory-redirect/public/.well-known/assetlinks.json` (one new file,
+  no deletions/edits), committed as `345091c` and pushed to `origin/main` of the
+  separate website repository. The user then republished the site: a cache-busted
+  read returns HTTP 200 `application/json` with the correct package/fingerprint,
+  but the exact URL still serves cached SPA HTML (Cloudflare HIT), so exact-path
+  cache refresh/verification is pending; `pm get-app-links` shows the debug
+  fingerprint and state 1024. An explicit HTTPS `/property/test-link` intent
+  opened `net.alomory.estateportal/.MainActivity`.
+  Supabase Auth config was changed before the user's stop-external-changes
+  instruction: `site_url` is `https://alomory.net/login-callback` and the allow
+  list keeps both HTTPS callbacks and both `yemenreal://` callbacks. No further
+  external changes made. Flutter-repo changes remain uncommitted; no Flutter
+  commit or push performed.
+- M3 palette/systemic contrast + link-host hardening (uncommitted, 2026-11-29):
+  replaced the mutable `AppColors.isDark` mirror with an immutable
+  `AppPalette extends ThemeExtension` attached to seed-generated
+  `ColorScheme.fromSeed` light/dark themes. `main.dart` syncs the facade in
+  `MaterialApp.builder`; all routes are wrapped by one central `ShellRoute`
+  `AppThemeScope`, and every dialog/sheet uses `showAppDialog`/
+  `showAppBottomSheet`, so brightness rebuilds no longer drop the Navigator
+  back stack. High-risk hardcoded foregrounds were converted to role tokens
+  (primary/onPrimaryContainer, palette-backed nav/drawer/admin/map tokens).
+  Added WCAG AA/palette-completeness regressions in `test/theme_contrast_test.dart`
+  and a back-stack preservation regression in `test/theme_navigation_test.dart`;
+  updated `settings_test.dart` and `property_text_styles_test.dart`.
+  `propertyIdFromLink()` now rejects arbitrary HTTPS hosts unless the host
+  matches build-time `APP_BASE_URL` or an explicit allowed-host set, while
+  custom `yemenreal://` links remain unrestricted; `property_links_test.dart`
+  covers the rejection. `flutter analyze` clean; `flutter test` 200/200. USB
+  `ZY22G4C24N`: fresh debug run with `.env`, hot restart and DTD reported no
+  runtime errors before the session detached. HTTPS App Links/Universal Links
+  remain pending the real domain, hosting/.well-known access, Android release
+  signing SHA-256 and iOS Team ID; current share links stay
+  `yemenreal://property/<id>` and Supabase callbacks stay
+  `yemenreal://login-callback`. No commit or push performed.
 - Real-data default + Settings demo toggle (commit `09729ec`, pushed
   2026-11-29): removed
   every provider/UI fallback that injected the 440-listing demo catalogue while

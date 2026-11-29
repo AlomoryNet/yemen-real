@@ -338,7 +338,11 @@ class AppDrawer extends ConsumerWidget {
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    color: tint.withAlpha(AppColors.isDark ? 56 : 26),
+                    color: tint.withAlpha(
+                      AppPalette.of(context).brightness == Brightness.dark
+                          ? 56
+                          : 26,
+                    ),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Icon(icon, color: tint, size: 22),

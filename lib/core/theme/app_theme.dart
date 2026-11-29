@@ -3,96 +3,33 @@ import 'package:flutter/material.dart';
 import 'app_colors.dart';
 import 'app_fonts.dart';
 
-/// Material 3 Expressive-informed themes.
+/// Material 3 themes generated from the brand seed.
 ///
-/// Both themes are built from one palette-driven recipe so every component
-/// (buttons, chips, inputs, dialogs, …) stays readable in light and dark mode.
-/// Tokens exposed by [AppColors] are brightness-aware for screens that style
-/// text directly.
+/// `ColorScheme.fromSeed` supplies a complete, internally consistent set of
+/// role pairs. Brand amber is applied as the secondary role with its own tested
+/// fill/ink pair. [AppPalette] carries the few extra semantic tokens the app
+/// needs; both themes attach it so every widget can read colors reactively via
+/// `AppPalette.of(context)`.
 class AppTheme {
-  // Building both themes creates dozens of text styles. Cache the results so
-  // root rebuilds (settings/auth changes) do not recreate every style.
-  static final ThemeData lightTheme = _build(const _Palette.light());
-  static final ThemeData darkTheme = _build(const _Palette.dark());
+  static final ThemeData lightTheme = _build(Brightness.light);
+  static final ThemeData darkTheme = _build(Brightness.dark);
 }
 
-class _Palette {
-  final Brightness brightness;
-  final Color background;
-  final Color surface;
-  final Color surfaceVariant;
-  final Color divider;
-  final Color textPrimary;
-  final Color textSecondary;
-  final Color textMuted;
-  final Color primary;
-  final Color onPrimary;
-  final Color primaryContainer;
-  final Color onPrimaryContainer;
-  final Color primaryInk;
-  final Color secondary;
-  final Color onSecondary;
-  final Color secondaryContainer;
-  final Color onSecondaryContainer;
-  final Color error;
-  final Color onError;
-  final Color shadow;
-  final Color snackBarBackground;
-  final Color snackBarForeground;
-  final double cardElevation;
+ThemeData _build(Brightness brightness) {
+  final seeded = ColorScheme.fromSeed(
+    seedColor: AppColors.primary,
+    brightness: brightness,
+  );
+  final dark = brightness == Brightness.dark;
 
-  const _Palette.light()
-      : brightness = Brightness.light,
-        background = AppColors.lightBackground,
-        surface = AppColors.lightSurface,
-        surfaceVariant = AppColors.lightSurfaceVariant,
-        divider = AppColors.lightDivider,
-        textPrimary = AppColors.lightTextPrimary,
-        textSecondary = AppColors.lightTextSecondary,
-        textMuted = AppColors.lightTextMuted,
-        primary = AppColors.primary,
-        onPrimary = AppColors.textLight,
-        primaryContainer = AppColors.lightPrimaryMuted,
-        onPrimaryContainer = AppColors.primary,
-        primaryInk = AppColors.primary,
-        secondary = AppColors.accent,
-        onSecondary = AppColors.textLight,
-        secondaryContainer = AppColors.accentLight,
-        onSecondaryContainer = AppColors.accentDark,
-        error = AppColors.error,
-        onError = AppColors.textLight,
-        shadow = const Color(0x1C000000),
-        snackBarBackground = AppColors.lightTextPrimary,
-        snackBarForeground = AppColors.textLight,
-        cardElevation = 1.5;
-
-  const _Palette.dark()
-      : brightness = Brightness.dark,
-        background = AppColors.darkBackground,
-        surface = AppColors.darkSurface,
-        surfaceVariant = AppColors.darkSurfaceVariant,
-        divider = AppColors.darkBorder,
-        textPrimary = AppColors.darkTextPrimary,
-        textSecondary = AppColors.darkTextSecondary,
-        textMuted = AppColors.darkTextMuted,
-        primary = AppColors.primary,
-        onPrimary = AppColors.textLight,
-        primaryContainer = AppColors.darkPrimaryMuted,
-        onPrimaryContainer = AppColors.primaryLight,
-        primaryInk = AppColors.primaryLight,
-        secondary = AppColors.accent,
-        onSecondary = AppColors.textLight,
-        secondaryContainer = const Color(0xFF7C2D12),
-        onSecondaryContainer = const Color(0xFFFDE68A),
-        error = const Color(0xFFF87171),
-        onError = AppColors.darkBackground,
-        shadow = const Color(0x66000000),
-        snackBarBackground = const Color(0xFF334663),
-        snackBarForeground = AppColors.darkTextPrimary,
-        cardElevation = 0;
-}
-
-ThemeData _build(_Palette p) {
+  // Keep the heritage amber accent, but with a complete M3 scheme underneath.
+  final scheme = seeded.copyWith(
+    secondary: AppColors.accent,
+    onSecondary: AppColors.onAccent,
+    secondaryContainer: dark ? const Color(0xFF7C2D12) : AppColors.accentLight,
+    onSecondaryContainer: dark ? AppColors.accentLight : AppColors.accentDark,
+  );
+  final palette = AppPalette.fromColorScheme(scheme);
   final base = AppFonts.cairoTextTheme();
 
   TextStyle cairo({
@@ -100,28 +37,35 @@ ThemeData _build(_Palette p) {
     FontWeight fontWeight = FontWeight.w400,
     Color? color,
     double height = 1.25,
-  }) =>
-      AppFonts.cairo(
-        fontSize: fontSize,
-        fontWeight: fontWeight,
-        color: color ?? p.textPrimary,
-        height: height,
-      );
+  }) => AppFonts.cairo(
+    fontSize: fontSize,
+    fontWeight: fontWeight,
+    color: color ?? palette.textPrimary,
+    height: height,
+  );
 
   const radiusMedium = 14.0;
   const radiusLarge = 18.0;
 
   final textTheme = base.copyWith(
     displaySmall: cairo(fontSize: 34, fontWeight: FontWeight.bold),
-    headlineLarge: cairo(fontSize: 27, fontWeight: FontWeight.bold, height: 1.2),
-    headlineMedium: cairo(fontSize: 22, fontWeight: FontWeight.bold, height: 1.25),
+    headlineLarge: cairo(
+      fontSize: 27,
+      fontWeight: FontWeight.bold,
+      height: 1.2,
+    ),
+    headlineMedium: cairo(
+      fontSize: 22,
+      fontWeight: FontWeight.bold,
+      height: 1.25,
+    ),
     headlineSmall: cairo(fontSize: 18, fontWeight: FontWeight.bold),
     titleLarge: cairo(fontSize: 16, fontWeight: FontWeight.bold),
     titleMedium: cairo(fontSize: 14.5, fontWeight: FontWeight.w600),
     titleSmall: cairo(fontSize: 13, fontWeight: FontWeight.w600),
-    bodyLarge: cairo(fontSize: 16, color: p.textPrimary),
-    bodyMedium: cairo(fontSize: 14, color: p.textSecondary),
-    bodySmall: cairo(fontSize: 12, color: p.textSecondary),
+    bodyLarge: cairo(fontSize: 16, color: palette.textPrimary),
+    bodyMedium: cairo(fontSize: 14, color: palette.textSecondary),
+    bodySmall: cairo(fontSize: 12, color: palette.textSecondary),
     labelLarge: cairo(fontSize: 14, fontWeight: FontWeight.bold),
     labelMedium: cairo(fontSize: 12.5, fontWeight: FontWeight.w600),
     labelSmall: cairo(fontSize: 11, fontWeight: FontWeight.w500),
@@ -129,51 +73,34 @@ ThemeData _build(_Palette p) {
 
   return ThemeData(
     useMaterial3: true,
-    brightness: p.brightness,
-    primaryColor: p.primary,
-    scaffoldBackgroundColor: p.background,
+    brightness: brightness,
+    scaffoldBackgroundColor: palette.background,
     visualDensity: VisualDensity.standard,
     materialTapTargetSize: MaterialTapTargetSize.padded,
-    colorScheme: ColorScheme(
-      brightness: p.brightness,
-      primary: p.primary,
-      onPrimary: p.onPrimary,
-      primaryContainer: p.primaryContainer,
-      onPrimaryContainer: p.onPrimaryContainer,
-      secondary: p.secondary,
-      onSecondary: p.onSecondary,
-      secondaryContainer: p.secondaryContainer,
-      onSecondaryContainer: p.onSecondaryContainer,
-      surface: p.surface,
-      onSurface: p.textPrimary,
-      surfaceContainerHighest: p.surfaceVariant,
-      outline: p.divider,
-      outlineVariant: p.divider,
-      error: p.error,
-      onError: p.onError,
-    ),
+    colorScheme: scheme,
+    extensions: <ThemeExtension<dynamic>>[palette],
     textTheme: textTheme,
     primaryTextTheme: textTheme,
 
     appBarTheme: AppBarTheme(
-      backgroundColor: p.surface,
+      backgroundColor: palette.surface,
       elevation: 0,
       scrolledUnderElevation: 0,
       surfaceTintColor: Colors.transparent,
       centerTitle: false,
       toolbarHeight: 64,
-      iconTheme: IconThemeData(color: p.primaryInk),
+      iconTheme: IconThemeData(color: palette.primaryInk),
       titleTextStyle: cairo(
         fontSize: 17,
         fontWeight: FontWeight.bold,
-        color: p.textPrimary,
+        color: palette.textPrimary,
       ),
     ),
 
     cardTheme: CardThemeData(
-      color: p.surface,
-      elevation: p.cardElevation,
-      shadowColor: p.shadow,
+      color: palette.surface,
+      elevation: dark ? 0 : 1.5,
+      shadowColor: palette.shadow,
       surfaceTintColor: Colors.transparent,
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
@@ -184,14 +111,13 @@ ThemeData _build(_Palette p) {
 
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: p.surfaceVariant,
+      fillColor: palette.surfaceVariant,
       isDense: false,
-      contentPadding:
-          const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-      hintStyle: cairo(fontSize: 13.5, color: p.textMuted),
-      labelStyle: cairo(fontSize: 13.5, color: p.textSecondary),
-      prefixIconColor: p.textSecondary,
-      suffixIconColor: p.textSecondary,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+      hintStyle: cairo(fontSize: 13.5, color: palette.textMuted),
+      labelStyle: cairo(fontSize: 13.5, color: palette.textSecondary),
+      prefixIconColor: palette.textSecondary,
+      suffixIconColor: palette.textSecondary,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(radiusMedium),
         borderSide: BorderSide.none,
@@ -202,46 +128,52 @@ ThemeData _build(_Palette p) {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(radiusMedium),
-        borderSide: BorderSide(color: p.primaryInk, width: 2),
+        borderSide: BorderSide(color: palette.primaryInk, width: 2),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(radiusMedium),
-        borderSide: BorderSide(color: p.error, width: 1.5),
+        borderSide: BorderSide(color: scheme.error, width: 1.5),
       ),
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(radiusMedium),
-        borderSide: BorderSide(color: p.error, width: 2),
+        borderSide: BorderSide(color: scheme.error, width: 2),
       ),
     ),
 
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
-        backgroundColor: p.primary,
-        foregroundColor: p.onPrimary,
+        backgroundColor: scheme.primary,
+        foregroundColor: scheme.onPrimary,
         elevation: 0,
         minimumSize: const Size(48, 50),
         padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 14),
         shape: const StadiumBorder(),
-        textStyle: cairo(fontSize: 14.5, fontWeight: FontWeight.bold,
-            color: p.onPrimary),
+        textStyle: cairo(
+          fontSize: 14.5,
+          fontWeight: FontWeight.bold,
+          color: scheme.onPrimary,
+        ),
       ),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: p.primary,
-        foregroundColor: p.onPrimary,
+        backgroundColor: scheme.primary,
+        foregroundColor: scheme.onPrimary,
         elevation: 0,
         minimumSize: const Size(48, 50),
         padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 14),
         shape: const StadiumBorder(),
-        textStyle: cairo(fontSize: 14.5, fontWeight: FontWeight.bold,
-            color: p.onPrimary),
+        textStyle: cairo(
+          fontSize: 14.5,
+          fontWeight: FontWeight.bold,
+          color: scheme.onPrimary,
+        ),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        foregroundColor: p.primaryInk,
-        side: BorderSide(color: p.primaryInk, width: 1.5),
+        foregroundColor: palette.primaryInk,
+        side: BorderSide(color: palette.primaryInk, width: 1.5),
         minimumSize: const Size(48, 50),
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
         shape: const StadiumBorder(),
@@ -250,7 +182,7 @@ ThemeData _build(_Palette p) {
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
-        foregroundColor: p.primaryInk,
+        foregroundColor: palette.primaryInk,
         minimumSize: const Size(40, 44),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         shape: const StadiumBorder(),
@@ -259,7 +191,7 @@ ThemeData _build(_Palette p) {
     ),
     iconButtonTheme: IconButtonThemeData(
       style: IconButton.styleFrom(
-        foregroundColor: p.primaryInk,
+        foregroundColor: palette.primaryInk,
         minimumSize: const Size(44, 44),
         iconSize: 24,
         shape: const CircleBorder(),
@@ -274,56 +206,71 @@ ThemeData _build(_Palette p) {
       labelPadding: const EdgeInsets.symmetric(horizontal: 12),
       side: BorderSide.none,
       shape: const StadiumBorder(),
-      selectedColor: p.primary,
-      backgroundColor: p.surfaceVariant,
-      labelStyle: cairo(fontSize: 13, fontWeight: FontWeight.w600,
-          color: p.textSecondary),
-      secondaryLabelStyle: cairo(fontSize: 13,
-          fontWeight: FontWeight.bold, color: p.onPrimary),
-      checkmarkColor: p.onPrimary,
+      selectedColor: scheme.primary,
+      backgroundColor: palette.surfaceVariant,
+      labelStyle: cairo(
+        fontSize: 13,
+        fontWeight: FontWeight.w600,
+        color: palette.textSecondary,
+      ),
+      secondaryLabelStyle: cairo(
+        fontSize: 13,
+        fontWeight: FontWeight.bold,
+        color: scheme.onPrimary,
+      ),
+      checkmarkColor: scheme.onPrimary,
     ),
 
     dividerTheme: DividerThemeData(
-      color: p.divider,
+      color: palette.divider,
       thickness: 1,
       space: 1,
     ),
 
     bottomNavigationBarTheme: BottomNavigationBarThemeData(
-      backgroundColor: p.surface,
-      selectedItemColor: p.primaryInk,
-      unselectedItemColor: p.textMuted,
+      backgroundColor: palette.surface,
+      selectedItemColor: palette.primaryInk,
+      unselectedItemColor: palette.textMuted,
       type: BottomNavigationBarType.fixed,
       elevation: 0,
       showUnselectedLabels: true,
     ),
 
     navigationRailTheme: NavigationRailThemeData(
-      backgroundColor: p.surface,
-      selectedIconTheme: IconThemeData(color: p.primaryInk),
-      unselectedIconTheme: IconThemeData(color: p.textSecondary),
-      selectedLabelTextStyle: cairo(fontSize: 12, fontWeight: FontWeight.bold,
-          color: p.primaryInk),
-      unselectedLabelTextStyle: cairo(fontSize: 12, color: p.textSecondary),
+      backgroundColor: palette.surface,
+      selectedIconTheme: IconThemeData(color: palette.primaryInk),
+      unselectedIconTheme: IconThemeData(color: palette.textSecondary),
+      selectedLabelTextStyle: cairo(
+        fontSize: 12,
+        fontWeight: FontWeight.bold,
+        color: palette.primaryInk,
+      ),
+      unselectedLabelTextStyle: cairo(
+        fontSize: 12,
+        color: palette.textSecondary,
+      ),
     ),
 
     dialogTheme: DialogThemeData(
-      backgroundColor: p.surface,
+      backgroundColor: palette.surface,
       surfaceTintColor: Colors.transparent,
       elevation: 3,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(radiusLarge + 2),
       ),
-      titleTextStyle: cairo(fontSize: 18, fontWeight: FontWeight.bold,
-          color: p.textPrimary),
-      contentTextStyle: cairo(fontSize: 14, color: p.textSecondary),
+      titleTextStyle: cairo(
+        fontSize: 18,
+        fontWeight: FontWeight.bold,
+        color: palette.textPrimary,
+      ),
+      contentTextStyle: cairo(fontSize: 14, color: palette.textSecondary),
     ),
 
     bottomSheetTheme: BottomSheetThemeData(
-      backgroundColor: p.surface,
+      backgroundColor: palette.surface,
       surfaceTintColor: Colors.transparent,
       showDragHandle: true,
-      dragHandleColor: p.divider,
+      dragHandleColor: palette.divider,
       dragHandleSize: const Size(40, 4),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
@@ -332,8 +279,8 @@ ThemeData _build(_Palette p) {
 
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
-      backgroundColor: p.snackBarBackground,
-      contentTextStyle: cairo(fontSize: 13.5, color: p.snackBarForeground),
+      backgroundColor: scheme.inverseSurface,
+      contentTextStyle: cairo(fontSize: 13.5, color: scheme.onInverseSurface),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(radiusMedium),
       ),

@@ -12,7 +12,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get app_name => 'البوابة العقارية';
 
   @override
-  String get app_name_english => 'Yemen Real Estate Portal';
+  String get app_name_english => 'Estate Portal';
 
   @override
   String get title_dashboard => 'الرئيسية';
@@ -501,7 +501,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get login_submit => 'تسجيل الدخول';
 
   @override
-  String get login_subtitle => 'أهلاً بك مجدداً في بوابة اليمن العقارية';
+  String get login_subtitle => 'أهلاً بك مجدداً في البوابة العقارية';
 
   @override
   String get login_sending => 'جارٍ الإرسال...';
@@ -657,13 +657,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get callback_verifying => 'جارٍ التحقق من تفعيل البريد الإلكتروني...';
 
   @override
-  String get callback_waiting => 'يرجى الانتظار بضع ثوانٍ بينما نؤكد حسابك لدى خوادم بوابة اليمن العقارية.';
+  String get callback_waiting => 'يرجى الانتظار بضع ثوانٍ بينما نؤكد حسابك لدى خوادم البوابة العقارية.';
 
   @override
   String get callback_success_title => 'تم تفعيل بريدك الإلكتروني بنجاح!';
 
   @override
-  String get callback_success_message => 'أهلاً بك في بوابة اليمن العقارية. تم تأكيد ملكية بريدك الإلكتروني بنجاح وأصبح حسابك نشطاً بالكامل الآن.';
+  String get callback_success_message => 'أهلاً بك في البوابة العقارية. تم تأكيد ملكية بريدك الإلكتروني بنجاح وأصبح حسابك نشطاً بالكامل الآن.';
 
   @override
   String get callback_continue_operation => 'المتابعة لإكمال عمليتك';
@@ -741,7 +741,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get admin_restricted_title => 'منطقة إدارية محمية';
 
   @override
-  String get admin_restricted_desc => 'هذه الصفحة مخصصة لمديري بوابة اليمن العقارية فقط، وليس لديك الصلاحية الكافية لدخولها.';
+  String get admin_restricted_desc => 'هذه الصفحة مخصصة لمديري البوابة العقارية فقط، وليس لديك الصلاحية الكافية لدخولها.';
 
   @override
   String get admin_back_home => 'العودة للرئيسية';
@@ -1215,7 +1215,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get admin_pdf_bismillah => 'بسم الله الرحمن الرحيم';
 
   @override
-  String get admin_pdf_republic => 'الجمهورية اليمنية — بوابة اليمن العقارية';
+  String get admin_pdf_republic => 'الجمهورية اليمنية — البوابة العقارية';
 
   @override
   String get admin_pdf_report_header => 'الإدارة العامة — تقرير رسمي شامل';
@@ -1470,7 +1470,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get contract_witness_short => 'الشاهد الأول / الثاني';
 
   @override
-  String get contract_portal_name_suffix => '— بوابة اليمن العقارية';
+  String get contract_portal_name_suffix => '— البوابة العقارية';
 
   @override
   String get contract_pdf_saved_title => 'تم حفظ العقد PDF';
@@ -1605,7 +1605,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get contract_witness2 => 'الشاهد الثاني';
 
   @override
-  String get contract_footer_notice => 'وثيقة رسمية صادرة عبر بوابة اليمن العقارية — هيبه سوفت (Hiba Soft) © 2026';
+  String get contract_footer_notice => 'وثيقة رسمية صادرة عبر البوابة العقارية — هيبه سوفت (Hiba Soft) © 2026';
 
   @override
   String get contract_write_edit => 'كتابة / تعديل';
@@ -1758,10 +1758,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dash_all_governorates_show_all => 'كافة المحافظات اليمنية (عرض الكل)';
 
   @override
-  String get dash_cta_desc_desktop => 'انشر إعلانك عبر بوابة اليمن العقارية بميزة المراجعة الذاتية الفورية والتواصل المباشر مع العملاء.';
+  String get dash_cta_desc_desktop => 'انشر إعلانك عبر البوابة العقارية بميزة المراجعة الذاتية الفورية والتواصل المباشر مع العملاء.';
 
   @override
-  String get dash_cta_desc_mobile => 'انشر إعلانك مجاناً عبر بوابة اليمن العقارية وتواصل مباشرة مع آلاف الباحثين عن عقارات.';
+  String get dash_cta_desc_mobile => 'انشر إعلانك مجاناً عبر البوابة العقارية وتواصل مباشرة مع آلاف الباحثين عن عقارات.';
 
   @override
   String get dash_cta_title => 'هل تمتلك عقاراً ترغب في بيعه أو تأجيره؟';
@@ -1893,7 +1893,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get landing_stat_free => 'إعلان مجاني';
 
   @override
-  String get landing_trust_title => 'لماذا تختار بوابة اليمن العقارية؟';
+  String get landing_trust_title => 'لماذا تختار البوابة العقارية؟';
 
   @override
   String get landing_trust_subtitle => 'تجربة عقارية واضحة وموثوقة، مصممة لتسهيل البحث والنشر في كل المحافظات اليمنية.';
@@ -2777,7 +2777,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get map_whatsapp => 'واتساب';
 
   @override
-  String get map_whatsapp_prefix => 'السلام عليكم، بخصوص العقار المعروض في بوابة اليمن العقارية';
+  String get map_whatsapp_prefix => 'السلام عليكم، بخصوص العقار المعروض في البوابة العقارية';
 
   @override
   String get map_yemen_atlas => 'خريطة اليمن 🇾🇪';
@@ -2846,7 +2846,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get addprop_confirm_email_required => 'يلزم تأكيد بريدك الإلكتروني أولاً قبل نشر العقار.';
 
   @override
-  String get addprop_published_success => 'تم نشر الإعلان بنجاح في بوابة اليمن العقارية';
+  String get addprop_published_success => 'تم نشر الإعلان بنجاح في البوابة العقارية';
 
   @override
   String get addprop_request_sent_success => 'تم إرسال طلب نشر الإعلان بنجاح، وهو قيد مراجعة الإدارة للموافقة والاعتماد';
@@ -3176,7 +3176,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sh_manage_properties_prompt => 'لإدارة عقاراتك، يرجى تسجيل الدخول أولاً.';
 
   @override
-  String get sh_brand_name => 'بوابة اليمن العقارية';
+  String get sh_brand_name => 'البوابة العقارية';
 
   @override
   String get sh_drawer_admin_greeting => 'لوحة تحكم المدير العام';
@@ -3272,7 +3272,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sh_footer_contact => 'تواصل معنا';
 
   @override
-  String get sh_footer_tagline_mobile => 'بوابة اليمن العقارية — منصتك الموثوقة لاستئجار وشراء وبيع العقارات في اليمن.';
+  String get sh_footer_tagline_mobile => 'البوابة العقارية — منصتك الموثوقة لاستئجار وشراء وبيع العقارات في اليمن.';
 
   @override
   String get sh_auth_login_required => 'تسجيل الدخول مطلوب';
@@ -3438,7 +3438,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String misc_whatsapp_inquiry(Object propertyId, Object propertyTitle) {
-    return 'السلام عليكم، بخصوص العقار المعروض في بوابة اليمن العقارية: \"$propertyTitle\" (رقم: $propertyId)، أود الاستفسار عن التفاصيل.';
+    return 'السلام عليكم، بخصوص العقار المعروض في البوابة العقارية: \"$propertyTitle\" (رقم: $propertyId)، أود الاستفسار عن التفاصيل.';
   }
 
   @override

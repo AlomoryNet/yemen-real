@@ -1,4 +1,4 @@
-package com.yemenreal.portal.yemen_real_estate_portal
+package net.alomory.estateportal
 
 import io.flutter.embedding.android.FlutterActivity
 

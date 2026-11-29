@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.yemenreal.portal.yemen_real_estate_portal"
+    namespace = "net.alomory.estateportal"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = "26.3.11579264"
 
@@ -17,7 +17,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.yemenreal.portal.yemen_real_estate_portal"
+        applicationId = "net.alomory.estateportal"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

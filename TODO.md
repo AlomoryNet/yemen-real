@@ -1,4 +1,4 @@
-# TODO — Yemen Real Estate Portal
+# TODO — Estate Portal
 
 Living roadmap. Update as items are completed. Full change history stays in `AGENTS_HISTORY.md`.
 
@@ -173,6 +173,33 @@ Living roadmap. Update as items are completed. Full change history stays in `AGE
         (2026-11-28) to keep custom-scheme-only sharing for now; revisit HTTPS
         App Links / iOS Universal Links later if a hosted domain is provided
         (`APP_BASE_URL`, `assetlinks.json`/AASA).
+      - [x] Unified identity + Android App Links app-side work (2026-11-29,
+        uncommitted): one `AppIdentity` source drives `Estate Portal` /
+        `البوابة العقارية`, `https://alomory.net` and `net.alomory.estateportal`.
+        Dart package stays `yemen_real_estate_portal`. Native launcher labels,
+        native IDs, web metadata, share links and auth redirects are updated;
+        Android now declares an auto-verified HTTPS filter alongside the
+        `yemenreal://` fallback, while iOS stays custom-scheme only.
+        `flutter analyze` clean, `flutter test` 206/206.
+      - [x] Added `artifacts/alomory-redirect/public/.well-known/assetlinks.json`
+        to the separate website project with explicit approval (one new file,
+        no deletions/edits). Local JSON validates; committed as `345091c` and
+        pushed to `origin/main`.
+      - [x] Website republished by the user. A cache-busted read of
+        `/.well-known/assetlinks.json` returns HTTP 200 `application/json` with
+        the correct package/fingerprint; the exact URL is still serving cached
+        SPA HTML (Cloudflare HIT), so exact-path cache refresh/verification is
+        pending. iOS AASA is intentionally not published: free Apple
+        provisioning cannot enable Associated Domains.
+      - [x] Supabase Auth config updated (before the user's stop-external-changes
+        instruction): `site_url` is `https://alomory.net/login-callback` and the
+        allow list keeps both HTTPS callbacks and both `yemenreal://` callbacks.
+        `sendPasswordReset()` now passes the same platform-aware redirect used
+        by sign-up/resend, with a regression in `auth_verification_flow_test.dart`;
+        `flutter analyze` clean, `flutter test` 207/207.
+      - [ ] After explicit permission, refresh the exact-path Cloudflare cache and
+        re-run `adb shell pm get-app-links net.alomory.estateportal` plus an HTTPS
+        Supabase callback on-device.
       - [x] Saved searches + alerts on new matching listings (2026-11-28,
         uncommitted): `MapQuery` JSON serialization, `SavedSearch` model,
         Supabase/demo repositories and providers, save-current-search dialog in

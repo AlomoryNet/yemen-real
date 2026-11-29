@@ -22,7 +22,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('بوابتك للعقارات في اليمن'), findsOneWidget);
-    expect(find.text('لماذا تختار بوابة اليمن العقارية؟'), findsOneWidget);
+    expect(find.text('لماذا تختار البوابة العقارية؟'), findsOneWidget);
 
     for (final value in ['440+', '22', '103', '0']) {
       expect(find.text(value), findsOneWidget);

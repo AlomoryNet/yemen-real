@@ -9,10 +9,10 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get app_name => 'Yemen Real Estate Portal';
+  String get app_name => 'Estate Portal';
 
   @override
-  String get app_name_english => 'Yemen Real Estate Portal';
+  String get app_name_english => 'Estate Portal';
 
   @override
   String get title_dashboard => 'Dashboard';
@@ -501,7 +501,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get login_submit => 'Sign In';
 
   @override
-  String get login_subtitle => 'Welcome back to the Yemen Real Estate Portal';
+  String get login_subtitle => 'Welcome back to the Estate Portal';
 
   @override
   String get login_sending => 'Sending...';
@@ -657,13 +657,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get callback_verifying => 'Verifying your email activation...';
 
   @override
-  String get callback_waiting => 'Please wait a few seconds while we confirm your account with the Yemen Real Estate Portal servers.';
+  String get callback_waiting => 'Please wait a few seconds while we confirm your account with the Estate Portal servers.';
 
   @override
   String get callback_success_title => 'Your email has been activated successfully!';
 
   @override
-  String get callback_success_message => 'Welcome to the Yemen Real Estate Portal. Your email ownership has been confirmed and your account is now fully active.';
+  String get callback_success_message => 'Welcome to the Estate Portal. Your email ownership has been confirmed and your account is now fully active.';
 
   @override
   String get callback_continue_operation => 'Continue to complete your action';
@@ -741,7 +741,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get admin_restricted_title => 'Restricted admin area';
 
   @override
-  String get admin_restricted_desc => 'This page is reserved for Yemen Real Estate Portal administrators and you do not have permission to access it.';
+  String get admin_restricted_desc => 'This page is reserved for Estate Portal administrators and you do not have permission to access it.';
 
   @override
   String get admin_back_home => 'Back to home';
@@ -1215,7 +1215,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get admin_pdf_bismillah => 'In the name of Allah, the Most Gracious, the Most Merciful';
 
   @override
-  String get admin_pdf_republic => 'Republic of Yemen — Yemen Real Estate Portal';
+  String get admin_pdf_republic => 'Republic of Yemen — Estate Portal';
 
   @override
   String get admin_pdf_report_header => 'General Administration — Official comprehensive report';
@@ -1470,7 +1470,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get contract_witness_short => 'First / second witness';
 
   @override
-  String get contract_portal_name_suffix => '— Yemen Real Estate Portal';
+  String get contract_portal_name_suffix => '— Estate Portal';
 
   @override
   String get contract_pdf_saved_title => 'Contract PDF saved';
@@ -1605,7 +1605,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get contract_witness2 => 'Second witness';
 
   @override
-  String get contract_footer_notice => 'Official document issued by the Yemen Real Estate Portal — Hiba Soft © 2026';
+  String get contract_footer_notice => 'Official document issued by the Estate Portal — Hiba Soft © 2026';
 
   @override
   String get contract_write_edit => 'Write / edit';
@@ -1893,7 +1893,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get landing_stat_free => 'free listing';
 
   @override
-  String get landing_trust_title => 'Why choose Yemen Real Estate Portal?';
+  String get landing_trust_title => 'Why choose Estate Portal?';
 
   @override
   String get landing_trust_subtitle => 'A clear, trusted property experience designed to make searching and listing easy across every Yemeni governorate.';
@@ -2777,7 +2777,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get map_whatsapp => 'WhatsApp';
 
   @override
-  String get map_whatsapp_prefix => 'Assalamu alaikum, regarding the property listed on the Yemen Real Estate Portal';
+  String get map_whatsapp_prefix => 'Assalamu alaikum, regarding the property listed on the Estate Portal';
 
   @override
   String get map_yemen_atlas => 'Map of Yemen 🇾🇪';
@@ -2846,7 +2846,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addprop_confirm_email_required => 'You must confirm your email address before publishing the property.';
 
   @override
-  String get addprop_published_success => 'Listing published successfully on the Yemen Real Estate Portal';
+  String get addprop_published_success => 'Listing published successfully on the Estate Portal';
 
   @override
   String get addprop_request_sent_success => 'Publish request sent successfully; it is under management review for approval.';
@@ -3176,7 +3176,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sh_manage_properties_prompt => 'To manage your properties, please sign in first.';
 
   @override
-  String get sh_brand_name => 'Yemen Real Estate Portal';
+  String get sh_brand_name => 'Estate Portal';
 
   @override
   String get sh_drawer_admin_greeting => 'General Manager Dashboard';
@@ -3272,7 +3272,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sh_footer_contact => 'Contact us';
 
   @override
-  String get sh_footer_tagline_mobile => 'Yemen Real Estate Portal — your trusted platform for renting, buying, and selling properties in Yemen.';
+  String get sh_footer_tagline_mobile => 'Estate Portal — your trusted platform for renting, buying, and selling properties in Yemen.';
 
   @override
   String get sh_auth_login_required => 'Sign in required';
@@ -3438,7 +3438,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String misc_whatsapp_inquiry(Object propertyId, Object propertyTitle) {
-    return 'Hello, regarding the property listed on Yemen Real Estate Portal: \"$propertyTitle\" (ID: $propertyId), I would like to ask about the details.';
+    return 'Hello, regarding the property listed on Estate Portal: \"$propertyTitle\" (ID: $propertyId), I would like to ask about the details.';
   }
 
   @override

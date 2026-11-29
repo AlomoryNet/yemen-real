@@ -153,7 +153,7 @@ CustomTransitionPage<void> _tabPage(
 ) {
   return CustomTransitionPage<void>(
     key: state.pageKey,
-    child: AppThemeScope(child: child),
+    child: child,
     transitionDuration: const Duration(milliseconds: 150),
     reverseTransitionDuration: const Duration(milliseconds: 150),
     transitionsBuilder: (context, animation, secondaryAnimation, child) {
@@ -189,159 +189,151 @@ final GoRouter appRouter = GoRouter(
     ),
   ),
   routes: [
-    GoRoute(
-      path: '/',
-      name: 'home',
-      pageBuilder: (context, state) =>
-          _tabPage(context, state, const HomeScreen()),
-    ),
-    GoRoute(
-      path: '/map',
-      name: 'map',
-      pageBuilder: (context, state) {
-        final extra = state.extra;
-        // Dashboard CTAs pass filter values; plain bool keeps the original
-        // list/map entry behaviour (dashboard FAB / nearby section).
-        return _tabPage(
-          context,
-          state,
-          DeferredScreen(
-            load: () async => map.loadLibrary(),
-            builder: () => map.YemenMapScreen(
-              initialListView: extra is MapScreenArgs
-                  ? extra.initialListView
-                  : (extra is bool ? extra : false),
-              initialFilters: extra is MapScreenArgs ? extra : null,
-            ),
+    // Rebuild route bodies on brightness changes without replacing the
+    // Navigator, so theme switches never drop the current back stack.
+    ShellRoute(
+      builder: (context, state, child) => AppThemeScope(child: child),
+      routes: [
+        GoRoute(
+          path: '/',
+          name: 'home',
+          pageBuilder: (context, state) =>
+              _tabPage(context, state, const HomeScreen()),
+        ),
+        GoRoute(
+          path: '/map',
+          name: 'map',
+          pageBuilder: (context, state) {
+            final extra = state.extra;
+            // Dashboard CTAs pass filter values; plain bool keeps the original
+            // list/map entry behaviour (dashboard FAB / nearby section).
+            return _tabPage(
+              context,
+              state,
+              DeferredScreen(
+                load: () async => map.loadLibrary(),
+                builder: () => map.YemenMapScreen(
+                  initialListView: extra is MapScreenArgs
+                      ? extra.initialListView
+                      : (extra is bool ? extra : false),
+                  initialFilters: extra is MapScreenArgs ? extra : null,
+                ),
+                loadingText: context.l10n.sh_deferred_loading,
+                errorText: context.l10n.sh_deferred_error,
+                retryText: context.l10n.sh_deferred_retry,
+              ),
+            );
+          },
+        ),
+        GoRoute(
+          path: '/property/:id',
+          name: 'property-detail',
+          builder: (context, state) {
+            final id = state.pathParameters['id'] ?? '';
+            return PropertyDetailScreen(propertyId: id);
+          },
+        ),
+        GoRoute(
+          path: '/add-property',
+          name: 'add-property',
+          builder: (context, state) {
+            final extra = state.extra;
+            final prop = extra is Property ? extra : null;
+            return AddEditPropertyScreen(propertyToEdit: prop);
+          },
+        ),
+        GoRoute(
+          path: '/contract',
+          name: 'contract',
+          builder: (context, state) {
+            final extra = state.extra;
+            if (extra is Property) {
+              return ContractPreviewScreen(property: extra);
+            }
+            return Scaffold(
+              body: Center(child: Text(context.l10n.sh_router_select_property)),
+            );
+          },
+        ),
+        GoRoute(
+          path: '/my-properties',
+          name: 'my-properties',
+          pageBuilder: (context, state) =>
+              _tabPage(context, state, const MyPropertiesScreen()),
+        ),
+        GoRoute(
+          path: '/my-requests',
+          name: 'my-requests',
+          builder: (context, state) => const MyRentalRequestsScreen(),
+        ),
+        GoRoute(
+          path: '/favorites',
+          name: 'favorites',
+          builder: (context, state) => const FavoritesScreen(),
+        ),
+        GoRoute(
+          path: '/saved-searches',
+          name: 'saved-searches',
+          builder: (context, state) => const SavedSearchesScreen(),
+        ),
+        GoRoute(
+          path: '/notifications',
+          name: 'notifications',
+          builder: (context, state) => const NotificationsScreen(),
+        ),
+        GoRoute(
+          path: '/profile',
+          name: 'profile',
+          builder: (context, state) => const ProfileScreen(),
+        ),
+        GoRoute(
+          path: '/settings',
+          name: 'settings',
+          builder: (context, state) => const SettingsScreen(),
+        ),
+        GoRoute(
+          path: '/login',
+          name: 'login',
+          builder: (context, state) => const LoginScreen(),
+        ),
+        GoRoute(
+          path: '/register',
+          name: 'register',
+          builder: (context, state) => const RegisterScreen(),
+        ),
+        GoRoute(
+          path: '/forgot-password',
+          name: 'forgot-password',
+          builder: (context, state) => const ForgotPasswordScreen(),
+        ),
+        GoRoute(
+          path: '/admin',
+          name: 'admin',
+          builder: (context, state) => DeferredScreen(
+            load: () async => admin.loadLibrary(),
+            builder: () => admin.AdminDashboardScreen(),
             loadingText: context.l10n.sh_deferred_loading,
             errorText: context.l10n.sh_deferred_error,
             retryText: context.l10n.sh_deferred_retry,
           ),
-        );
-      },
-    ),
-    GoRoute(
-      path: '/property/:id',
-      name: 'property-detail',
-      builder: (context, state) {
-        final id = state.pathParameters['id'] ?? '';
-        return AppThemeScope(child: PropertyDetailScreen(propertyId: id));
-      },
-    ),
-    GoRoute(
-      path: '/add-property',
-      name: 'add-property',
-      builder: (context, state) {
-        final extra = state.extra;
-        final prop = extra is Property ? extra : null;
-        return AppThemeScope(
-          child: AddEditPropertyScreen(propertyToEdit: prop),
-        );
-      },
-    ),
-    GoRoute(
-      path: '/contract',
-      name: 'contract',
-      builder: (context, state) {
-        final extra = state.extra;
-        if (extra is Property) {
-          return AppThemeScope(child: ContractPreviewScreen(property: extra));
-        }
-        return AppThemeScope(
-          child: Scaffold(
-            body: Center(child: Text(context.l10n.sh_router_select_property)),
+        ),
+        GoRoute(
+          path: '/login-callback',
+          name: 'login-callback',
+          builder: (context, state) => AuthCallbackScreen(
+            queryParams: state.uri.queryParameters,
+            fragment: state.uri.fragment,
           ),
-        );
-      },
-    ),
-    GoRoute(
-      path: '/my-properties',
-      name: 'my-properties',
-      pageBuilder: (context, state) =>
-          _tabPage(context, state, const MyPropertiesScreen()),
-    ),
-    GoRoute(
-      path: '/my-requests',
-      name: 'my-requests',
-      builder: (context, state) =>
-          AppThemeScope(child: const MyRentalRequestsScreen()),
-    ),
-    GoRoute(
-      path: '/favorites',
-      name: 'favorites',
-      builder: (context, state) =>
-          AppThemeScope(child: const FavoritesScreen()),
-    ),
-    GoRoute(
-      path: '/saved-searches',
-      name: 'saved-searches',
-      builder: (context, state) =>
-          AppThemeScope(child: const SavedSearchesScreen()),
-    ),
-    GoRoute(
-      path: '/notifications',
-      name: 'notifications',
-      builder: (context, state) =>
-          AppThemeScope(child: const NotificationsScreen()),
-    ),
-    GoRoute(
-      path: '/profile',
-      name: 'profile',
-      builder: (context, state) => AppThemeScope(child: const ProfileScreen()),
-    ),
-    GoRoute(
-      path: '/settings',
-      name: 'settings',
-      builder: (context, state) => AppThemeScope(child: const SettingsScreen()),
-    ),
-    GoRoute(
-      path: '/login',
-      name: 'login',
-      builder: (context, state) => AppThemeScope(child: const LoginScreen()),
-    ),
-    GoRoute(
-      path: '/register',
-      name: 'register',
-      builder: (context, state) => AppThemeScope(child: const RegisterScreen()),
-    ),
-    GoRoute(
-      path: '/forgot-password',
-      name: 'forgot-password',
-      builder: (context, state) =>
-          AppThemeScope(child: const ForgotPasswordScreen()),
-    ),
-    GoRoute(
-      path: '/admin',
-      name: 'admin',
-      builder: (context, state) => AppThemeScope(
-        child: DeferredScreen(
-          load: () async => admin.loadLibrary(),
-          builder: () => admin.AdminDashboardScreen(),
-          loadingText: context.l10n.sh_deferred_loading,
-          errorText: context.l10n.sh_deferred_error,
-          retryText: context.l10n.sh_deferred_retry,
         ),
-      ),
-    ),
-    GoRoute(
-      path: '/login-callback',
-      name: 'login-callback',
-      builder: (context, state) => AppThemeScope(
-        child: AuthCallbackScreen(
-          queryParams: state.uri.queryParameters,
-          fragment: state.uri.fragment,
+        GoRoute(
+          path: '/auth-callback',
+          name: 'auth-callback',
+          builder: (context, state) => AuthCallbackScreen(
+            queryParams: state.uri.queryParameters,
+            fragment: state.uri.fragment,
+          ),
         ),
-      ),
-    ),
-    GoRoute(
-      path: '/auth-callback',
-      name: 'auth-callback',
-      builder: (context, state) => AppThemeScope(
-        child: AuthCallbackScreen(
-          queryParams: state.uri.queryParameters,
-          fragment: state.uri.fragment,
-        ),
-      ),
+      ],
     ),
   ],
 );

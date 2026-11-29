@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:yemen_real_estate_portal/core/theme/app_fonts.dart';
 import '../../core/l10n/context_l10n.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_theme_scope.dart';
 
 class AuthPromptDialog extends StatelessWidget {
   final String message;
@@ -16,7 +17,7 @@ class AuthPromptDialog extends StatelessWidget {
     String? redirectTo,
   }) {
     final resolvedMessage = message ?? context.l10n.sh_auth_prompt_message;
-    return showDialog(
+    return showAppDialog(
       context: context,
       barrierDismissible: true,
       barrierColor: Theme.of(context).colorScheme.scrim.withValues(alpha: 0.32),

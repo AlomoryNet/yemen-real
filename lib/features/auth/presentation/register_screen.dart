@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:yemen_real_estate_portal/core/theme/app_fonts.dart';
 import '../../../core/l10n/context_l10n.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme_scope.dart';
 import '../../../core/utils/validators.dart';
 import '../../../providers/auth_provider.dart';
 import 'widgets/auth_ui.dart';
@@ -48,7 +49,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       final userEmail = _emailController.text.trim();
       bool isResending = false;
 
-      await showDialog(
+      await showAppDialog(
         context: context,
         barrierDismissible: false,
         builder: (ctx) => StatefulBuilder(

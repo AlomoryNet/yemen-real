@@ -38,7 +38,10 @@ class _AdminPendingPropertyCardState
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.amber.shade200, width: 1.2),
+        border: Border.all(
+          color: AppPalette.of(context).accentInk.withAlpha(150),
+          width: 1.2,
+        ),
         boxShadow: [
           BoxShadow(
             color: AppColors.shadow,
@@ -297,9 +300,7 @@ class _AdminPendingPropertyCardState
                   );
                 }
                 return Row(
-                  children: [
-                    for (final row in infoRows) Expanded(child: row),
-                  ],
+                  children: [for (final row in infoRows) Expanded(child: row)],
                 );
               },
             ),
