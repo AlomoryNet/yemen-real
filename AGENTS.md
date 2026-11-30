@@ -89,6 +89,29 @@ flutter test      → suite (last known: 224 tests)
 ```
 
 ## Status - latest
+- Unified M3 bottom sheets (uncommitted, 2026-11-30): added
+  `lib/shared/widgets/app_bottom_sheet.dart` (`showAppSheet`, `AppBottomSheet`,
+  `AppSheetActions`) as the single bottom-sheet entry point/scaffold and migrated
+  all five product sheets: city selection, property filters, rental request,
+  contract editor and map cluster list. The scaffold centralizes 640dp width,
+  28dp corners, semantic surface/shadow tokens, one drag handle only when
+  draggable, a scrollable body with docked actions, 48dp targets, IME/safe-area
+  padding and two-line ellipsized action labels. Removed the duplicate Reset
+  button from the filter sheet (one icon action remains); changing governorate
+  now clears the district and renders the localized “all districts in …” hint.
+  The non-dismissible city sheet no longer draws a drag handle. Added narrow-width
+  and district-reset regressions; refreshed the filter-sheet golden.
+  `flutter analyze` clean; `flutter test` 227/227. USB `ZY22G4C24N` verified
+  the filter sheet (one Reset, 48dp header/action targets, side-by-side
+  Save search/Apply in English and Arabic), the city sheet (no handle/close,
+  governorate change shows “All districts in Hodeidah”), the rental-request
+  sheet (single full-width docked action), the contract editor (single docked
+  Save, no Cancel) and light/dark rendering; DTD reported no runtime errors.
+  The map cluster sheet uses the same scaffold but could not be forced open on
+  this device because demo clusters split into individual markers before the
+  tight-cluster tap threshold. One pre-existing startup geolocator ANR appeared
+  on the first cold launch; no new ANR followed. Demo data, English and light
+  mode were restored afterwards.
 - First-run city selection (committed 2026-11-30): the dashboard now confirms a
   governorate/district after the one-time location permission result via a new
   non-dismissible `lib/shared/widgets/city_selection_sheet.dart`. The detected

@@ -17,6 +17,7 @@ import '../../../models/property.dart';
 import '../../../core/theme/app_colors.dart';
 import '../services/map_cluster_service.dart';
 import '../../../core/l10n/context_l10n.dart';
+import '../../../shared/widgets/app_bottom_sheet.dart';
 import '../../../shared/widgets/map/user_location.dart';
 import '../../../shared/widgets/property_card.dart';
 
@@ -278,12 +279,8 @@ class _PropertyMapViewState extends State<PropertyMapView>
   }
 
   void _showClusterPropertiesSheet(List<Property> props) {
-    showModalBottomSheet<void>(
+    showAppSheet<void>(
       context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      showDragHandle: false,
-      barrierColor: Theme.of(context).colorScheme.scrim.withValues(alpha: 0.32),
       builder: (_) => _ClusterPropertiesSheet(
         properties: props,
         onPropertySelected: (property) {
@@ -430,8 +427,7 @@ class _PropertyMapViewState extends State<PropertyMapView>
             onError: (event) =>
                 debugPrint('MapLibre style/tile error: ${event.message}'),
             children: [
-              for (final overlay in overlays)
-                FlutterMapAdapter(child: overlay),
+              for (final overlay in overlays) FlutterMapAdapter(child: overlay),
             ],
           ),
         if (widget.isSatellite) ...overlays,
@@ -600,137 +596,20 @@ class _ClusterPropertiesSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
 
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.viewInsetsOf(context).bottom,
-        ),
-        child: SizedBox(
-          width: double.maxFinite,
-          child: Align(
-            alignment: Alignment.bottomCenter,
-            heightFactor: 1,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxWidth: 620,
-                maxHeight: MediaQuery.sizeOf(context).height * 0.78,
-              ),
-              child: Container(
-                width: double.maxFinite,
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(28),
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withAlpha(60),
-                      blurRadius: 24,
-                      offset: const Offset(0, -8),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const SizedBox(height: 12),
-                    Container(
-                      width: 42,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: AppColors.divider,
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 0, 12, 14),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 44,
-                            height: 44,
-                            decoration: BoxDecoration(
-                              color: AppColors.primaryMuted,
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                            child: Icon(
-                              Icons.apartment_rounded,
-                              color: AppColors.primaryInk,
-                              size: 22,
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  l10n.map_cluster_properties_title,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: AppFonts.cairo(
-                                    fontSize: 17,
-                                    fontWeight: FontWeight.bold,
-                                    color: AppColors.textPrimary,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                    vertical: 3,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.surfaceVariant,
-                                    borderRadius: BorderRadius.circular(20),
-                                  ),
-                                  child: Text(
-                                    '${properties.length} ${l10n.map_cluster_property_unit}',
-                                    style: AppFonts.cairo(
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.w600,
-                                      color: AppColors.textSecondary,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Material(
-                            color: AppColors.surfaceVariant,
-                            borderRadius: BorderRadius.circular(12),
-                            child: IconButton(
-                              icon: const Icon(Icons.close_rounded, size: 20),
-                              color: AppColors.textSecondary,
-                              tooltip: l10n.map_close,
-                              onPressed: () => Navigator.of(context).pop(),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const Divider(height: 1),
-                    Flexible(
-                      child: ListView.separated(
-                        physics: const BouncingScrollPhysics(),
-                        shrinkWrap: true,
-                        padding: const EdgeInsets.fromLTRB(16, 10, 16, 18),
-                        itemCount: properties.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 10),
-                        itemBuilder: (context, index) => _buildPropertyTile(
-                          context: context,
-                          property: properties[index],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
+    return AppBottomSheet(
+      title: l10n.map_cluster_properties_title,
+      subtitle: '${properties.length} ${l10n.map_cluster_property_unit}',
+      titleIcon: Icons.apartment_rounded,
+      maxWidth: 620,
+      maxHeightFactor: 0.78,
+      expandBody: true,
+      body: ListView.separated(
+        physics: const BouncingScrollPhysics(),
+        padding: const EdgeInsets.only(top: 4, bottom: 12),
+        itemCount: properties.length,
+        separatorBuilder: (_, __) => const SizedBox(height: 10),
+        itemBuilder: (context, index) =>
+            _buildPropertyTile(context: context, property: properties[index]),
       ),
     );
   }

@@ -384,3 +384,13 @@ Living roadmap. Update as items are completed. Full change history stays in `AGE
 - [x] Property cards unified via `PropertyCard`; pagination applied to My
       Properties, Favorites and moderation queue.
 - [x] Map grouped-properties sheet redesigned with app tokens.
+- [x] **Unified M3 bottom sheets.** Added `AppBottomSheet`/`showAppSheet` and
+      migrated city selection, property filters, rental request, contract editor
+      and map cluster list. One drag handle only when draggable, 640dp width,
+      28dp corners, docked overflow-safe actions with 48dp targets, IME/safe-area
+      padding and themed surface/scrim tokens. Removed the duplicate filter Reset
+      and the contract Cancel action; changing governorate now clears the
+      district to the localized “all districts in …” hint. Added narrow-width and
+      district-reset regressions plus a refreshed golden; analyze clean, 227/227
+      tests and USB `ZY22G4C24N` pass (one pre-existing startup geolocator ANR,
+      no new ANR or runtime errors).

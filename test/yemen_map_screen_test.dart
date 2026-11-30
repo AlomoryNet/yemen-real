@@ -89,9 +89,7 @@ void main() {
     final container = ProviderContainer();
     addTearDown(container.dispose);
     await container.read(settingsProvider.notifier).loaded;
-    await container
-        .read(settingsProvider.notifier)
-        .setAddPropertyStyle('fab');
+    await container.read(settingsProvider.notifier).setAddPropertyStyle('fab');
 
     await tester.pumpWidget(
       UncontrolledProviderScope(
@@ -100,7 +98,7 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           locale: const Locale('ar', 'YE'),
-          home: YemenMapScreen(key: UniqueKey(),initialListView: true),
+          home: YemenMapScreen(key: UniqueKey(), initialListView: true),
         ),
       ),
     );
@@ -137,8 +135,7 @@ void main() {
     expect(
       find.byWidgetPredicate(
         (widget) =>
-            widget is DropdownMenu<String> &&
-            widget.initialSelection == 'إب',
+            widget is DropdownMenu<String> && widget.initialSelection == 'إب',
       ),
       findsOneWidget,
     );
@@ -240,7 +237,8 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           locale: const Locale('ar', 'YE'),
-          home: YemenMapScreen(key: UniqueKey(),
+          home: YemenMapScreen(
+            key: UniqueKey(),
             initialListView: true,
             initialFilters: MapScreenArgs(city: 'صنعاء', district: 'بيت بوس'),
           ),
@@ -273,7 +271,8 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           locale: const Locale('en', 'US'),
-          home: YemenMapScreen(key: UniqueKey(),
+          home: YemenMapScreen(
+            key: UniqueKey(),
             initialListView: true,
             initialFilters: MapScreenArgs(city: 'صنعاء', district: 'بيت بوس'),
           ),
@@ -306,7 +305,7 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           locale: const Locale('en', 'US'),
-          home: YemenMapScreen(key: UniqueKey(),initialListView: true),
+          home: YemenMapScreen(key: UniqueKey(), initialListView: true),
         ),
       ),
     );
@@ -326,7 +325,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump();
-    await tester.tap(find.text('Reset').first);
+    await tester.tap(find.byTooltip('Reset'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pump();
@@ -359,7 +358,7 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           locale: const Locale('en', 'US'),
-          home: YemenMapScreen(key: UniqueKey(),initialListView: true),
+          home: YemenMapScreen(key: UniqueKey(), initialListView: true),
         ),
       ),
     );
@@ -404,7 +403,8 @@ void main() {
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             locale: const Locale('ar', 'YE'),
-            home: YemenMapScreen(key: UniqueKey(),
+            home: YemenMapScreen(
+              key: UniqueKey(),
               initialFilters: MapScreenArgs(city: 'صنعاء', district: 'بيت بوس'),
             ),
           ),

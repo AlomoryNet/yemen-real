@@ -18,6 +18,7 @@ import '../../../models/property.dart';
 import '../../../models/property_contract.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../services/contract_service.dart';
+import '../../../shared/widgets/app_bottom_sheet.dart';
 import '../../../shared/widgets/auth_prompt_dialog.dart';
 import '../../../shared/widgets/error_view.dart';
 import '../../../shared/widgets/loading_view.dart';
@@ -86,12 +87,8 @@ class _ContractPreviewScreenState extends ConsumerState<ContractPreviewScreen> {
       return;
     }
 
-    showAppBottomSheet(
+    showAppSheet(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: Colors.transparent,
-      barrierColor: Theme.of(context).colorScheme.scrim.withValues(alpha: 0.32),
       builder: (ctx) => _ContractEditorSheet(
         contract: _contract,
         property: widget.property,
@@ -1489,523 +1486,420 @@ class _ContractEditorSheetState extends State<_ContractEditorSheet>
 
   @override
   Widget build(BuildContext context) {
-    final media = MediaQuery.of(context);
-    final keyboardHeight = media.viewInsets.bottom;
-    final availableHeight =
-        media.size.height - media.viewPadding.top - keyboardHeight - 16;
-    final targetHeight = availableHeight.clamp(320.0, media.size.height * 0.90);
-
-    return AnimatedPadding(
-      duration: const Duration(milliseconds: 150),
-      curve: Curves.easeOut,
-      padding: EdgeInsets.only(bottom: keyboardHeight),
-      child: Container(
-        height: targetHeight,
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        ),
-        child: Column(
-          children: [
-            // Drag indicator handle
-            Center(
-              child: Container(
-                width: 44,
-                height: 4,
-                margin: const EdgeInsets.only(bottom: 10),
-                decoration: BoxDecoration(
-                  color: AppColors.divider,
-                  borderRadius: BorderRadius.circular(2),
-                ),
+    return AppBottomSheet(
+      title: context.l10n.contract_sheet_title,
+      titleIcon: Icons.edit_document,
+      maxHeightFactor: 0.90,
+      expandBody: true,
+      body: Column(
+        children: [
+          TabBar(
+            controller: _tabController,
+            labelColor: AppColors.primaryInk,
+            unselectedLabelColor: AppColors.textSecondary,
+            indicatorColor: AppColors.primary,
+            labelStyle: AppFonts.cairo(
+              fontWeight: FontWeight.bold,
+              fontSize: 12,
+            ),
+            tabs: [
+              Tab(
+                icon: const Icon(Icons.people_outline, size: 18),
+                text: context.l10n.contract_tab_parties,
               ),
-            ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
-                  children: [
-                    Icon(
-                      Icons.edit_document,
-                      color: AppColors.primaryInk,
-                      size: 22,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      context.l10n.contract_sheet_title,
-                      style: AppFonts.cairo(
-                        fontSize: 17,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.primaryInk,
-                      ),
-                    ),
-                  ],
-                ),
-                IconButton(
-                  tooltip: context.l10n.close,
-                  icon: const Icon(Icons.close),
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(
-                    minWidth: 48,
-                    minHeight: 48,
-                  ),
-                  onPressed: () => Navigator.pop(context),
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            TabBar(
+              Tab(
+                icon: const Icon(Icons.gavel_outlined, size: 18),
+                text: context.l10n.contract_tab_terms,
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Expanded(
+            child: TabBarView(
               controller: _tabController,
-              labelColor: AppColors.primaryInk,
-              unselectedLabelColor: AppColors.textSecondary,
-              indicatorColor: AppColors.primary,
-              labelStyle: AppFonts.cairo(
-                fontWeight: FontWeight.bold,
-                fontSize: 12,
-              ),
-              tabs: [
-                Tab(
-                  icon: const Icon(Icons.people_outline, size: 18),
-                  text: context.l10n.contract_tab_parties,
-                ),
-                Tab(
-                  icon: const Icon(Icons.gavel_outlined, size: 18),
-                  text: context.l10n.contract_tab_terms,
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Expanded(
-              child: TabBarView(
-                controller: _tabController,
-                children: [
-                  // Tab 1: Parties Information
-                  ListView(
-                    keyboardDismissBehavior:
-                        ScrollViewKeyboardDismissBehavior.manual,
-                    padding: const EdgeInsets.only(bottom: 16),
-                    children: [
-                      // الطرف الثاني: المستأجر
-                      Container(
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: AppColors.surfaceVariant,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: AppColors.primary.withOpacity(0.3),
-                          ),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Icon(
-                                  Icons.person,
-                                  color: AppColors.primaryInk,
-                                  size: 20,
-                                ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  context.l10n.contract_tenant_section_title,
-                                  style: AppFonts.cairo(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 13,
-                                    color: AppColors.primaryInk,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 10),
-                            _buildField(
-                              context.l10n.contract_tenant_name_label,
-                              _tenantNameController,
-                              hint: context.l10n.contract_tenant_name_hint,
-                            ),
-                            const SizedBox(height: 10),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: _buildField(
-                                    context.l10n.contract_tenant_id_label,
-                                    _tenantIdCardController,
-                                    hint: context.l10n.contract_id_hint,
-                                  ),
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: _buildField(
-                                    context.l10n.contract_contact_phone_label,
-                                    _tenantPhoneController,
-                                    hint: '770000000',
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 10),
-                            _buildField(
-                              context.l10n.contract_tenant_address_label,
-                              _tenantAddressController,
-                              hint: context.l10n.contract_tenant_address_hint,
-                            ),
-                          ],
+              children: [
+                // Tab 1: Parties Information
+                ListView(
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.manual,
+                  padding: const EdgeInsets.only(bottom: 16),
+                  children: [
+                    // الطرف الثاني: المستأجر
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceVariant,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: AppColors.primary.withOpacity(0.3),
                         ),
                       ),
-                      const SizedBox(height: 14),
-
-                      // الطرف الأول: المؤجر / المالك
-                      Container(
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: AppColors.surfaceVariant,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: AppColors.divider),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Icon(
-                                  Icons.real_estate_agent,
-                                  color: AppColors.accentInk,
-                                  size: 20,
-                                ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  context.l10n.contract_owner_section_title,
-                                  style: AppFonts.cairo(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 13,
-                                    color: AppColors.accentInk,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 10),
-                            _buildField(
-                              context.l10n.contract_owner_name_label,
-                              _ownerNameController,
-                              hint: context.l10n.contract_owner_name_hint,
-                            ),
-                            const SizedBox(height: 10),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: _buildField(
-                                    context.l10n.contract_owner_id_label,
-                                    _ownerIdCardController,
-                                    hint: context.l10n.contract_id_number_hint,
-                                  ),
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: _buildField(
-                                    context.l10n.contract_owner_phone_label,
-                                    _ownerPhoneController,
-                                    hint: context
-                                        .l10n
-                                        .contract_contact_phone_hint,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 10),
-                            _buildField(
-                              context.l10n.contract_owner_address_label,
-                              _ownerAddressController,
-                              hint: context.l10n.contract_owner_address_hint,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  // Tab 2: Financials & Clauses
-                  ListView(
-                    keyboardDismissBehavior:
-                        ScrollViewKeyboardDismissBehavior.manual,
-                    padding: const EdgeInsets.only(bottom: 16),
-                    children: [
-                      _buildField(
-                        context.l10n.contract_formal_title_label,
-                        _titleController,
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(
-                            child: _buildField(
-                              '${context.l10n.contract_rent_amount_label} (${widget.contract.currency})',
-                              _amountController,
-                              isNumber: true,
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: _buildField(
-                              context.l10n.contract_deposit_label,
-                              _depositController,
-                              isNumber: true,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _buildField(
-                              context.l10n.contract_duration_label,
-                              _durationController,
-                              hint: context.l10n.contract_duration_hint,
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: _buildField(
-                              context.l10n.contract_start_date_label,
-                              _startDateController,
-                              hint: '2026/10/17',
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      _buildField(
-                        context.l10n.contract_end_date_label,
-                        _endDateController,
-                        hint: '2027/10/17',
-                      ),
-                      const SizedBox(height: 16),
-
-                      // Switches
-                      Material(
-                        color: Colors.transparent,
-                        child: SwitchListTile(
-                          title: Text(
-                            context.l10n.contract_non_renewable_switch_title,
-                            style: AppFonts.cairo(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 13,
-                            ),
-                          ),
-                          subtitle: Text(
-                            context.l10n.contract_non_renewable_switch_subtitle,
-                            style: AppFonts.cairo(fontSize: 11),
-                          ),
-                          value: _isRenewableOnlyByOwner,
-                          onChanged: (val) =>
-                              setState(() => _isRenewableOnlyByOwner = val),
-                          activeColor: AppColors.primary,
-                        ),
-                      ),
-                      Material(
-                        color: Colors.transparent,
-                        child: SwitchListTile(
-                          title: Text(
-                            context.l10n.contract_sublease_switch_title,
-                            style: AppFonts.cairo(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 13,
-                            ),
-                          ),
-                          subtitle: Text(
-                            context.l10n.contract_sublease_switch_subtitle,
-                            style: AppFonts.cairo(fontSize: 11),
-                          ),
-                          value: _forbidSubleasing,
-                          onChanged: (val) =>
-                              setState(() => _forbidSubleasing = val),
-                          activeColor: AppColors.primary,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-
-                      _buildField(
-                        context.l10n.contract_utilities_label,
-                        _utilitiesController,
-                      ),
-                      const SizedBox(height: 12),
-                      _buildField(
-                        context.l10n.contract_maintenance_label,
-                        _maintenanceController,
-                      ),
-                      const SizedBox(height: 12),
-                      _buildField(
-                        context.l10n.contract_late_policy_label,
-                        _latePolicyController,
-                      ),
-                      const SizedBox(height: 16),
-
-                      // Custom Clauses
-                      Text(
-                        context.l10n.contract_extra_owner_clauses_title,
-                        style: AppFonts.cairo(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      ..._customClauses.asMap().entries.map(
-                        (entry) => Container(
-                          margin: const EdgeInsets.only(bottom: 6),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.surfaceVariant,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Row(
+                          Row(
                             children: [
-                              Expanded(
-                                child: Text(
-                                  entry.value,
-                                  style: AppFonts.cairo(fontSize: 12),
-                                ),
+                              Icon(
+                                Icons.person,
+                                color: AppColors.primaryInk,
+                                size: 20,
                               ),
-                              IconButton(
-                                tooltip: context.l10n.delete,
-                                icon: const Icon(
-                                  Icons.delete_outline,
-                                  size: 18,
-                                  color: AppColors.error,
-                                ),
-                                onPressed: () => setState(
-                                  () => _customClauses.removeAt(entry.key),
+                              const SizedBox(width: 6),
+                              Text(
+                                context.l10n.contract_tenant_section_title,
+                                style: AppFonts.cairo(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 13,
+                                  color: AppColors.primaryInk,
                                 ),
                               ),
                             ],
                           ),
-                        ),
-                      ),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: TextField(
-                              controller: _newClauseController,
-                              scrollPadding: const EdgeInsets.only(bottom: 90),
-                              decoration: InputDecoration(
-                                hintText:
-                                    context.l10n.contract_custom_clause_hint,
-                                hintStyle: AppFonts.cairo(fontSize: 12),
-                                contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 10,
-                                ),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(10),
+                          const SizedBox(height: 10),
+                          _buildField(
+                            context.l10n.contract_tenant_name_label,
+                            _tenantNameController,
+                            hint: context.l10n.contract_tenant_name_hint,
+                          ),
+                          const SizedBox(height: 10),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: _buildField(
+                                  context.l10n.contract_tenant_id_label,
+                                  _tenantIdCardController,
+                                  hint: context.l10n.contract_id_hint,
                                 ),
                               ),
-                            ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: _buildField(
+                                  context.l10n.contract_contact_phone_label,
+                                  _tenantPhoneController,
+                                  hint: '770000000',
+                                ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(width: 8),
-                          ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.primary,
-                              foregroundColor: AppColors.textLight,
-                            ),
-                            onPressed: _addCustomClause,
-                            child: Text(context.l10n.contract_add),
+                          const SizedBox(height: 10),
+                          _buildField(
+                            context.l10n.contract_tenant_address_label,
+                            _tenantAddressController,
+                            hint: context.l10n.contract_tenant_address_hint,
                           ),
                         ],
                       ),
-                      const SizedBox(height: 16),
+                    ),
+                    const SizedBox(height: 14),
 
-                      // Save as template switch
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: AppColors.accent.withAlpha(20),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: AppColors.accent.withAlpha(80),
-                          ),
-                        ),
-                        child: Material(
-                          color: Colors.transparent,
-                          child: SwitchListTile(
-                            title: Text(
-                              context.l10n.contract_save_template_title,
-                              style: AppFonts.cairo(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 13,
-                                color: AppColors.primaryInk,
-                              ),
-                            ),
-                            subtitle: Text(
-                              context.l10n.contract_save_template_subtitle,
-                              style: AppFonts.cairo(fontSize: 11),
-                            ),
-                            value: _saveAsDefault,
-                            onChanged: (val) =>
-                                setState(() => _saveAsDefault = val),
-                            activeColor: AppColors.accent,
-                          ),
-                        ),
+                    // الطرف الأول: المؤجر / المالك
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceVariant,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: AppColors.divider),
                       ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 10),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.real_estate_agent,
+                                color: AppColors.accentInk,
+                                size: 20,
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                context.l10n.contract_owner_section_title,
+                                style: AppFonts.cairo(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 13,
+                                  color: AppColors.accentInk,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          _buildField(
+                            context.l10n.contract_owner_name_label,
+                            _ownerNameController,
+                            hint: context.l10n.contract_owner_name_hint,
+                          ),
+                          const SizedBox(height: 10),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: _buildField(
+                                  context.l10n.contract_owner_id_label,
+                                  _ownerIdCardController,
+                                  hint: context.l10n.contract_id_number_hint,
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: _buildField(
+                                  context.l10n.contract_owner_phone_label,
+                                  _ownerPhoneController,
+                                  hint:
+                                      context.l10n.contract_contact_phone_hint,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          _buildField(
+                            context.l10n.contract_owner_address_label,
+                            _ownerAddressController,
+                            hint: context.l10n.contract_owner_address_hint,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
 
-            // Persistent Action Buttons docked right above the keyboard
-            Row(
-              children: [
-                Expanded(
-                  flex: 3,
-                  child: ElevatedButton.icon(
-                    icon: const Icon(Icons.check_circle_outline, size: 20),
-                    label: Text(
-                      context.l10n.contract_save_apply,
+                // Tab 2: Financials & Clauses
+                ListView(
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.manual,
+                  padding: const EdgeInsets.only(bottom: 16),
+                  children: [
+                    _buildField(
+                      context.l10n.contract_formal_title_label,
+                      _titleController,
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _buildField(
+                            '${context.l10n.contract_rent_amount_label} (${widget.contract.currency})',
+                            _amountController,
+                            isNumber: true,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: _buildField(
+                            context.l10n.contract_deposit_label,
+                            _depositController,
+                            isNumber: true,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _buildField(
+                            context.l10n.contract_duration_label,
+                            _durationController,
+                            hint: context.l10n.contract_duration_hint,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: _buildField(
+                            context.l10n.contract_start_date_label,
+                            _startDateController,
+                            hint: '2026/10/17',
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    _buildField(
+                      context.l10n.contract_end_date_label,
+                      _endDateController,
+                      hint: '2027/10/17',
+                    ),
+                    const SizedBox(height: 16),
+
+                    // Switches
+                    Material(
+                      color: Colors.transparent,
+                      child: SwitchListTile(
+                        title: Text(
+                          context.l10n.contract_non_renewable_switch_title,
+                          style: AppFonts.cairo(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                          ),
+                        ),
+                        subtitle: Text(
+                          context.l10n.contract_non_renewable_switch_subtitle,
+                          style: AppFonts.cairo(fontSize: 11),
+                        ),
+                        value: _isRenewableOnlyByOwner,
+                        onChanged: (val) =>
+                            setState(() => _isRenewableOnlyByOwner = val),
+                        activeColor: AppColors.primary,
+                      ),
+                    ),
+                    Material(
+                      color: Colors.transparent,
+                      child: SwitchListTile(
+                        title: Text(
+                          context.l10n.contract_sublease_switch_title,
+                          style: AppFonts.cairo(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                          ),
+                        ),
+                        subtitle: Text(
+                          context.l10n.contract_sublease_switch_subtitle,
+                          style: AppFonts.cairo(fontSize: 11),
+                        ),
+                        value: _forbidSubleasing,
+                        onChanged: (val) =>
+                            setState(() => _forbidSubleasing = val),
+                        activeColor: AppColors.primary,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+
+                    _buildField(
+                      context.l10n.contract_utilities_label,
+                      _utilitiesController,
+                    ),
+                    const SizedBox(height: 12),
+                    _buildField(
+                      context.l10n.contract_maintenance_label,
+                      _maintenanceController,
+                    ),
+                    const SizedBox(height: 12),
+                    _buildField(
+                      context.l10n.contract_late_policy_label,
+                      _latePolicyController,
+                    ),
+                    const SizedBox(height: 16),
+
+                    // Custom Clauses
+                    Text(
+                      context.l10n.contract_extra_owner_clauses_title,
                       style: AppFonts.cairo(
                         fontWeight: FontWeight.bold,
                         fontSize: 14,
                       ),
                     ),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: AppColors.textLight,
-                      padding: const EdgeInsets.symmetric(vertical: 13),
-                      shape: RoundedRectangleBorder(
+                    const SizedBox(height: 6),
+                    ..._customClauses.asMap().entries.map(
+                      (entry) => Container(
+                        margin: const EdgeInsets.only(bottom: 6),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceVariant,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                entry.value,
+                                style: AppFonts.cairo(fontSize: 12),
+                              ),
+                            ),
+                            IconButton(
+                              tooltip: context.l10n.delete,
+                              icon: const Icon(
+                                Icons.delete_outline,
+                                size: 18,
+                                color: AppColors.error,
+                              ),
+                              onPressed: () => setState(
+                                () => _customClauses.removeAt(entry.key),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: _newClauseController,
+                            scrollPadding: const EdgeInsets.only(bottom: 90),
+                            decoration: InputDecoration(
+                              hintText:
+                                  context.l10n.contract_custom_clause_hint,
+                              hintStyle: AppFonts.cairo(fontSize: 12),
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 10,
+                              ),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.primary,
+                            foregroundColor: AppColors.textLight,
+                          ),
+                          onPressed: _addCustomClause,
+                          child: Text(context.l10n.contract_add),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+
+                    // Save as template switch
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: AppColors.accent.withAlpha(20),
                         borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: AppColors.accent.withAlpha(80),
+                        ),
+                      ),
+                      child: Material(
+                        color: Colors.transparent,
+                        child: SwitchListTile(
+                          title: Text(
+                            context.l10n.contract_save_template_title,
+                            style: AppFonts.cairo(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13,
+                              color: AppColors.primaryInk,
+                            ),
+                          ),
+                          subtitle: Text(
+                            context.l10n.contract_save_template_subtitle,
+                            style: AppFonts.cairo(fontSize: 11),
+                          ),
+                          value: _saveAsDefault,
+                          onChanged: (val) =>
+                              setState(() => _saveAsDefault = val),
+                          activeColor: AppColors.accent,
+                        ),
                       ),
                     ),
-                    onPressed: _save,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  flex: 1,
-                  child: OutlinedButton(
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.textSecondary,
-                      side: BorderSide(color: AppColors.border),
-                      padding: const EdgeInsets.symmetric(vertical: 13),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    onPressed: () => Navigator.pop(context),
-                    child: Text(
-                      context.l10n.contract_cancel,
-                      style: AppFonts.cairo(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 13,
-                      ),
-                    ),
-                  ),
+                  ],
                 ),
               ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
+      actions: [
+        AppSheetAction(
+          label: context.l10n.contract_save_apply,
+          icon: Icons.check_circle_outline,
+          style: AppSheetActionStyle.filled,
+          onPressed: _save,
+        ),
+      ],
     );
   }
 

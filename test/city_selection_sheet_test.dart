@@ -66,6 +66,36 @@ void main() {
     expect(find.text('CitySelection(الحديدة, )'), findsOneWidget);
   });
 
+  testWidgets('non-dismissible city sheet has no drag affordance', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('en', 'US'),
+        home: const _CitySheetHarness(
+          initial: CitySelection(governorate: 'إب'),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Container &&
+            widget.constraints ==
+                const BoxConstraints.tightFor(width: 42, height: 4),
+      ),
+      findsNothing,
+    );
+    expect(find.byTooltip('Close'), findsNothing);
+  });
+
   testWidgets('scrim tap does not dismiss first-run city selection', (
     tester,
   ) async {

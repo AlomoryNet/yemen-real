@@ -68,9 +68,11 @@ void main() {
 
     await tester.tap(find.text('الفلاتر ✓'));
     await tester.pump(const Duration(milliseconds: 300));
-    await tester.ensureVisible(find.byTooltip('حفظ البحث'));
+    await tester.ensureVisible(
+      find.widgetWithText(OutlinedButton, 'حفظ البحث'),
+    );
     await tester.pump(const Duration(milliseconds: 300));
-    await tester.tap(find.byTooltip('حفظ البحث'));
+    await tester.tap(find.widgetWithText(OutlinedButton, 'حفظ البحث'));
     await tester.pumpAndSettle();
 
     expect(find.text('حفظ البحث الحالي'), findsOneWidget);

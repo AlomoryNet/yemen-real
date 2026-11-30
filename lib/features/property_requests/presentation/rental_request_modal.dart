@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:yemen_real_estate_portal/core/theme/app_fonts.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_theme_scope.dart';
 import '../../../core/l10n/context_l10n.dart';
 import '../../../core/utils/date_time_pickers.dart';
 import '../../../core/utils/formatters.dart';
@@ -12,6 +11,7 @@ import '../../../models/property.dart';
 import '../../../models/rental_request.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../providers/rental_request_provider.dart';
+import '../../../shared/widgets/app_bottom_sheet.dart';
 
 class RentalRequestModal extends ConsumerStatefulWidget {
   final Property property;
@@ -19,11 +19,8 @@ class RentalRequestModal extends ConsumerStatefulWidget {
   const RentalRequestModal({super.key, required this.property});
 
   static Future<void> show(BuildContext context, Property property) {
-    return showAppBottomSheet(
+    return showAppSheet(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      barrierColor: Theme.of(context).colorScheme.scrim.withValues(alpha: 0.32),
       builder: (context) => RentalRequestModal(property: property),
     );
   }
@@ -111,22 +108,42 @@ class _RentalRequestModalState extends ConsumerState<RentalRequestModal> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      padding: EdgeInsets.only(
-        top: 24,
-        left: 24,
-        right: 24,
-        bottom: MediaQuery.of(context).viewInsets.bottom + 24,
-      ),
-      child: SingleChildScrollView(
-        child: _submittedRequest != null
-            ? _buildSuccessView(context, _submittedRequest!)
-            : _buildFormView(context),
-      ),
+    final submitted = _submittedRequest;
+
+    return AppBottomSheet(
+      title: submitted == null
+          ? context.l10n.req_form_title
+          : context.l10n.req_success,
+      subtitle: submitted == null ? widget.property.title : null,
+      body: submitted == null
+          ? _buildFormView(context)
+          : _buildSuccessView(context, submitted),
+      actions: submitted == null
+          ? [
+              AppSheetAction(
+                label: context.l10n.req_submit,
+                icon: Icons.send_outlined,
+                style: AppSheetActionStyle.filled,
+                loading: _isSubmitting,
+                onPressed: _submit,
+              ),
+            ]
+          : [
+              AppSheetAction(
+                label: context.l10n.req_close,
+                style: AppSheetActionStyle.outlined,
+                onPressed: () => context.pop(),
+              ),
+              AppSheetAction(
+                label: context.l10n.req_follow_my_requests,
+                icon: Icons.list_alt_outlined,
+                style: AppSheetActionStyle.filled,
+                onPressed: () {
+                  context.pop();
+                  context.push('/my-requests');
+                },
+              ),
+            ],
     );
   }
 
@@ -147,15 +164,6 @@ class _RentalRequestModalState extends ConsumerState<RentalRequestModal> {
           ),
         ),
         const SizedBox(height: 16),
-        Text(
-          context.l10n.req_success,
-          style: AppFonts.cairo(
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-            color: AppColors.textPrimary,
-          ),
-        ),
-        const SizedBox(height: 8),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           decoration: BoxDecoration(
@@ -202,11 +210,7 @@ class _RentalRequestModalState extends ConsumerState<RentalRequestModal> {
           ),
           child: Row(
             children: [
-              Icon(
-                Icons.info_outline,
-                color: AppColors.warningInk,
-                size: 20,
-              ),
+              Icon(Icons.info_outline, color: AppColors.warningInk, size: 20),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -221,27 +225,6 @@ class _RentalRequestModalState extends ConsumerState<RentalRequestModal> {
             ],
           ),
         ),
-        const SizedBox(height: 24),
-        Row(
-          children: [
-            Expanded(
-              child: OutlinedButton(
-                onPressed: () => context.pop(),
-                child: Text(context.l10n.req_close),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: ElevatedButton(
-                onPressed: () {
-                  context.pop();
-                  context.push('/my-requests');
-                },
-                child: Text(context.l10n.req_follow_my_requests),
-              ),
-            ),
-          ],
-        ),
       ],
     );
   }
@@ -253,35 +236,6 @@ class _RentalRequestModalState extends ConsumerState<RentalRequestModal> {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                context.l10n.req_form_title,
-                style: AppFonts.cairo(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              IconButton(
-                tooltip: context.l10n.close,
-                icon: const Icon(Icons.close),
-                onPressed: () => context.pop(),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Text(
-            widget.property.title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppFonts.cairo(fontSize: 13, color: AppColors.textSecondary),
-          ),
-          const SizedBox(height: 16),
-          const Divider(height: 1),
-          const SizedBox(height: 16),
-
           // Full Name
           Text(
             context.l10n.req_full_name_required,
@@ -421,25 +375,6 @@ class _RentalRequestModalState extends ConsumerState<RentalRequestModal> {
             controller: _notesController,
             maxLines: 3,
             decoration: InputDecoration(hintText: context.l10n.req_notes_hint),
-          ),
-          const SizedBox(height: 20),
-
-          // Submit Button
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: _isSubmitting ? null : _submit,
-              child: _isSubmitting
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(
-                        color: AppColors.textLight,
-                        strokeWidth: 2,
-                      ),
-                    )
-                  : Text(context.l10n.req_submit),
-            ),
           ),
         ],
       ),
