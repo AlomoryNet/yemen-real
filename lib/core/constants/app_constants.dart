@@ -9,8 +9,8 @@ class AppConstants {
   static const String appNameAr = AppIdentity.nameAr;
   static const String appNameEn = AppIdentity.nameEn;
   static const String appTaglineAr = 'منصتك الموثوقة للعقارات في اليمن';
-  // Keep in sync with `version:` in pubspec.yaml (2.4.1+19).
-  static const String appVersion = '2.4.1+19';
+  // Keep in sync with `version:` in pubspec.yaml (2.4.2+20).
+  static const String appVersion = '2.4.2+20';
 
   // Developer & Copyright Branding
   static const String developerNameAr = 'شركة هيبه سوفت';

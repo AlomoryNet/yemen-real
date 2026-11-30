@@ -2555,13 +2555,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get map_filter_results => 'تصفية النتائج';
 
   @override
-  String get map_filter_title => 'تصفية خريطة العقارات (Filters)';
+  String get map_filter_title => 'تصفية خريطة العقارات';
 
   @override
   String get map_filters => 'الفلاتر';
 
   @override
-  String get map_filters_active => 'الفلاتر ✓';
+  String get map_remove_filter => 'إزالة الفلتر';
 
   @override
   String get map_final_purchase_price => 'سعر الشراء النهائي المعتمد';

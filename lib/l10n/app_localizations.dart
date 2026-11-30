@@ -5183,11 +5183,11 @@ abstract class AppLocalizations {
   /// **'Filters'**
   String get map_filters;
 
-  /// No description provided for @map_filters_active.
+  /// No description provided for @map_remove_filter.
   ///
   /// In en, this message translates to:
-  /// **'Filters ✓'**
-  String get map_filters_active;
+  /// **'Remove filter'**
+  String get map_remove_filter;
 
   /// No description provided for @map_final_purchase_price.
   ///

@@ -850,7 +850,7 @@
   "map_filter_results": "Filter results",
   "map_filter_title": "Filter properties on the map",
   "map_filters": "Filters",
-  "map_filters_active": "Filters ✓",
+  "map_remove_filter": "Remove filter",
   "map_final_purchase_price": "Official final purchase price",
   "map_for_rent": "For rent",
   "map_for_sale": "For sale",

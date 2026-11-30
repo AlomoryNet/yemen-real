@@ -85,10 +85,68 @@ demo/offline fallback (DemoPropertiesGenerator). State: Riverpod. Routing: GoRou
 ```
 flutter analyze   → expect "No issues found!"
 flutter run -d ZY22G4C24N   (USB, preferred)
-flutter test      → suite (last known: 224 tests)
+flutter test      → suite (last known: 228 tests)
 ```
 
 ## Status - latest
+- RTL draw-completion clearance follow-up (uncommitted, 2026-11-30): fixed the
+  remaining Arabic overlap by giving the completed-area chip one fixed width in
+  both locales (`width - 96dp`, capped at 340dp) instead of letting each phrase
+  size itself. While that chip is visible, the extended list toggle collapses
+  to a 56dp icon FAB, so the reserve covers the button plus margins and a gap;
+  the toggle expands again once the drawing is cleared. The chip text no longer
+  has a line cap, so Large text grows the chip instead of ellipsizing either
+  locale. Added en/ar regressions asserting the full message is not truncated
+  and the chip clears the control stack at 720x1600 with a 1.15x text scaler.
+  `flutter analyze` clean; `flutter test` 230/230. USB `ZY22G4C24N`
+  verification: with the device's Large text setting, the completed chip was
+  315dp wide in both English and Arabic; the Arabic chip started at x=140 and
+  cleared the 56dp icon toggle ending at x=126 by 8dp, and the full message was
+  visible on one line. English showed the same 315dp chip and a clear gap to
+  its toggle. DTD reported `No runtime errors found.` One cold-start geolocator
+  service ANR (`executing service ...GeolocatorLocationService`) appeared before
+  interaction, matching the known startup issue; no new ANR or Flutter error
+  followed. Device restored to English/light, demo data off, Ibb governorate,
+  signed out and location denied. Version bumped to `2.4.2+20` in
+  `pubspec.yaml` and `AppConstants.appVersion` for the new release. No
+  commit/push performed.
+- Map header/chips/search/draw redesign (uncommitted, 2026-11-30): replaced the
+  custom glass/blur map header with a Material 3 `SearchBar` (back leading,
+  clear/menu trailing) and semantic chips: `FilterChip` for Filters, `Chip` for
+  the live result count, `InputChip` for removable applied filters and an
+  explicit `ActionChip` clear action; removed the old checkmark text and
+  `map_filters_active` ARB key. The draw tool now uses raw pointer gestures
+  (`map_draw_gesture`) and a compact bottom contextual bar while drawing; all
+  floating controls and the selected property card step aside. A completed
+  polygon becomes a small confirmation chip with a 48dp clear action, capped so
+  it never overlaps the opposite-side control stack. Added ARB keys/cleanup in
+  both locales, regenerated l10n, and updated map/saved-search regressions
+  including a draw-mode test and chip-geometry assertion. `flutter analyze`
+  clean; `flutter test` 228/228. USB `ZY22G4C24N`: verified English/light and
+  Arabic/dark 56dp `SearchBar`, 48dp chips, filter sheet, search clear, draw
+  instruction bar, floating-control hiding, completed-area chip and clear
+  action; DTD reported no runtime errors and no new ANR (only the earlier
+  03:16 geolocator-service ANR from a prior process). Device state restored to
+  English/light, demo data off, Ibb governorate, signed out and location
+  denied. No commit/push performed.
+- Map contrast/draw-label follow-up (uncommitted, 2026-11-30): restored only the
+  previous filter/result/applied-chip colour roles (muted `surfaceVariant`
+  surfaces, `primaryFill` for active filter/live count), while keeping the M3
+  rounded-rectangle chip shape, 48dp tap targets, icon sizes and label styles.
+  The completed-draw confirmation now wraps to two lines inside a wider capped
+  chip, so the full message stays readable instead of showing only an ellipsis.
+  The shared `LocateMeButton` now uses the same `surfaceVariant`/2dp-elevation
+  container as the draw/layers small FABs, so the map control stack has one
+  consistent surface with the same inherited M3 small-FAB shape; the
+  draw-completion chip now uses the same `surfaceVariant`/`textPrimary` palette
+  as the other applied filter chips. Added token, geometry and wrap regressions
+  in `test/yemen_map_screen_test.dart`. `flutter analyze` clean; `flutter test`
+  228/228. USB `ZY22G4C24N`: verified the restored colours with the original
+  rounded-rectangle chip geometry in English/light and Arabic/dark, and the
+  full draw-completion text in both locales; the locate/draw FAB surfaces
+  matched in both themes. Hot reload, logcat and DTD showed no runtime errors
+  and no new ANR. Device restored to English/light, demo data off, Ibb
+  governorate, signed out and location denied. No commit/push performed.
 - Unified M3 bottom sheets (uncommitted, 2026-11-30): added
   `lib/shared/widgets/app_bottom_sheet.dart` (`showAppSheet`, `AppBottomSheet`,
   `AppSheetActions`) as the single bottom-sheet entry point/scaffold and migrated

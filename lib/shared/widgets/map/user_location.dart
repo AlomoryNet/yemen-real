@@ -61,11 +61,11 @@ class UserLocationMarker extends StatelessWidget {
 
 /// Ready-to-use flutter_map marker for [position].
 Marker userLocationMarker(LatLng position) => Marker(
-      point: position,
-      width: 38,
-      height: 38,
-      child: const UserLocationMarker(),
-    );
+  point: position,
+  width: 38,
+  height: 38,
+  child: const UserLocationMarker(),
+);
 
 /// Floating "locate me" control used on every map in the app.
 ///
@@ -74,11 +74,7 @@ Marker userLocationMarker(LatLng position) => Marker(
 /// can recentre its camera. When permission is denied forever the snackbar
 /// offers a shortcut to app settings; no marker is produced in that case.
 class LocateMeButton extends StatefulWidget {
-  const LocateMeButton({
-    super.key,
-    required this.onLocated,
-    this.heroTag,
-  });
+  const LocateMeButton({super.key, required this.onLocated, this.heroTag});
 
   final ValueChanged<LatLng> onLocated;
 
@@ -134,10 +130,12 @@ class _LocateMeButtonState extends State<LocateMeButton> {
         message: context.l10n.map_locate_me,
         child: FloatingActionButton.small(
           heroTag: widget.heroTag,
-          backgroundColor: AppColors.surface,
+          // Match the other compact map controls: same container role,
+          // M3 small-FAB shape and elevation, so the locate button does not
+          // read as a separate layer.
+          backgroundColor: AppColors.surfaceVariant,
           foregroundColor: AppColors.primaryInk,
-          elevation: 4,
-          shape: const CircleBorder(),
+          elevation: 2,
           onPressed: _locate,
           child: _locating
               ? SizedBox(

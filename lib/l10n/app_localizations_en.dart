@@ -2561,7 +2561,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get map_filters => 'Filters';
 
   @override
-  String get map_filters_active => 'Filters ✓';
+  String get map_remove_filter => 'Remove filter';
 
   @override
   String get map_final_purchase_price => 'Official final purchase price';

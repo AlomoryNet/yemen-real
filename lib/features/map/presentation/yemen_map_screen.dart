@@ -1,4 +1,3 @@
-import 'dart:ui' show ImageFilter;
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -180,9 +179,18 @@ class _YemenMapScreenState extends ConsumerState<YemenMapView>
   // controls anchored around it. Previously these were seven unrelated magic
   // offsets that broke with text scaling and safe-area changes.
   static const double _headerPadding = 10;
-  static const double _headerSearchHeight = 46;
-  static const double _headerChipHeight = 48;
+  // Material 3 SearchBar keeps a 56dp container height; the chips below keep a
+  // 48dp touch target while their visible container stays at the M3 32dp.
+  static const double _headerSearchHeight = 56;
+  static const double _headerChipRowHeight = 48;
   static const double _headerGap = 8;
+  // The completed-area chip sits beside the floating controls. While it is
+  // visible the list toggle collapses to a 56dp icon FAB, so the only thing to
+  // reserve is that button, its 16dp margin and a clearance gap. This gives the
+  // chip one fixed width in both locales: the English and Arabic phrases have
+  // different intrinsic widths, and a narrower English chip cannot be used as
+  // the layout budget for Arabic.
+  static const double _controlStackReserve = 96;
   static const double _selectedCardReserve = 372;
 
   double _headerBottom(BuildContext context) =>
@@ -190,7 +198,7 @@ class _YemenMapScreenState extends ConsumerState<YemenMapView>
       _headerPadding +
       _headerSearchHeight +
       _headerGap +
-      _headerChipHeight +
+      _headerChipRowHeight +
       _headerGap;
 
   /// Nearest governorate centre to a stored device location. Squared degree
@@ -872,6 +880,8 @@ class _YemenMapScreenState extends ConsumerState<YemenMapView>
   Widget build(BuildContext context) {
     final propertiesAsync = ref.watch(allMapPropertiesProvider);
     final query = ref.watch(mapQueryProvider);
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
 
     // One subscription for every committed query change: keep the text field
     // in sync and reframe the camera. Free-text typing is excluded from the
@@ -899,6 +909,15 @@ class _YemenMapScreenState extends ConsumerState<YemenMapView>
     });
 
     final isListView = query.view == MapViewMode.list;
+    final hasDrawnArea = _drawnPolygon.isNotEmpty && !_isDrawingMode;
+    void toggleMapView() {
+      final showingList = isListView;
+      ref
+          .read(mapQueryProvider.notifier)
+          .setView(showingList ? MapViewMode.map : MapViewMode.list);
+      if (showingList) _requestFitToFiltered();
+    }
+
     // Keep property types cached for the shared filter sheet.
     ref.watch(propertyTypesProvider);
     final settings = ref.watch(settingsProvider);
@@ -959,34 +978,37 @@ class _YemenMapScreenState extends ConsumerState<YemenMapView>
               children: [
                 // 1. Full Screen Interactive Map or List View
                 if (!isListView)
-                  GestureDetector(
-                    // Handlers for freehand drawing feature
-                    onPanStart: _isDrawingMode
-                        ? (details) {
-                            final latLng = _mapController.camera.offsetToCrs(
-                              details.localPosition,
-                            );
+                  Listener(
+                    key: const ValueKey('map_draw_gesture'),
+                    // Raw pointer events avoid competing with the map's own
+                    // gesture recognizers while a freehand area is drawn.
+                    onPointerDown: _isDrawingMode
+                        ? (event) {
                             setState(() {
-                              _drawnPolygon = [latLng];
+                              _drawnPolygon = [
+                                _mapController.camera.offsetToCrs(
+                                  event.localPosition,
+                                ),
+                              ];
                             });
                           }
                         : null,
-                    onPanUpdate: _isDrawingMode
-                        ? (details) {
-                            final latLng = _mapController.camera.offsetToCrs(
-                              details.localPosition,
-                            );
+                    onPointerMove: _isDrawingMode
+                        ? (event) {
+                            if (event.buttons == 0) return;
                             setState(() {
-                              _drawnPolygon.add(latLng);
+                              _drawnPolygon.add(
+                                _mapController.camera.offsetToCrs(
+                                  event.localPosition,
+                                ),
+                              );
                             });
                           }
                         : null,
-                    onPanEnd: _isDrawingMode
-                        ? (details) {
+                    onPointerUp: _isDrawingMode
+                        ? (event) {
                             if (_drawnPolygon.length > 2) {
-                              setState(() {
-                                _isDrawingMode = false;
-                              });
+                              setState(() => _isDrawingMode = false);
                             }
                           }
                         : null,
@@ -1098,136 +1120,152 @@ class _YemenMapScreenState extends ConsumerState<YemenMapView>
                 // 2. Unified Top Search & Filters Header
                 Positioned(top: 0, left: 0, right: 0, child: _buildMapHeader()),
 
-                // 3. Drawing Mode Instruction Banner
+                // 3. Drawing mode: compact contextual bar docked at the bottom.
+                //    It replaces the old full-width banner under the header so
+                //    the map canvas and the filter bar stay unobstructed.
                 if (_isDrawingMode)
-                  Positioned(
-                    top: _headerBottom(context) + 8,
-                    left: 16,
-                    right: 16,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 10,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.primary,
-                        borderRadius: BorderRadius.circular(18),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withAlpha(50),
-                            blurRadius: 8,
-                            offset: const Offset(0, 3),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(
-                            Icons.draw_rounded,
-                            color: AppColors.textLight,
-                            size: 20,
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              context.l10n.map_draw_instruction,
-                              style: AppFonts.cairo(
-                                color: AppColors.textLight,
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                              ),
+                  PositionedDirectional(
+                    start: 16,
+                    end: 16,
+                    bottom: 16,
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 560),
+                        child: Material(
+                          color: colorScheme.surfaceContainerHigh,
+                          elevation: 3,
+                          shadowColor: colorScheme.shadow,
+                          surfaceTintColor: Colors.transparent,
+                          borderRadius: BorderRadius.circular(28),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.draw_rounded,
+                                  color: colorScheme.primary,
+                                  size: 22,
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        context.l10n.map_draw_area,
+                                        style: theme.textTheme.labelLarge
+                                            ?.copyWith(
+                                              color: colorScheme.onSurface,
+                                            ),
+                                      ),
+                                      Text(
+                                        context.l10n.map_draw_instruction,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: theme.textTheme.bodySmall
+                                            ?.copyWith(
+                                              color:
+                                                  colorScheme.onSurfaceVariant,
+                                            ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                TextButton(
+                                  onPressed: () {
+                                    setState(() {
+                                      _isDrawingMode = false;
+                                      _drawnPolygon.clear();
+                                    });
+                                  },
+                                  child: Text(context.l10n.map_cancel),
+                                ),
+                              ],
                             ),
                           ),
-                          TextButton(
-                            onPressed: () {
-                              setState(() {
-                                _isDrawingMode = false;
-                                _drawnPolygon.clear();
-                              });
-                            },
-                            child: Text(
-                              context.l10n.map_cancel,
-                              style: AppFonts.cairo(
-                                color: AppColors.textLight,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
                     ),
                   ),
 
-                // 4. Active Drawn Polygon Filter Badge
+                // 4. Completed area: small confirmation chip opposite the map
+                //    controls, with an explicit 48dp clear action.
                 if (_drawnPolygon.isNotEmpty && !_isDrawingMode)
-                  Positioned(
-                    top: _headerBottom(context) + 8,
-                    left: 16,
-                    right: 16,
-                    child: Center(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 6,
+                  PositionedDirectional(
+                    start: 16,
+                    bottom: _selectedProperty != null
+                        ? _selectedCardReserve + 8
+                        : 16,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        // One fixed width for both locales so the longer
+                        // Arabic phrase gets the same budget as English while
+                        // still clearing the icon-only list toggle.
+                        minWidth: math.min(
+                          340.0,
+                          MediaQuery.sizeOf(context).width -
+                              _controlStackReserve,
                         ),
-                        decoration: BoxDecoration(
-                          color: AppColors.surface,
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(
-                            color: AppColors.primaryInk,
-                            width: 1.5,
+                        maxWidth: math.min(
+                          340.0,
+                          MediaQuery.sizeOf(context).width -
+                              _controlStackReserve,
+                        ),
+                      ),
+                      child: Material(
+                        key: const ValueKey('map_drawn_area_chip'),
+                        // This is an applied filter, so it uses the same
+                        // restored surface/ink roles as the other filter chips.
+                        color: AppColors.surfaceVariant,
+                        elevation: 2,
+                        shadowColor: colorScheme.shadow,
+                        surfaceTintColor: Colors.transparent,
+                        borderRadius: BorderRadius.circular(16),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
                           ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withAlpha(40),
-                              blurRadius: 8,
-                            ),
-                          ],
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.check_circle,
-                              color: AppColors.primaryInk,
-                              size: 16,
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              '${context.l10n.map_draw_filter_active} (${mapProperties.length} ${context.l10n.map_result_property_unit})',
-                              style: AppFonts.cairo(
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.primaryInk,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.check_circle,
+                                color: AppColors.textPrimary,
+                                size: 18,
                               ),
-                            ),
-                            const SizedBox(width: 8),
-                            Tooltip(
-                              message: context.l10n.map_clear_draw,
-                              child: Material(
-                                color: AppColors.surfaceVariant,
-                                shape: const CircleBorder(),
-                                clipBehavior: Clip.antiAlias,
-                                child: InkWell(
-                                  customBorder: const CircleBorder(),
-                                  onTap: () {
-                                    setState(() {
-                                      _drawnPolygon.clear();
-                                    });
-                                  },
-                                  child: SizedBox(
-                                    width: 48,
-                                    height: 48,
-                                    child: Icon(
-                                      Icons.close,
-                                      size: 16,
-                                      color: AppColors.textPrimary,
-                                    ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  '${context.l10n.map_draw_filter_active} '
+                                  '(${mapProperties.length} '
+                                  '${context.l10n.map_result_property_unit})',
+                                  style: theme.textTheme.labelMedium?.copyWith(
+                                    color: AppColors.textPrimary,
                                   ),
                                 ),
                               ),
-                            ),
-                          ],
+                              IconButton(
+                                tooltip: context.l10n.map_clear_draw,
+                                constraints: const BoxConstraints.tightFor(
+                                  width: 48,
+                                  height: 48,
+                                ),
+                                iconSize: 18,
+                                color: AppColors.textPrimary,
+                                icon: const Icon(Icons.close_rounded),
+                                onPressed: () {
+                                  setState(() => _drawnPolygon.clear());
+                                },
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -1242,90 +1280,105 @@ class _YemenMapScreenState extends ConsumerState<YemenMapView>
                     crossAxisAlignment: CrossAxisAlignment.end,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      // Primary list action: compact add-property FAB. It is
-                      // deliberately hidden over the map, where draw/layers
-                      // controls already occupy this stack, and in the
-                      // Settings "Outline button on Home" mode.
-                      if (isListView && settings.addPropertyStyle == 'fab') ...[
-                        const AddPropertyFab(
-                          key: ValueKey('map_add_property_fab'),
-                          heroTag: 'map_add_property',
-                        ),
-                        const SizedBox(height: 8),
+                      // All floating actions give way to the contextual
+                      // drawing bar while a freehand area is being drawn.
+                      if (!_isDrawingMode) ...[
+                        // Primary list action: compact add-property FAB. It is
+                        // deliberately hidden over the map, where draw/layers
+                        // controls already occupy this stack, and in the
+                        // Settings "Outline button on Home" mode.
+                        if (isListView &&
+                            settings.addPropertyStyle == 'fab') ...[
+                          const AddPropertyFab(
+                            key: ValueKey('map_add_property_fab'),
+                            heroTag: 'map_add_property',
+                          ),
+                          const SizedBox(height: 8),
+                        ],
+                        if (!isListView) ...[
+                          LocateMeButton(
+                            key: const ValueKey('map_locate_me_fab'),
+                            heroTag: 'map_locate_me',
+                            onLocated: _onUserLocated,
+                          ),
+                          const SizedBox(height: 8),
+                          _buildSmallMapFab(
+                            heroTag: 'map_draw_area',
+                            icon: Icons.draw_rounded,
+                            tooltip: _isDrawingMode
+                                ? context.l10n.map_cancel_draw
+                                : context.l10n.map_draw_search_area,
+                            highlight: _isDrawingMode,
+                            onPressed: () {
+                              setState(() {
+                                _isDrawingMode = !_isDrawingMode;
+                                if (!_isDrawingMode) _drawnPolygon.clear();
+                              });
+                            },
+                          ),
+                          const SizedBox(height: 8),
+                          _buildSmallMapFab(
+                            heroTag: 'map_layers_toggle',
+                            icon: _isSatellite
+                                ? Icons.map_rounded
+                                : Icons.satellite_alt_rounded,
+                            tooltip: _isSatellite
+                                ? context.l10n.map_switch_to_streets
+                                : context.l10n.map_switch_to_satellite,
+                            onPressed: () =>
+                                setState(() => _isSatellite = !_isSatellite),
+                          ),
+                          const SizedBox(height: 8),
+                        ],
+                        if (settings.assetCountVisibility == 'always' ||
+                            mapProperties.isNotEmpty)
+                          _buildCountBadge(mapProperties),
+                        const SizedBox(height: 10),
+                        if (hasDrawnArea)
+                          FloatingActionButton(
+                            key: const ValueKey('map_list_toggle'),
+                            heroTag: 'map_list_toggle',
+                            backgroundColor: AppColors.primary,
+                            foregroundColor: AppColors.textLight,
+                            elevation: 4,
+                            tooltip: isListView
+                                ? context.l10n.map_show_map
+                                : context.l10n.map_show_list,
+                            onPressed: toggleMapView,
+                            child: Icon(
+                              isListView
+                                  ? Icons.map_rounded
+                                  : Icons.format_list_bulleted_rounded,
+                              size: 22,
+                            ),
+                          )
+                        else
+                          FloatingActionButton.extended(
+                            key: const ValueKey('map_list_toggle'),
+                            heroTag: 'map_list_toggle',
+                            backgroundColor: AppColors.primary,
+                            foregroundColor: AppColors.textLight,
+                            elevation: 4,
+                            icon: Icon(
+                              isListView
+                                  ? Icons.map_rounded
+                                  : Icons.format_list_bulleted_rounded,
+                              size: 18,
+                            ),
+                            label: Text(
+                              isListView
+                                  ? context.l10n.map_show_map
+                                  : context.l10n.map_show_list,
+                              style: PropertyTextStyles.badge(size: 13),
+                            ),
+                            onPressed: toggleMapView,
+                          ),
                       ],
-                      if (!isListView) ...[
-                        LocateMeButton(
-                          heroTag: 'map_locate_me',
-                          onLocated: _onUserLocated,
-                        ),
-                        const SizedBox(height: 8),
-                        _buildSmallMapFab(
-                          heroTag: 'map_draw_area',
-                          icon: Icons.draw_rounded,
-                          tooltip: _isDrawingMode
-                              ? context.l10n.map_cancel_draw
-                              : context.l10n.map_draw_search_area,
-                          highlight: _isDrawingMode,
-                          onPressed: () {
-                            setState(() {
-                              _isDrawingMode = !_isDrawingMode;
-                              if (!_isDrawingMode) _drawnPolygon.clear();
-                            });
-                          },
-                        ),
-                        const SizedBox(height: 8),
-                        _buildSmallMapFab(
-                          heroTag: 'map_layers_toggle',
-                          icon: _isSatellite
-                              ? Icons.map_rounded
-                              : Icons.satellite_alt_rounded,
-                          tooltip: _isSatellite
-                              ? context.l10n.map_switch_to_streets
-                              : context.l10n.map_switch_to_satellite,
-                          onPressed: () =>
-                              setState(() => _isSatellite = !_isSatellite),
-                        ),
-                        const SizedBox(height: 8),
-                      ],
-                      if (settings.assetCountVisibility == 'always' ||
-                          mapProperties.isNotEmpty)
-                        _buildCountBadge(mapProperties),
-                      const SizedBox(height: 10),
-                      FloatingActionButton.extended(
-                        key: const ValueKey('map_list_toggle'),
-                        heroTag: 'map_list_toggle',
-                        backgroundColor: AppColors.primary,
-                        foregroundColor: AppColors.textLight,
-                        elevation: 4,
-                        icon: Icon(
-                          isListView
-                              ? Icons.map_rounded
-                              : Icons.format_list_bulleted_rounded,
-                          size: 18,
-                        ),
-                        label: Text(
-                          isListView
-                              ? context.l10n.map_show_map
-                              : context.l10n.map_show_list,
-                          style: PropertyTextStyles.badge(size: 13),
-                        ),
-                        onPressed: () {
-                          final showingList = isListView;
-                          ref
-                              .read(mapQueryProvider.notifier)
-                              .setView(
-                                showingList
-                                    ? MapViewMode.map
-                                    : MapViewMode.list,
-                              );
-                          if (showingList) _requestFitToFiltered();
-                        },
-                      ),
                     ],
                   ),
                 ),
                 // 8. Selected Property Card
-                if (_selectedProperty != null && !isListView)
+                if (_selectedProperty != null && !isListView && !_isDrawingMode)
                   Positioned(
                     bottom: 10,
                     left: isMobile ? 8 : 20,
@@ -1351,140 +1404,100 @@ class _YemenMapScreenState extends ConsumerState<YemenMapView>
     );
   }
 
-  // Unified Map Header & Filter Bar (RTL, Responsive, High Contrast)
+  // M3 floating search header: one SearchBar plus one semantic chip row.
   Widget _buildMapHeader() {
     final query = ref.read(mapQueryProvider);
-    final hasActiveFilters = query.hasActiveFilters;
+    final colorScheme = Theme.of(context).colorScheme;
 
     return SafeArea(
       bottom: false,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(14, 10, 14, 0),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColors.border.withAlpha(120)),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.shadow,
-                blurRadius: 14,
-                offset: const Offset(0, 5),
-              ),
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(20),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-              child: Container(
-                color: AppColors.surface.withAlpha(244),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // Search Row: back + pill search + menu
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
-                      child: Row(
-                        children: [
-                          _mapHeaderCircleButton(
-                            icon: Icons.arrow_back_rounded,
-                            tooltip: context.l10n.map_back_home,
-                            onPressed: () {
-                              if (context.canPop()) {
-                                context.pop();
-                              } else {
-                                context.go('/');
-                              }
-                            },
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(child: _mapHeaderSearchField()),
-                          const SizedBox(width: 8),
-                          if (!Responsive.isDesktop(context))
-                            Builder(
-                              builder: (btnCtx) => _mapHeaderCircleButton(
-                                icon: Icons.menu_rounded,
-                                tooltip: context.l10n.map_main_menu,
-                                onPressed: () =>
-                                    Scaffold.of(btnCtx).openDrawer(),
-                              ),
-                            ),
-                        ],
+        child: Material(
+          color: colorScheme.surfaceContainerLow,
+          elevation: 2,
+          shadowColor: colorScheme.shadow,
+          surfaceTintColor: Colors.transparent,
+          borderRadius: BorderRadius.circular(28),
+          child: Padding(
+            padding: const EdgeInsets.all(8),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SearchBar(
+                  key: const ValueKey('map_search_bar'),
+                  controller: _searchController,
+                  hintText: context.l10n.map_search_hint,
+                  constraints: const BoxConstraints(
+                    minWidth: 0,
+                    maxWidth: double.infinity,
+                    minHeight: _headerSearchHeight,
+                    maxHeight: _headerSearchHeight,
+                  ),
+                  elevation: WidgetStateProperty.all(0),
+                  leading: IconButton(
+                    tooltip: context.l10n.map_back_home,
+                    icon: const Icon(Icons.arrow_back_rounded),
+                    onPressed: () {
+                      if (context.canPop()) {
+                        context.pop();
+                      } else {
+                        context.go('/');
+                      }
+                    },
+                  ),
+                  trailing: [
+                    if (_searchController.text.isNotEmpty)
+                      IconButton(
+                        tooltip: context.l10n.map_clear_search,
+                        icon: const Icon(Icons.close_rounded),
+                        onPressed: () {
+                          ref.read(mapQueryProvider.notifier).setFreeText('');
+                          _requestFitToFiltered();
+                        },
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    // Filter Chips Row: filter button opens the bottom sheet;
-                    // any active filter is shown as a chip right beside it.
-                    SizedBox(
-                      height: _headerChipHeight,
-                      child: ListView(
-                        scrollDirection: Axis.horizontal,
-                        physics: const BouncingScrollPhysics(),
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        children: [
-                          // زر الفلاتر الشاملة — يفتح شريحة الفلاتر السفلية
-                          Center(
-                            child: _buildFilterBarBtn(
-                              label: hasActiveFilters
-                                  ? context.l10n.map_filters_active
-                                  : context.l10n.map_filters,
-                              icon: Icons.tune,
-                              isActive: hasActiveFilters,
-                              onTap: _showFilterModal,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          // Always show the live result total. Modern map apps
-                          // keep this visible so the user can tell at a glance
-                          // whether a filter is narrowing the map.
-                          Center(
-                            child: SizedBox(
-                              height: _headerChipHeight,
-                              child: Container(
-                                key: const ValueKey('map_result_count_chip'),
-                                alignment: Alignment.center,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: AppColors.primaryFill,
-                                  borderRadius: BorderRadius.circular(
-                                    _headerChipHeight / 2,
-                                  ),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      Icons.apartment_rounded,
-                                      size: 15,
-                                      color: AppColors.primaryInk,
-                                    ),
-                                    const SizedBox(width: 6),
-                                    Text(
-                                      '$_filteredCount ${context.l10n.map_result_property_unit}',
-                                      style: AppFonts.cairo(
-                                        fontSize: 11.5,
-                                        fontWeight: FontWeight.bold,
-                                        color: AppColors.primaryInk,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          // الفلاتر المختارة تظهر كشيكات صغيرة بجوار زر الفلاتر
-                          ..._activeFilterChips(),
-                        ],
+                    if (!Responsive.isDesktop(context))
+                      Builder(
+                        builder: (btnCtx) => IconButton(
+                          tooltip: context.l10n.map_main_menu,
+                          icon: const Icon(Icons.menu_rounded),
+                          onPressed: () => Scaffold.of(btnCtx).openDrawer(),
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 8),
                   ],
+                  onChanged: (val) =>
+                      ref.read(mapQueryProvider.notifier).setFreeText(val),
+                  onSubmitted: (val) {
+                    ref.read(mapQueryProvider.notifier).setFreeText(val);
+                    _requestFitToFiltered();
+                  },
+                  textInputAction: TextInputAction.search,
                 ),
-              ),
+                const SizedBox(height: _headerGap),
+                SizedBox(
+                  height: _headerChipRowHeight,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    physics: const BouncingScrollPhysics(),
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    children: [
+                      Center(
+                        child: _buildFilterActionChip(
+                          label: context.l10n.map_filters,
+                          icon: Icons.tune,
+                          selected: query.hasActiveFilters,
+                          onSelected: (_) => _showFilterModal(),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Center(child: _buildResultCountChip()),
+                      const SizedBox(width: 8),
+                      ..._activeFilterChips(),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -1492,99 +1505,64 @@ class _YemenMapScreenState extends ConsumerState<YemenMapView>
     );
   }
 
-  Widget _mapHeaderSearchField() {
-    return Container(
-      height: _headerSearchHeight,
-      decoration: BoxDecoration(
-        color: AppColors.surfaceVariant,
-        borderRadius: BorderRadius.circular(_headerSearchHeight / 2),
-        border: Border.all(color: AppColors.divider.withAlpha(120)),
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      child: Row(
-        children: [
-          Container(
-            width: 32,
-            height: 32,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: AppColors.primaryMuted,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(
-              Icons.search_rounded,
-              color: AppColors.primaryInk,
-              size: 18,
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: TextField(
-              controller: _searchController,
-              style: AppFonts.cairo(
-                fontSize: 13.5,
-                color: AppColors.textPrimary,
-              ),
-              decoration: InputDecoration(
-                hintText: context.l10n.map_search_hint,
-                hintStyle: AppFonts.cairo(
-                  fontSize: 12,
-                  color: AppColors.textMuted,
-                ),
-                border: InputBorder.none,
-                isDense: true,
-                contentPadding: EdgeInsets.zero,
-              ),
-              onChanged: (val) =>
-                  ref.read(mapQueryProvider.notifier).setFreeText(val),
-              onSubmitted: (val) {
-                ref.read(mapQueryProvider.notifier).setFreeText(val);
-                _requestFitToFiltered();
-              },
-              textInputAction: TextInputAction.search,
-            ),
-          ),
-          if (_searchController.text.isNotEmpty)
-            IconButton(
-              tooltip: context.l10n.map_clear_search,
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-              icon: Icon(
-                Icons.close_rounded,
-                color: AppColors.textSecondary,
-                size: 19,
-              ),
-              onPressed: () {
-                ref.read(mapQueryProvider.notifier).setFreeText('');
-                _requestFitToFiltered();
-              },
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _mapHeaderCircleButton({
+  /// Filter action: an M3 FilterChip whose selected state is shown by the
+  /// built-in checkmark and container role, never by a literal check in text.
+  Widget _buildFilterActionChip({
+    required String label,
     required IconData icon,
-    required String tooltip,
-    required VoidCallback onPressed,
+    required bool selected,
+    required ValueChanged<bool> onSelected,
   }) {
-    return Tooltip(
-      message: tooltip,
-      child: Material(
-        color: AppColors.surfaceVariant,
-        shape: const CircleBorder(),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: onPressed,
-          child: SizedBox(
-            width: 48,
-            height: 48,
-            child: Icon(icon, color: AppColors.primaryInk, size: 22),
-          ),
-        ),
+    // Only the colour roles are restored from the earlier treatment: muted
+    // surface when idle, primary fill when active. Geometry, icon/text sizes
+    // and the M3 rounded-rectangle chip shape stay unchanged.
+    final ink = selected ? AppColors.primaryInk : AppColors.textPrimary;
+    final iconInk = selected ? AppColors.primaryInk : AppColors.textSecondary;
+    return FilterChip(
+      key: const ValueKey('map_filter_button'),
+      avatar: Icon(icon, size: 18, color: iconInk),
+      label: Text(label),
+      labelStyle: AppFonts.cairo(
+        fontSize: 13,
+        fontWeight: FontWeight.w600,
+        color: ink,
       ),
+      selected: selected,
+      showCheckmark: true,
+      checkmarkColor: AppColors.primaryInk,
+      backgroundColor: AppColors.surfaceVariant,
+      selectedColor: AppColors.primaryFill,
+      side: BorderSide(
+        color: selected
+            ? AppColors.primaryInk.withAlpha(80)
+            : AppColors.divider,
+      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      materialTapTargetSize: MaterialTapTargetSize.padded,
+      onSelected: onSelected,
+    );
+  }
+
+  /// Live result total: an M3 chip with the same container geometry as the
+  /// filter chip, but no action because it is status, not a control.
+  Widget _buildResultCountChip() {
+    return Chip(
+      key: const ValueKey('map_result_count_chip'),
+      avatar: Icon(
+        Icons.apartment_rounded,
+        size: 18,
+        color: AppColors.primaryInk,
+      ),
+      label: Text('$_filteredCount ${context.l10n.map_result_property_unit}'),
+      labelStyle: AppFonts.cairo(
+        fontSize: 13,
+        fontWeight: FontWeight.w700,
+        color: AppColors.primaryInk,
+      ),
+      backgroundColor: AppColors.primaryFill,
+      side: BorderSide.none,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      materialTapTargetSize: MaterialTapTargetSize.padded,
     );
   }
 
@@ -1595,13 +1573,22 @@ class _YemenMapScreenState extends ConsumerState<YemenMapView>
     final notifier = ref.read(mapQueryProvider.notifier);
     final chips = <Widget>[];
 
-    void add(String label, MapQuery Function(MapQuery current) clear) {
+    void add(
+      String label,
+      MapQuery Function(MapQuery current) clear, {
+      bool clearAll = false,
+    }) {
       chips.add(
         Center(
-          child: _buildSelectedFilterChip(
-            label,
-            onRemoved: () => notifier.update(clear),
-          ),
+          child: clearAll
+              ? _buildClearAllChip(
+                  label,
+                  onPressed: () => notifier.update(clear),
+                )
+              : _buildAppliedFilterChip(
+                  label,
+                  onRemoved: () => notifier.update(clear),
+                ),
         ),
       );
     }
@@ -1673,35 +1660,63 @@ class _YemenMapScreenState extends ConsumerState<YemenMapView>
     }
 
     if (chips.length > 1) {
-      add(context.l10n.clear_all, (q) => q.resetFilters());
+      add(context.l10n.clear_all, (q) => q.resetFilters(), clearAll: true);
     }
 
     return chips;
   }
 
-  Widget _buildSelectedFilterChip(
+  /// Applied filters are M3 InputChips: they represent something the user set
+  /// and expose an explicit remove affordance.
+  Widget _buildAppliedFilterChip(
     String label, {
     required VoidCallback onRemoved,
   }) {
-    return SizedBox(
-      height: _headerChipHeight,
-      child: Chip(
-        key: ValueKey('map_filter_chip_$label'),
-        deleteIcon: const Icon(Icons.close_rounded, size: 16),
-        onDeleted: onRemoved,
-        label: Text(
-          label,
-          style: AppFonts.cairo(
-            fontSize: 11.5,
-            fontWeight: FontWeight.w600,
-            color: AppColors.textPrimary,
-          ),
-        ),
-        backgroundColor: AppColors.surfaceVariant,
-        side: BorderSide.none,
-        shape: const StadiumBorder(),
-        labelPadding: const EdgeInsets.symmetric(horizontal: 8),
+    final colorScheme = Theme.of(context).colorScheme;
+    return InputChip(
+      key: ValueKey('map_filter_chip_$label'),
+      label: Text(label),
+      labelStyle: AppFonts.cairo(
+        fontSize: 13,
+        fontWeight: FontWeight.w600,
+        color: AppColors.textPrimary,
       ),
+      deleteIcon: Icon(
+        Icons.close_rounded,
+        size: 18,
+        color: AppColors.textPrimary,
+      ),
+      deleteButtonTooltipMessage: context.l10n.map_remove_filter,
+      onDeleted: onRemoved,
+      backgroundColor: AppColors.surfaceVariant,
+      side: BorderSide(color: colorScheme.outlineVariant),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      materialTapTargetSize: MaterialTapTargetSize.padded,
+    );
+  }
+
+  /// "Clear all" is an M3 ActionChip, not a removable value. Only its colours
+  /// follow the restored filter-chip palette; its shape and sizes are unchanged.
+  Widget _buildClearAllChip(String label, {required VoidCallback onPressed}) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return ActionChip(
+      key: ValueKey('map_filter_chip_$label'),
+      avatar: Icon(
+        Icons.clear_all_rounded,
+        size: 18,
+        color: AppColors.textPrimary,
+      ),
+      label: Text(label),
+      labelStyle: AppFonts.cairo(
+        fontSize: 13,
+        fontWeight: FontWeight.w700,
+        color: AppColors.textPrimary,
+      ),
+      backgroundColor: AppColors.surfaceVariant,
+      side: BorderSide(color: colorScheme.outlineVariant),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      materialTapTargetSize: MaterialTapTargetSize.padded,
+      onPressed: onPressed,
     );
   }
 
@@ -1722,63 +1737,6 @@ class _YemenMapScreenState extends ConsumerState<YemenMapView>
       default:
         return context.l10n.map_property_type;
     }
-  }
-
-  /// زر شريط الفلاتر العلوي — Material 3 action-chip styling with a real
-  /// ripple, a 48dp touch target and semantic foreground/background tokens.
-  Widget _buildFilterBarBtn({
-    required String label,
-    required IconData icon,
-    required bool isActive,
-    required VoidCallback onTap,
-  }) {
-    return Material(
-      key: const ValueKey('map_filter_button'),
-      color: isActive ? AppColors.primaryFill : AppColors.surfaceVariant,
-      shape: StadiumBorder(
-        side: BorderSide(
-          color: isActive
-              ? AppColors.primaryInk.withAlpha(80)
-              : AppColors.divider,
-        ),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(24),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: SizedBox(
-            height: 48,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  icon,
-                  size: 17,
-                  color: isActive
-                      ? AppColors.primaryInk
-                      : AppColors.textSecondary,
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppFonts.cairo(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.bold,
-                    color: isActive
-                        ? AppColors.primaryInk
-                        : AppColors.textPrimary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
   }
 
   /// Small secondary map control (layers / draw) using app tokens.
