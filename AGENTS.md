@@ -89,7 +89,7 @@ flutter test      → suite (last known: 228 tests)
 ```
 
 ## Status - latest
-- RTL draw-completion clearance follow-up (uncommitted, 2026-11-30): fixed the
+- RTL draw-completion clearance follow-up (committed `d93431e`, 2026-11-30): fixed the
   remaining Arabic overlap by giving the completed-area chip one fixed width in
   both locales (`width - 96dp`, capped at 340dp) instead of letting each phrase
   size itself. While that chip is visible, the extended list toggle collapses
@@ -108,8 +108,11 @@ flutter test      → suite (last known: 228 tests)
   interaction, matching the known startup issue; no new ANR or Flutter error
   followed. Device restored to English/light, demo data off, Ibb governorate,
   signed out and location denied. Version bumped to `2.4.2+20` in
-  `pubspec.yaml` and `AppConstants.appVersion` for the new release. No
-  commit/push performed.
+  `pubspec.yaml` and `AppConstants.appVersion`. Committed as `d93431e` and
+  pushed to `origin/main`; tagged `v2.4.2+20` and published the release with
+  generated source archives and `yemen-real-v2.4.2+20.apk` (40,161,826 bytes,
+  debug-signed fallback, verified with `zipalign`/`apksigner`) at
+  https://github.com/AlomoryNet/yemen-real/releases/tag/v2.4.2%2B20.
 - Map header/chips/search/draw redesign (uncommitted, 2026-11-30): replaced the
   custom glass/blur map header with a Material 3 `SearchBar` (back leading,
   clear/menu trailing) and semantic chips: `FilterChip` for Filters, `Chip` for
