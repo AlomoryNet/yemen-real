@@ -336,6 +336,22 @@ class _PropertyMapViewState extends State<PropertyMapView>
             ),
           ],
         ),
+      // Listings published as a 100m area render a fixed-radius circle so
+      // buyers can see the approximate boundary instead of a single point.
+      if (widget.properties.any((p) => p.isAreaLocation))
+        CircleLayer(
+          circles: widget.properties.where((p) => p.isAreaLocation).map((p) {
+            final coords = MapClusterService.getPropertyCoordinates(p);
+            return CircleMarker(
+              point: LatLng(coords.$1, coords.$2),
+              radius: (p.radiusMeters ?? 100).toDouble(),
+              useRadiusInMeter: true,
+              color: AppColors.primary.withAlpha(35),
+              borderColor: AppColors.primary,
+              borderStrokeWidth: 2.0,
+            );
+          }).toList(),
+        ),
       MarkerLayer(
         markers: clusters.map((cluster) {
           if (cluster.isSingle) {

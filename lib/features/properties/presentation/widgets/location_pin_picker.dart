@@ -30,7 +30,9 @@ class LocationPinPicker extends StatefulWidget {
     required this.selectedPin,
     required this.initialCenter,
     this.onPinCommitted,
+    this.onModeChanged,
     this.commitDebounce = const Duration(milliseconds: 90),
+    this.initialLocationMode = 'point',
   });
 
   /// Parent-owned pin. Save reads `selectedPin.value` at submit time.
@@ -42,8 +44,14 @@ class LocationPinPicker extends StatefulWidget {
   /// Optional coalesced notification of the committed pin.
   final ValueChanged<LatLng?>? onPinCommitted;
 
+  /// Optional notification when the user switches between pin and area mode.
+  final ValueChanged<String>? onModeChanged;
+
   /// How long to wait for more gesture frames before committing.
   final Duration commitDebounce;
+
+  /// Initial location mode ('point' or 'area'). Defaults to 'point'.
+  final String initialLocationMode;
 
   @override
   State<LocationPinPicker> createState() => LocationPinPickerState();
@@ -51,6 +59,7 @@ class LocationPinPicker extends StatefulWidget {
 
 class LocationPinPickerState extends State<LocationPinPicker> {
   static const int _maxCaptionCacheEntries = 64;
+  static const int _defaultRadiusMeters = 100;
 
   final MapController _mapController = MapController();
   final Map<String, String> _captionCache = <String, String>{};
@@ -58,10 +67,12 @@ class LocationPinPickerState extends State<LocationPinPicker> {
   LatLng? _userLocation;
   LatLng? _lastCommitted;
   bool _hasCommitted = false;
+  String _locationMode = 'point'; // 'point' or 'area'
 
   @override
   void initState() {
     super.initState();
+    _locationMode = widget.initialLocationMode;
     _restoreUserLocation();
   }
 
@@ -204,6 +215,7 @@ class LocationPinPickerState extends State<LocationPinPicker> {
       valueListenable: widget.selectedPin,
       builder: (context, pin, _) {
         final pinned = pin != null;
+        final isArea = _locationMode == 'area';
         return Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           decoration: BoxDecoration(
@@ -232,8 +244,12 @@ class LocationPinPickerState extends State<LocationPinPicker> {
                   children: [
                     Text(
                       pinned
-                          ? context.l10n.addprop_location_pinned
-                          : context.l10n.addprop_map_center_hint,
+                          ? (isArea
+                              ? context.l10n.addprop_area_mode_pinned
+                              : context.l10n.addprop_location_pinned)
+                          : (isArea
+                              ? context.l10n.addprop_area_mode_hint
+                              : context.l10n.addprop_map_center_hint),
                       style: AppFonts.cairo(
                         fontSize: 11.5,
                         fontWeight: FontWeight.bold,
@@ -298,6 +314,27 @@ class LocationPinPickerState extends State<LocationPinPicker> {
                   markers: [userLocationMarker(_userLocation!)],
                 ),
               ),
+            if (_locationMode == 'area')
+              ValueListenableBuilder<LatLng?>(
+                valueListenable: widget.selectedPin,
+                builder: (context, pin, _) {
+                  if (pin == null) return const SizedBox.shrink();
+                  return FlutterMapAdapter(
+                    child: CircleLayer(
+                      circles: [
+                        CircleMarker(
+                          point: pin,
+                          radius: _defaultRadiusMeters.toDouble(),
+                          useRadiusInMeter: true,
+                          color: AppColors.primary.withAlpha(45),
+                          borderColor: AppColors.primary,
+                          borderStrokeWidth: 2.5,
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
           ],
         ),
         Padding(
@@ -327,98 +364,141 @@ class LocationPinPickerState extends State<LocationPinPicker> {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(16),
-      child: RepaintBoundary(
-        child: Container(
-          height: 320,
-          decoration: BoxDecoration(
-            border: Border.all(color: AppColors.divider),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Center(
+          child: SegmentedButton<String>(
+            showSelectedIcon: false,
+            segments: [
+              ButtonSegment<String>(
+                value: 'point',
+                label: Text(context.l10n.addprop_location_mode_exact),
+                icon: const Icon(Icons.location_on_outlined),
+              ),
+              ButtonSegment<String>(
+                value: 'area',
+                label: Text(context.l10n.addprop_location_mode_area),
+                icon: const Icon(Icons.radio_button_checked_outlined),
+              ),
+            ],
+            selected: {_locationMode},
+            onSelectionChanged: (values) {
+              setState(() {
+                _locationMode = values.first;
+                _commitNow();
+              });
+              widget.onModeChanged?.call(_locationMode);
+            },
           ),
-          child: Stack(
-            children: [
-              _map(),
-              // Fixed centre pin — the tip marks the exact stored coordinate.
-              Positioned.fill(
-                child: RepaintBoundary(
-                  child: IgnorePointer(
-                    child: Center(
-                      child: Transform.translate(
-                        offset: const Offset(0, -20),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(7),
-                              decoration: BoxDecoration(
-                                color: AppColors.surface,
-                                shape: BoxShape.circle,
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: AppColors.shadow,
-                                    blurRadius: 10,
-                                    offset: const Offset(0, 3),
+        ),
+        const SizedBox(height: 10),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(16),
+          child: RepaintBoundary(
+            child: Container(
+              height: 320,
+              decoration: BoxDecoration(
+                border: Border.all(color: AppColors.divider),
+              ),
+              child: Stack(
+                children: [
+                  _map(),
+                  // Fixed centre pin — the tip marks the exact stored
+                  // coordinate. Hidden in area mode, where a 100m circle is
+                  // rendered on the map instead.
+                  Positioned.fill(
+                    child: RepaintBoundary(
+                      child: IgnorePointer(
+                        child: Center(
+                          child: _locationMode == 'point'
+                              ? Transform.translate(
+                                  offset: const Offset(0, -20),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Container(
+                                        padding: const EdgeInsets.all(7),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.surface,
+                                          shape: BoxShape.circle,
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color: AppColors.shadow,
+                                              blurRadius: 10,
+                                              offset: const Offset(0, 3),
+                                            ),
+                                          ],
+                                        ),
+                                        child: const Icon(
+                                          Icons.location_on_rounded,
+                                          size: 34,
+                                          color: AppColors.primary,
+                                        ),
+                                      ),
+                                      Container(
+                                        width: 6,
+                                        height: 6,
+                                        decoration: BoxDecoration(
+                                          color: AppColors.primary.withAlpha(
+                                            110,
+                                          ),
+                                          shape: BoxShape.circle,
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                ],
-                              ),
-                              child: const Icon(
-                                Icons.location_on_rounded,
-                                size: 34,
-                                color: AppColors.primary,
-                              ),
-                            ),
-                            Container(
-                              width: 6,
-                              height: 6,
-                              decoration: BoxDecoration(
-                                color: AppColors.primary.withAlpha(110),
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                          ],
+                                )
+                              : const SizedBox.shrink(),
                         ),
                       ),
                     ),
                   ),
-                ),
-              ),
-              PositionedDirectional(
-                top: 10,
-                start: 10,
-                child: LocateMeButton(
-                  heroTag: 'add_property_locate_me',
-                  onLocated: _onUserLocated,
-                ),
-              ),
-              PositionedDirectional(
-                top: 10,
-                end: 10,
-                child: Column(
-                  children: [
-                    _zoomButton(
-                      icon: Icons.add_rounded,
-                      tooltip: context.l10n.addprop_map_zoom_in,
-                      onPressed: () => zoomBy(1),
+                  PositionedDirectional(
+                    top: 10,
+                    start: 10,
+                    child: LocateMeButton(
+                      heroTag: 'add_property_locate_me',
+                      onLocated: _onUserLocated,
                     ),
-                    const SizedBox(height: 8),
-                    _zoomButton(
-                      icon: Icons.remove_rounded,
-                      tooltip: context.l10n.addprop_map_zoom_out,
-                      onPressed: () => zoomBy(-1),
+                  ),
+                  PositionedDirectional(
+                    top: 10,
+                    end: 10,
+                    child: Column(
+                      children: [
+                        _zoomButton(
+                          icon: Icons.add_rounded,
+                          tooltip: context.l10n.addprop_map_zoom_in,
+                          onPressed: () => zoomBy(1),
+                        ),
+                        const SizedBox(height: 8),
+                        _zoomButton(
+                          icon: Icons.remove_rounded,
+                          tooltip: context.l10n.addprop_map_zoom_out,
+                          onPressed: () => zoomBy(-1),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+                  Positioned(
+                    bottom: 8,
+                    left: 8,
+                    right: 8,
+                    child: RepaintBoundary(child: _caption(context)),
+                  ),
+                ],
               ),
-              Positioned(
-                bottom: 8,
-                left: 8,
-                right: 8,
-                child: RepaintBoundary(child: _caption(context)),
-              ),
-            ],
+            ),
           ),
         ),
-      ),
+      ],
     );
   }
+
+  /// Toggled location type; exposed for the parent form's save path.
+  String get locationMode => _locationMode;
+
+  /// Fixed radius for area mode, exposed for persistence.
+  int get radiusMeters => _defaultRadiusMeters;
 }

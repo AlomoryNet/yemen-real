@@ -2993,6 +2993,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get addprop_clear_pin => 'إزالة';
 
   @override
+  String get addprop_location_mode_exact => 'موقع دقيق (دبوس)';
+
+  @override
+  String get addprop_location_mode_area => 'نطاق 100 متر';
+
+  @override
+  String get addprop_location_mode_hint => 'اختر نوع تحديد الموقع';
+
+  @override
+  String get addprop_area_mode_hint => 'اسحب الخريطة لوضع الدائرة (نصف قطر 100م) على الموقع المرغوب';
+
+  @override
+  String get addprop_area_mode_pinned => 'تم تحديد نطاق 100 متر:';
+
+  @override
   String get addprop_map_zoom_in => 'تكبير الخريطة';
 
   @override

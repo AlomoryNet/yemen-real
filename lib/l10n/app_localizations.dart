@@ -6047,6 +6047,36 @@ abstract class AppLocalizations {
   /// **'Clear'**
   String get addprop_clear_pin;
 
+  /// No description provided for @addprop_location_mode_exact.
+  ///
+  /// In en, this message translates to:
+  /// **'Exact Point (Pin)'**
+  String get addprop_location_mode_exact;
+
+  /// No description provided for @addprop_location_mode_area.
+  ///
+  /// In en, this message translates to:
+  /// **'100m Radius'**
+  String get addprop_location_mode_area;
+
+  /// No description provided for @addprop_location_mode_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose location type'**
+  String get addprop_location_mode_hint;
+
+  /// No description provided for @addprop_area_mode_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag map to place 100m radius circle on desired location'**
+  String get addprop_area_mode_hint;
+
+  /// No description provided for @addprop_area_mode_pinned.
+  ///
+  /// In en, this message translates to:
+  /// **'100m radius area selected:'**
+  String get addprop_area_mode_pinned;
+
   /// No description provided for @addprop_map_zoom_in.
   ///
   /// In en, this message translates to:

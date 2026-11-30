@@ -57,6 +57,39 @@ void main() {
       expect(rentProperty.isPublished, isTrue);
     });
 
+    test('Property location mode serializes and identifies area listings', () {
+      final areaProperty = Property(
+        id: 'p-area',
+        ownerId: 'u-1',
+        title: 'شقة بنطاق محدد',
+        description: 'وصف',
+        dealType: AppConstants.dealSale,
+        propertyTypeId: 'apartment',
+        city: 'صنعاء',
+        district: 'حدة',
+        latitude: 15.35,
+        longitude: 44.20,
+        locationType: 'area',
+        radiusMeters: 100,
+        price: 100000,
+        areaSqm: 120,
+        contactPhone: '770000000',
+        createdAt: DateTime.now(),
+      );
+
+      expect(areaProperty.isAreaLocation, isTrue);
+      final json = areaProperty.toJson();
+      expect(json['location_type'], 'area');
+      expect(json['radius_meters'], 100);
+      final restored = Property.fromJson(json);
+      expect(restored.locationType, 'area');
+      expect(restored.radiusMeters, 100);
+      expect(restored.isAreaLocation, isTrue);
+
+      final pointProperty = areaProperty.copyWith(locationType: 'point', radiusMeters: 0);
+      expect(pointProperty.isAreaLocation, isFalse);
+    });
+
     test('Commission model records liable party both correctly', () {
       final comm = Commission(
         id: 'c-1',

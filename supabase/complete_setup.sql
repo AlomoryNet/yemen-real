@@ -76,6 +76,8 @@ CREATE TABLE IF NOT EXISTS public.properties (
     address_details TEXT,
     latitude DOUBLE PRECISION,
     longitude DOUBLE PRECISION,
+    location_type TEXT NOT NULL DEFAULT 'point',
+    radius_meters INTEGER NOT NULL DEFAULT 0,
     price NUMERIC(15, 2) NOT NULL CHECK (price >= 0),
     currency TEXT NOT NULL DEFAULT 'YER' CHECK (currency IN ('YER', 'SAR', 'USD')),
     area_sqm NUMERIC(10, 2) NOT NULL CHECK (area_sqm > 0),
@@ -218,6 +220,8 @@ ADD COLUMN IF NOT EXISTS reviewed_by UUID REFERENCES auth.users(id) ON DELETE SE
 ALTER TABLE public.properties ADD COLUMN IF NOT EXISTS reviewed_at TIMESTAMPTZ;
 ALTER TABLE public.properties ADD COLUMN IF NOT EXISTS rejection_reason TEXT;
 ALTER TABLE public.properties ADD COLUMN IF NOT EXISTS images_updated_at TIMESTAMPTZ DEFAULT NOW();
+ALTER TABLE public.properties ADD COLUMN IF NOT EXISTS location_type TEXT NOT NULL DEFAULT 'point';
+ALTER TABLE public.properties ADD COLUMN IF NOT EXISTS radius_meters INTEGER NOT NULL DEFAULT 0;
 
 -- Drop any existing status CHECK so older databases accept the full lifecycle.
 DO $$

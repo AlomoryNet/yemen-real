@@ -555,6 +555,8 @@ class DemoPropertiesGenerator {
           addressDetails: '$district — حي الهدوء التجريبي $i',
           latitude: double.parse(lat.toStringAsFixed(6)),
           longitude: double.parse(lng.toStringAsFixed(6)),
+          locationType: 'point',
+          radiusMeters: 0,
           price: price,
           currency: currency,
           areaSqm: areaSqm,

@@ -59,6 +59,10 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
   final GlobalKey<LocationPinPickerState> _pickerKey =
       GlobalKey<LocationPinPickerState>();
 
+  /// Location mode: 'point' for exact pin, 'area' for 100m radius circle.
+  /// Kept in sync by the picker via [onModeChanged].
+  String _locationMode = 'point';
+
   LatLng? get _savedPin => _selectedPin.value;
 
   String _dealType = AppConstants.dealSale;
@@ -122,6 +126,7 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
       _imageUrls.addAll(p.images.map((img) => img.imageUrl));
     }
     _selectedPin = ValueNotifier<LatLng?>(initialPin);
+    _locationMode = p?.locationType ?? 'point';
   }
 
   @override
@@ -421,6 +426,8 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
               : null,
           latitude: finalLat,
           longitude: finalLng,
+          locationType: _locationMode,
+          radiusMeters: _locationMode == 'area' ? 100 : 0,
           price: double.parse(_priceController.text.trim()),
           currency: _currency,
           areaSqm: double.parse(_areaController.text.trim()),
@@ -458,6 +465,8 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
           longitude: _savedPin?.longitude ??
               widget.propertyToEdit!.longitude ??
               defaultCoords.$2,
+          locationType: _locationMode,
+          radiusMeters: _locationMode == 'area' ? 100 : 0,
           price: double.parse(_priceController.text.trim()),
           currency: _currency,
           areaSqm: double.parse(_areaController.text.trim()),
@@ -1084,6 +1093,8 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
                                 );
                                 return LatLng(coords.$1, coords.$2);
                               }(),
+                              initialLocationMode: widget.propertyToEdit?.locationType ?? 'point',
+                              onModeChanged: (mode) => _locationMode = mode,
                             ),
                           ],
                         ),

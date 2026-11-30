@@ -16,6 +16,8 @@ class Property {
   final String? addressDetails;
   final double? latitude;
   final double? longitude;
+  final String? locationType; // 'point' or 'area'
+  final int? radiusMeters; // only used when locationType is 'area'
   final double price;
   final String currency; // YER, SAR, USD
   final double areaSqm;
@@ -50,6 +52,8 @@ class Property {
     this.addressDetails,
     this.latitude,
     this.longitude,
+    this.locationType,
+    this.radiusMeters,
     required this.price,
     this.currency = AppConstants.currencyYer,
     required this.areaSqm,
@@ -78,6 +82,8 @@ class Property {
   bool get isDraft => status == AppConstants.statusDraft;
   bool get isHidden => status == AppConstants.statusHidden;
   bool get isArchived => status == AppConstants.statusArchived;
+  bool get isAreaLocation =>
+      locationType == 'area' && (radiusMeters ?? 0) > 0;
 
   String? get primaryImageUrl {
     if (images.isEmpty) return null;
@@ -128,6 +134,8 @@ class Property {
       longitude: json['longitude'] != null
           ? (json['longitude'] as num).toDouble()
           : null,
+      locationType: json['location_type'] as String?,
+      radiusMeters: json['radius_meters'] as int?,
       price: (json['price'] as num).toDouble(),
       currency: json['currency'] as String? ?? AppConstants.currencyYer,
       areaSqm: (json['area_sqm'] as num).toDouble(),
@@ -171,6 +179,8 @@ class Property {
       'address_details': addressDetails,
       'latitude': latitude,
       'longitude': longitude,
+      'location_type': locationType,
+      'radius_meters': radiusMeters,
       'price': price,
       'currency': currency,
       'area_sqm': areaSqm,
@@ -200,6 +210,8 @@ class Property {
     String? addressDetails,
     double? latitude,
     double? longitude,
+    String? locationType,
+    int? radiusMeters,
     double? price,
     String? currency,
     double? areaSqm,
@@ -228,6 +240,8 @@ class Property {
       addressDetails: addressDetails ?? this.addressDetails,
       latitude: latitude ?? this.latitude,
       longitude: longitude ?? this.longitude,
+      locationType: locationType ?? this.locationType,
+      radiusMeters: radiusMeters ?? this.radiusMeters,
       price: price ?? this.price,
       currency: currency ?? this.currency,
       areaSqm: areaSqm ?? this.areaSqm,

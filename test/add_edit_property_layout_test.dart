@@ -231,6 +231,75 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('location mode segmented control switches pin and 100m area', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 1920);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() => tester.view.resetPhysicalSize());
+    mockGeolocator(checkPermission: LocationPermission.denied);
+
+    await tester.pumpWidget(buildApp());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
+
+    // M3 segmented control with brief, self-explanatory labels: exact pin and
+    // fixed 100m area. No raw English keys leak into the Arabic UI.
+    expect(find.text('موقع دقيق (دبوس)'), findsOneWidget);
+    expect(find.text('نطاق 100 متر'), findsOneWidget);
+    expect(find.byIcon(Icons.location_on_rounded), findsOneWidget);
+    expect(find.text('اسحب الخريطة حتى يستقر الدبوس على موقع العقار'),
+        findsOneWidget);
+
+    // Switch to area mode: the pin disappears and the radius hint is shown.
+    await tester.tap(find.text('نطاق 100 متر'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
+    expect(find.byIcon(Icons.location_on_rounded), findsNothing);
+    expect(find.text('اسحب الخريطة لوضع الدائرة (نصف قطر 100م) على الموقع المرغوب'),
+        findsOneWidget);
+
+    // Switch back: the pin returns.
+    await tester.tap(find.text('موقع دقيق (دبوس)'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
+    expect(find.byIcon(Icons.location_on_rounded), findsOneWidget);
+    expect(find.text('اسحب الخريطة حتى يستقر الدبوس على موقع العقار'),
+        findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('mode callback reports area selection to the form', (tester) async {
+    mockGeolocator(checkPermission: LocationPermission.denied);
+    final pin = ValueNotifier<LatLng?>(null);
+    addTearDown(pin.dispose);
+    final modes = <String>[];
+
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('ar', 'YE'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(
+        body: LocationPinPicker(
+          selectedPin: pin,
+          initialCenter: const LatLng(15.22, 44.35),
+          onModeChanged: modes.add,
+        ),
+      ),
+    ));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
+
+    await tester.tap(find.text('نطاق 100 متر'));
+    await tester.pump();
+    expect(modes, ['area']);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('pin picker coalesces gesture frames and flushes final value', (
     tester,
   ) async {

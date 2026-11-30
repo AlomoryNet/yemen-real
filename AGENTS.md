@@ -85,10 +85,27 @@ demo/offline fallback (DemoPropertiesGenerator). State: Riverpod. Routing: GoRou
 ```
 flutter analyze   → expect "No issues found!"
 flutter run -d ZY22G4C24N   (USB, preferred)
-flutter test      → suite (last known: 228 tests)
+flutter test      → suite (last known: 233 tests)
 ```
 
 ## Status - latest
+- 100m area location option for properties (uncommitted, 2026-11-30): the add/edit
+  property form now lets users choose between an exact pin and a fixed 100-meter
+  radius area via an M3 `SegmentedButton` above the map (`LocationPinPicker`).
+  In area mode the centre pin is hidden and a `CircleLayer` renders a 100m
+  circle at the selected coordinate; the mode is persisted as
+  `properties.location_type` ('point'/'area') and `properties.radius_meters`
+  (0/100), exposed on `Property` via `isAreaLocation`. Property detail and the
+  main `/map` list render the same circle so buyers see the area boundary.
+  Fixed the circle not following map movement: the `CircleLayer` was built from
+  `selectedPin.value` captured at `build()` time, but `applyGestureCenter`
+  updates the notifier without `setState`. Wrapped the circle in a
+  `ValueListenableBuilder` so it rebuilds on every gesture frame.
+  Added `supabase/migrations/20261130_property_location_area.sql` (rerunnable)
+  and folded the columns into `complete_setup.sql`. New ARB keys in both
+  locales, l10n regenerated, and widget/model regressions added.
+  `flutter analyze` clean; `flutter test` 233/233. The Supabase migration has
+  NOT been applied to the live project.
 - RTL draw-completion clearance follow-up (committed `d93431e`, 2026-11-30): fixed the
   remaining Arabic overlap by giving the completed-area chip one fixed width in
   both locales (`width - 96dp`, capped at 340dp) instead of letting each phrase

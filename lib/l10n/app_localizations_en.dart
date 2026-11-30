@@ -2993,6 +2993,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addprop_clear_pin => 'Clear';
 
   @override
+  String get addprop_location_mode_exact => 'Exact Point (Pin)';
+
+  @override
+  String get addprop_location_mode_area => '100m Radius';
+
+  @override
+  String get addprop_location_mode_hint => 'Choose location type';
+
+  @override
+  String get addprop_area_mode_hint => 'Drag map to place 100m radius circle on desired location';
+
+  @override
+  String get addprop_area_mode_pinned => '100m radius area selected:';
+
+  @override
   String get addprop_map_zoom_in => 'Zoom in';
 
   @override

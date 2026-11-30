@@ -840,6 +840,21 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                         onError: (event) =>
                             debugPrint('Detail map error: ${event.message}'),
                         children: [
+                          if (property.isAreaLocation)
+                            FlutterMapAdapter(
+                              child: CircleLayer(
+                                circles: [
+                                  CircleMarker(
+                                    point: latLng,
+                                    radius: (property.radiusMeters ?? 100).toDouble(),
+                                    useRadiusInMeter: true,
+                                    color: colors.primary.withValues(alpha: 0.16),
+                                    borderColor: colors.primary,
+                                    borderStrokeWidth: 2.5,
+                                  ),
+                                ],
+                              ),
+                            ),
                           FlutterMapAdapter(
                             child: MarkerLayer(
                               markers: [
