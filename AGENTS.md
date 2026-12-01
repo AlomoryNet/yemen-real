@@ -94,6 +94,53 @@ not a regression). Local `flutter test` still runs them; regenerate intentional 
 changes with `flutter test --update-goldens`.
 
 ## Status - latest
+- Add Property M3 redesign final pass (committed `9fac983`, pushed 2026-12-02):
+  `add_edit_property_screen.dart` fully restructured to Material 3 per the
+  `@material-design-3-ui` skill, reusing existing app resources only:
+  - **New layout**: single scrollable `Stack` → `SingleChildScrollView` +
+    docked `_actionBar` (top hairline divider + bottom safe-area inset) so the
+    Save Draft / Preview & Publish actions are always reachable without scrolling.
+  - **New `_sectionCard`**: custom tokenized M3 card — tonal icon container
+    (34dp, rounded 10), title (15sp bold), hairline divider, content padding.
+  - **New `_introBanner`**: `tips_and_updates_outlined` icon + intro copy in
+    `AppColors.primaryMuted` card instead of a bare page Text (title moved to
+    `AppHeader`).
+  - **SegmentedButton** replaces the deal-type `DropdownButtonFormField` (M3
+    proper control for two mutually exclusive options; `selectedBackgroundColor:
+    AppColors.primary`, `selectedForegroundColor: AppColors.textLight`; both
+    52dp height, side + 14dp radius).
+  - Property-type dropdown keeps `DropdownButtonFormField` via
+    `propertyTypesProvider` (async loading/error shells preserved).
+  - Currency dropdown via `AppConstants.supportedCurrencies` + localized names.
+  - Governororate + district: both now **unified `DropdownButtonFormField`** via
+    new `_dropdownField` helper (M3 outlined+filled field with floating label via
+    `InputDecoration`, `hint`, validator). District items come from canonical
+    `AppConstants.getDistrictsForGovernorate` + stored-custom fallback. Governorate
+    change clears district + re-frames pin.
+  - `_textField` helper: themed filled fields with floating labels
+    (`InputDecoration.labelText/hint`, `alignLabelWithHint` for multiline) —
+    replaces hand-rolled label/TextField pairs and fixed-height `_formLabel`
+    hack that clipped at large text scales.
+  - Location summary: mode chip + place + LTR coordinates + "تغيير الموقع"
+    outlined button in `AppColors.surfaceVariant` card.
+  - Photos: `Wrap` grid of `_photoTile` (104x104, remove icon chip) +
+    `_addPhotoTile` + empty hint.
+  - Contact: phone/whatsapp `_textField`s + checkbox ownership pledge in
+    `AppColors.surfaceVariant` Material wrapper (ListTile ink fix for tests).
+  - Contract customization: `InkWell` card tile with icon, 2-line text,
+    `Icons.chevron_left_rounded`.
+  - **Buttons**: `FilledButton.icon` (primary) + `OutlinedButton` (draft) → both
+    themed via `FilledButtonThemeData`/`OutlinedButtonThemeData` from `AppTheme`
+    (removed hand-rolled `styleFrom`); spinner = `AppColors.textLight`; label
+    `maxLines:1/overflow:ellipsis`.
+  - `Stack` layout: scroll content + dock bottom action bar (`Positioned`), safe-area inset.
+  - Tests: `test/add_edit_property_layout_test.dart` — fixed `CheckboxListTile`/
+    `DecoratedBox` ink assertion via `Material` ancestor (test now passes).
+  - `dart format`, `flutter analyze` clean; `flutter test` 230/230 (full suite).
+  - Built fresh debug APK + `flutter run -d ZY22G4C24N --dart-define-from-file=.env`
+    → app launched successfully on device (Supabase init OK, geolocator OK, no
+    runtime errors/overflow in launch logs). DTD session was torn down by the
+    run timeout afterwards.
 - Contract preview M3 + de-dup (2026-12-01): `contract_preview_screen.dart` — removed
   **redundancy**: app bar had 3 icon buttons (`tune`→`_openContractEditor`, `picture_as_pdf`→
   `_saveAsPdf`, `copy`→`_copyToClipboard`) AND a duplicated `bottomNavigationBar` repeating
