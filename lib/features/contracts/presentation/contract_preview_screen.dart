@@ -638,11 +638,6 @@ class _ContractPreviewScreenState extends ConsumerState<ContractPreviewScreen> {
         ),
         actions: [
           IconButton(
-            tooltip: context.l10n.contract_edit_tooltip,
-            icon: const Icon(Icons.tune_outlined),
-            onPressed: _openContractEditor,
-          ),
-          IconButton(
             tooltip: context.l10n.contract_save_pdf,
             icon: const Icon(Icons.picture_as_pdf_outlined),
             onPressed: _saveAsPdf,
@@ -789,14 +784,6 @@ class _ContractPreviewScreenState extends ConsumerState<ContractPreviewScreen> {
                                   ),
                                 ),
                               ],
-                            ),
-                          ),
-                          FilledButton.icon(
-                            onPressed: _openContractEditor,
-                            icon: const Icon(Icons.edit_outlined, size: 16),
-                            label: Text(
-                              context.l10n.contract_fill_fields,
-                              style: AppFonts.cairo(fontSize: 12),
                             ),
                           ),
                         ],

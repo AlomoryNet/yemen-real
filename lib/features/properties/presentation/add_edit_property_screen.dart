@@ -1525,6 +1525,10 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
                     onPressed: _isSaving
                         ? null
                         : () => _showSelfReviewModal(isDraft: true),
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+                      minimumSize: const Size(48, 48),
+                    ),
                     child: Text(
                       context.l10n.addprop_save_draft,
                       maxLines: 1,
@@ -1553,6 +1557,10 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
                       context.l10n.addprop_preview_publish,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
+                    ),
+                    style: FilledButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 14),
+                      minimumSize: const Size(48, 50),
                     ),
                   ),
                 ),
