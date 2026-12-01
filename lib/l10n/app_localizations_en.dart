@@ -3158,19 +3158,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detail_publish_date => 'Published on:';
 
   @override
-  String get detail_send_rental_request => 'Send rental request';
+  String get detail_send_rental_request => 'Rental request';
 
   @override
-  String get detail_contract_preview => 'Preview, customize and print the contract';
+  String get detail_contract_preview => 'Contract';
 
   @override
-  String get detail_report_action => 'Report a violation';
+  String get detail_report_action => 'Report';
 
   @override
-  String get detail_link_copied => 'Property link copied for sharing';
+  String get detail_link_copied => 'Link copied';
 
   @override
-  String get detail_share_ad => 'Share listing';
+  String get detail_share_ad => 'Share';
 
   @override
   String get detail_total_area => 'Total area';
@@ -3206,10 +3206,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detail_map_section_title => 'Property location on the map';
 
   @override
-  String get detail_open_full_map => 'Open the full interactive map';
+  String get detail_open_full_map => 'Map';
 
   @override
-  String get detail_directions_google_maps => 'Directions (Google Maps)';
+  String get detail_directions_google_maps => 'Directions';
 
   @override
   String get detail_views_label => 'View count';

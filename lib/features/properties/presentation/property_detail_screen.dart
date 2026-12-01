@@ -532,8 +532,8 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                   ),
                   icon: const Icon(Icons.assignment_outlined, size: 20),
                   label: Text(
-                    context.l10n.detail_send_rental_request,
-                    maxLines: 2,
+                    'Rental request',
+                    maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppFonts.cairo(textStyle: textTheme.labelLarge),
                   ),
@@ -573,8 +573,8 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                   size: 20,
                 ),
                 label: Text(
-                  context.l10n.detail_contract_preview,
-                  maxLines: 2,
+                  'Contract',
+                  maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppFonts.cairo(
                     textStyle: textTheme.labelLarge,
@@ -598,7 +598,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                     color: colors.error,
                   ),
                   label: Text(
-                    context.l10n.detail_report_action,
+                    'Report',
                     style: AppFonts.cairo(
                       textStyle: textTheme.labelLarge,
                       color: colors.error,
@@ -639,7 +639,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                     color: colors.onSurfaceVariant,
                   ),
                   label: Text(
-                    context.l10n.detail_share_ad,
+                    'Share',
                     style: AppFonts.cairo(
                       textStyle: textTheme.labelLarge,
                       color: colors.onSurfaceVariant,
@@ -979,7 +979,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                         ),
                         icon: const Icon(Icons.map_rounded, size: 16),
                         label: Text(
-                          context.l10n.detail_open_full_map,
+                          'Map',
                           style: AppFonts.cairo(
                             textStyle: textTheme.labelLarge,
                           ),
@@ -998,7 +998,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                         ),
                         icon: const Icon(Icons.directions_outlined, size: 16),
                         label: Text(
-                          context.l10n.detail_directions_google_maps,
+                          'Directions',
                           style: AppFonts.cairo(
                             textStyle: textTheme.labelLarge,
                           ),

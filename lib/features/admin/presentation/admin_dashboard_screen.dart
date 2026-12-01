@@ -135,7 +135,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen>
                               ),
                               icon: const Icon(Icons.picture_as_pdf, size: 18),
                               label: Text(
-                                context.l10n.admin_print_pdf,
+                                'PDF',
                                 style: AppFonts.cairo(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 13,

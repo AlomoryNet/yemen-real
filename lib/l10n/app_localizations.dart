@@ -6380,31 +6380,31 @@ abstract class AppLocalizations {
   /// No description provided for @detail_send_rental_request.
   ///
   /// In en, this message translates to:
-  /// **'Send rental request'**
+  /// **'Rental request'**
   String get detail_send_rental_request;
 
   /// No description provided for @detail_contract_preview.
   ///
   /// In en, this message translates to:
-  /// **'Preview, customize and print the contract'**
+  /// **'Contract'**
   String get detail_contract_preview;
 
   /// No description provided for @detail_report_action.
   ///
   /// In en, this message translates to:
-  /// **'Report a violation'**
+  /// **'Report'**
   String get detail_report_action;
 
   /// No description provided for @detail_link_copied.
   ///
   /// In en, this message translates to:
-  /// **'Property link copied for sharing'**
+  /// **'Link copied'**
   String get detail_link_copied;
 
   /// No description provided for @detail_share_ad.
   ///
   /// In en, this message translates to:
-  /// **'Share listing'**
+  /// **'Share'**
   String get detail_share_ad;
 
   /// No description provided for @detail_total_area.
@@ -6476,13 +6476,13 @@ abstract class AppLocalizations {
   /// No description provided for @detail_open_full_map.
   ///
   /// In en, this message translates to:
-  /// **'Open the full interactive map'**
+  /// **'Map'**
   String get detail_open_full_map;
 
   /// No description provided for @detail_directions_google_maps.
   ///
   /// In en, this message translates to:
-  /// **'Directions (Google Maps)'**
+  /// **'Directions'**
   String get detail_directions_google_maps;
 
   /// No description provided for @detail_views_label.
