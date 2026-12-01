@@ -590,7 +590,7 @@ class _ContractPreviewScreenState extends ConsumerState<ContractPreviewScreen> {
                 },
                 child: Text(context.l10n.contract_copy_text),
               ),
-              ElevatedButton(
+              FilledButton(
                 onPressed: () => Navigator.pop(ctx),
                 child: Text(context.l10n.contract_ok),
               ),
@@ -611,10 +611,6 @@ class _ContractPreviewScreenState extends ConsumerState<ContractPreviewScreen> {
         );
       }
     }
-  }
-
-  Future<void> _printContract() async {
-    await _saveAsPdf();
   }
 
   @override
@@ -643,104 +639,24 @@ class _ContractPreviewScreenState extends ConsumerState<ContractPreviewScreen> {
         actions: [
           IconButton(
             tooltip: context.l10n.contract_edit_tooltip,
-            icon: const Icon(Icons.tune),
+            icon: const Icon(Icons.tune_outlined),
             onPressed: _openContractEditor,
           ),
           IconButton(
             tooltip: context.l10n.contract_save_pdf,
-            icon: const Icon(Icons.picture_as_pdf),
+            icon: const Icon(Icons.picture_as_pdf_outlined),
             onPressed: _saveAsPdf,
           ),
           IconButton(
             tooltip: context.l10n.contract_copy_text,
-            icon: const Icon(Icons.copy),
+            icon: const Icon(Icons.copy_outlined),
             onPressed: _copyToClipboard,
           ),
         ],
       ),
-      bottomNavigationBar: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.shadow,
-              blurRadius: 10,
-              offset: const Offset(0, -2),
-            ),
-          ],
-        ),
-        child: SafeArea(
-          child: Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                  icon: const Icon(Icons.tune, size: 18),
-                  label: Text(
-                    context.l10n.contract_edit_clauses,
-                    style: AppFonts.cairo(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12,
-                    ),
-                  ),
-                  onPressed: _openContractEditor,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                flex: 2,
-                child: ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.error,
-                    foregroundColor: AppColors.textLight,
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                  icon: const Icon(Icons.picture_as_pdf, size: 18),
-                  label: Text(
-                    context.l10n.contract_save_pdf,
-                    style: AppFonts.cairo(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 13,
-                    ),
-                  ),
-                  onPressed: _saveAsPdf,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: AppColors.textLight,
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                  icon: const Icon(Icons.print, size: 18),
-                  label: Text(
-                    context.l10n.contract_print,
-                    style: AppFonts.cairo(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12,
-                    ),
-                  ),
-                  onPressed: _printContract,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+      // Single action set — no duplicated bottom bar. Editing and exports
+      // live in the app-bar actions above (and contextual edit inside the
+      // document); `_printContract` was redundant with `_saveAsPdf`.
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Center(
@@ -875,23 +791,12 @@ class _ContractPreviewScreenState extends ConsumerState<ContractPreviewScreen> {
                               ],
                             ),
                           ),
-                          ElevatedButton.icon(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.primary,
-                              foregroundColor: AppColors.textLight,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 8,
-                              ),
-                            ),
+                          FilledButton.icon(
                             onPressed: _openContractEditor,
-                            icon: const Icon(Icons.edit, size: 15),
+                            icon: const Icon(Icons.edit_outlined, size: 16),
                             label: Text(
                               context.l10n.contract_fill_fields,
-                              style: AppFonts.cairo(
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
-                              ),
+                              style: AppFonts.cairo(fontSize: 12),
                             ),
                           ),
                         ],
@@ -1279,25 +1184,40 @@ class _ContractPreviewScreenState extends ConsumerState<ContractPreviewScreen> {
     return Expanded(
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 6),
-        padding: const EdgeInsets.all(12),
-        height: 80,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: AppColors.border, style: BorderStyle.solid),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              role,
-              style: AppFonts.cairo(fontSize: 11, fontWeight: FontWeight.bold),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 80),
+          child: Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(
+                color: AppColors.border,
+                style: BorderStyle.solid,
+              ),
             ),
-            Text(
-              context.l10n.contract_signature_stamp,
-              style: TextStyle(fontSize: 10, color: AppColors.textMuted),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  role,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppFonts.cairo(
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  context.l10n.contract_signature_stamp,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 10, color: AppColors.textMuted),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

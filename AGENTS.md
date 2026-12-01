@@ -94,7 +94,23 @@ not a regression). Local `flutter test` still runs them; regenerate intentional 
 changes with `flutter test --update-goldens`.
 
 ## Status - latest
-- Add Property M3 redesign (uncommitted, 2026-12-01): `add_edit_property_screen.dart`
+- Contract preview M3 + de-dup (2026-12-01): `contract_preview_screen.dart` — removed
+  **redundancy**: app bar had 3 icon buttons (`tune`→`_openContractEditor`, `picture_as_pdf`→
+  `_saveAsPdf`, `copy`→`_copyToClipboard`) AND a duplicated `bottomNavigationBar` repeating
+  Edit/Save-PDF plus a `Print` that just called `_saveAsPdf` (no separate print). **Chosen best
+  (M3): single app-bar action set, no duplicate bottom bar; removed `_printContract`; dropped
+  redundant Print.** Kept contextual edit (`contract_fill_fields`, per-party `onEdit`). App bar
+  uses outlined icons + tooltips + app theme. Buttons unified: `FilledButton` (was `ElevatedButton`
+  with hardcoded `AppColors.primary`/`textLight`/custom padding) for `contract_fill_fields`;
+  `FilledButton` for PDF-saved `contract_ok`; no custom `styleFrom`. **`_ContractEditorSheet`**
+  already app-style `AppBottomSheet` + `AppSheetAction` filled. **Fixed a real layout overflow
+  found via DTD**: `_buildSignatureBox` `Column(spaceBetween, h=80,pad=12)` overflowed ~6px
+  bottom (esp. 1.15x text scale); now `ConstrainedBox(minHeight:80)` + `MainAxisSize.min` +
+  `maxLines`/ellipsis + spacing. `_saveAsPdf` retained; `contract_print`/`contract_edit_clauses`
+  keys left in ARB. `dart format`, `flutter analyze` clean; `flutter test` 230/230; **DTD hot
+  restart + navigate `/contract` → no runtime errors** on `ZY22G4C24N`. NOTE: web fetch to
+  m3.material.io returned no content (offline); applied M3 knowledge + project conventions.
+- Add Property M3 redesign (committed `d0297fe`, 2026-12-01): `add_edit_property_screen.dart`
   restructured to Material 3 using existing app resources (`AppHeader`, `AppPageBody`,
   `AppFooter`, `Card`, `AppColors`, `AppFonts`, `AppTheme`, `Validators`, reused
   `_buildLocationSummaryCard` + full-screen `/location-picker`). `_buildSectionCard` →
