@@ -85,10 +85,24 @@ demo/offline fallback (DemoPropertiesGenerator). State: Riverpod. Routing: GoRou
 ```
 flutter analyze   → expect "No issues found!"
 flutter run -d ZY22G4C24N   (USB, preferred)
-flutter test      → suite (last known: 233 tests)
+flutter test      → suite (last known: 229 tests)
 ```
 
 ## Status - latest
+- Full-screen location picker (uncommitted, 2026-12-01): replaced the embedded 320dp
+  `LocationPinPicker` in the Add/Edit form with a full-screen task screen
+  (`/location-picker`, deferred) that reuses the map controls (GPS, zoom, pin/100m
+  area, circle). Returns a typed `LocationSelection` via `context.pop`; draft state
+  is committed only on Confirm, so Cancel/back keeps previous selection. Form now
+  shows a summary card + "change location" button. Initial camera resolves to
+  device GPS (if permitted) → saved settings city → Ibb. Search field filters the
+  22 governorates (and 103 districts, falling back to governorate centre) by
+  localized name and recentres the camera. M3: Scaffold/AppBar (back + cancel),
+  SearchBar, SegmentedButton, Filled confirm + Outlined cancel, 48dp targets,
+  semantic AppColors/AppFonts, light/dark. `flutter analyze` clean;
+  `flutter test` 229/229. The Supabase migration is still unapplied.
+  Note: district coordinates are not yet available in Dart constants — district
+  search currently centres on the parent governorate; add district coords later.
 - 100m area location option for properties (uncommitted, 2026-11-30): the add/edit
   property form now lets users choose between an exact pin and a fixed 100-meter
   radius area via an M3 `SegmentedButton` above the map (`LocationPinPicker`).

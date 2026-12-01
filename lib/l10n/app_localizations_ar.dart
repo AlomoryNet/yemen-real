@@ -3008,6 +3008,36 @@ class AppLocalizationsAr extends AppLocalizations {
   String get addprop_area_mode_pinned => 'تم تحديد نطاق 100 متر:';
 
   @override
+  String get location_picker_title => 'تحديد الموقع على الخريطة';
+
+  @override
+  String get location_picker_confirm => 'تأكيد الموقع';
+
+  @override
+  String get location_picker_cancel => 'إلغاء';
+
+  @override
+  String get location_picker_search_hint => 'ابحث عن محافظة أو مديرية...';
+
+  @override
+  String get location_picker_no_results => 'لا توجد نتائج';
+
+  @override
+  String get location_summary_pin => 'نقطة محددة';
+
+  @override
+  String get location_summary_area => 'نطاق 100 متر';
+
+  @override
+  String get location_summary_none => 'لم يتم تحديد الموقع';
+
+  @override
+  String get location_change => 'تغيير الموقع';
+
+  @override
+  String get location_default_hint => 'تم توسيط الخريطة على موقعك/مدينتك';
+
+  @override
   String get addprop_map_zoom_in => 'تكبير الخريطة';
 
   @override

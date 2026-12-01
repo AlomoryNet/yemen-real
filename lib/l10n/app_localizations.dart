@@ -6077,6 +6077,66 @@ abstract class AppLocalizations {
   /// **'100m radius area selected:'**
   String get addprop_area_mode_pinned;
 
+  /// No description provided for @location_picker_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Set location on map'**
+  String get location_picker_title;
+
+  /// No description provided for @location_picker_confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm location'**
+  String get location_picker_confirm;
+
+  /// No description provided for @location_picker_cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get location_picker_cancel;
+
+  /// No description provided for @location_picker_search_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search governorate or district...'**
+  String get location_picker_search_hint;
+
+  /// No description provided for @location_picker_no_results.
+  ///
+  /// In en, this message translates to:
+  /// **'No results'**
+  String get location_picker_no_results;
+
+  /// No description provided for @location_summary_pin.
+  ///
+  /// In en, this message translates to:
+  /// **'Exact point'**
+  String get location_summary_pin;
+
+  /// No description provided for @location_summary_area.
+  ///
+  /// In en, this message translates to:
+  /// **'100 m area'**
+  String get location_summary_area;
+
+  /// No description provided for @location_summary_none.
+  ///
+  /// In en, this message translates to:
+  /// **'Location not set'**
+  String get location_summary_none;
+
+  /// No description provided for @location_change.
+  ///
+  /// In en, this message translates to:
+  /// **'Change location'**
+  String get location_change;
+
+  /// No description provided for @location_default_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Map centered on your location/city'**
+  String get location_default_hint;
+
   /// No description provided for @addprop_map_zoom_in.
   ///
   /// In en, this message translates to:

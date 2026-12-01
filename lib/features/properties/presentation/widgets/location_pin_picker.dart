@@ -33,6 +33,7 @@ class LocationPinPicker extends StatefulWidget {
     this.onModeChanged,
     this.commitDebounce = const Duration(milliseconds: 90),
     this.initialLocationMode = 'point',
+    this.height = 320,
   });
 
   /// Parent-owned pin. Save reads `selectedPin.value` at submit time.
@@ -52,6 +53,9 @@ class LocationPinPicker extends StatefulWidget {
 
   /// Initial location mode ('point' or 'area'). Defaults to 'point'.
   final String initialLocationMode;
+
+  /// Map height. Pass `null` to fill the available parent (full-screen use).
+  final double? height;
 
   @override
   State<LocationPinPicker> createState() => LocationPinPickerState();
@@ -365,11 +369,178 @@ class LocationPinPickerState extends State<LocationPinPicker> {
   @override
   Widget build(BuildContext context) {
     final isArea = _locationMode == 'area';
+    final mapContainer = ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: RepaintBoundary(
+        child: Container(
+          height: widget.height ?? double.infinity,
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.divider),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.shadow,
+                blurRadius: 12,
+                offset: const Offset(0, 2),
+                spreadRadius: -2,
+              ),
+            ],
+          ),
+          child: Stack(
+            children: [
+              _map(),
+              // Fixed centre pin — the tip marks the exact stored
+              // coordinate. Hidden in area mode, where a 100m circle is
+              // rendered on the map instead and a small centre dot
+              // indicates the exact centre of the area.
+              Positioned.fill(
+                child: RepaintBoundary(
+                  child: IgnorePointer(
+                    child: Center(
+                      child: !isArea
+                          ? Transform.translate(
+                              offset: const Offset(0, -20),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.all(7),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.surface,
+                                      shape: BoxShape.circle,
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: AppColors.shadow,
+                                          blurRadius: 10,
+                                          offset: const Offset(0, 3),
+                                        ),
+                                      ],
+                                    ),
+                                    child: const Icon(
+                                      Icons.location_on_rounded,
+                                      size: 34,
+                                      color: AppColors.primary,
+                                    ),
+                                  ),
+                                  Container(
+                                    width: 6,
+                                    height: 6,
+                                    decoration: BoxDecoration(
+                                      color: AppColors.primary.withValues(
+                                        alpha: 0.45,
+                                      ),
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            )
+                          : Container(
+                              width: 10,
+                              height: 10,
+                              decoration: BoxDecoration(
+                                color: AppColors.primary,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: AppColors.surface,
+                                  width: 2,
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: AppColors.shadow,
+                                    blurRadius: 4,
+                                  ),
+                                ],
+                              ),
+                            ),
+                    ),
+                  ),
+                ),
+              ),
+              PositionedDirectional(
+                top: 10,
+                start: 10,
+                child: LocateMeButton(
+                  heroTag: 'add_property_locate_me',
+                  onLocated: _onUserLocated,
+                ),
+              ),
+              PositionedDirectional(
+                top: 10,
+                end: 10,
+                child: Column(
+                  children: [
+                    _zoomButton(
+                      icon: Icons.add_rounded,
+                      tooltip: context.l10n.addprop_map_zoom_in,
+                      onPressed: () => zoomBy(1),
+                    ),
+                    const SizedBox(height: 8),
+                    _zoomButton(
+                      icon: Icons.remove_rounded,
+                      tooltip: context.l10n.addprop_map_zoom_out,
+                      onPressed: () => zoomBy(-1),
+                    ),
+                  ],
+                ),
+              ),
+              Positioned(
+                bottom: 8,
+                left: 8,
+                right: 8,
+                child: RepaintBoundary(child: _caption(context)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    if (widget.height == null) {
+      return Column(
+        mainAxisSize: MainAxisSize.max,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SegmentedButton<String>(
+            showSelectedIcon: false,
+            style: ButtonStyle(
+              minimumSize: WidgetStateProperty.all(const Size(48, 48)),
+              textStyle: WidgetStateProperty.all(
+                const TextStyle(fontWeight: FontWeight.w500),
+              ),
+            ),
+            segments: [
+              ButtonSegment<String>(
+                value: 'point',
+                label: Text(context.l10n.addprop_location_mode_exact),
+                icon: const Icon(Icons.location_on_outlined, size: 18),
+              ),
+              ButtonSegment<String>(
+                value: 'area',
+                label: Text(context.l10n.addprop_location_mode_area),
+                icon: const Icon(Icons.radio_button_checked_outlined, size: 18),
+              ),
+            ],
+            selected: {_locationMode},
+            onSelectionChanged: (values) {
+              setState(() {
+                _locationMode = values.first;
+                _commitNow();
+              });
+              widget.onModeChanged?.call(_locationMode);
+            },
+          ),
+          const SizedBox(height: 12),
+          Expanded(child: mapContainer),
+        ],
+      );
+    }
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // M3 segmented control — one binary choice, full width, 48dp targets.
         SegmentedButton<String>(
           showSelectedIcon: false,
           style: ButtonStyle(
@@ -400,133 +571,7 @@ class LocationPinPickerState extends State<LocationPinPicker> {
           },
         ),
         const SizedBox(height: 12),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(16),
-          child: RepaintBoundary(
-            child: Container(
-              height: 320,
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.divider),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.shadow,
-                    blurRadius: 12,
-                    offset: const Offset(0, 2),
-                    spreadRadius: -2,
-                  ),
-                ],
-              ),
-              child: Stack(
-                children: [
-                  _map(),
-                  // Fixed centre pin — the tip marks the exact stored
-                  // coordinate. Hidden in area mode, where a 100m circle is
-                  // rendered on the map instead and a small centre dot
-                  // indicates the exact centre of the area.
-                  Positioned.fill(
-                    child: RepaintBoundary(
-                      child: IgnorePointer(
-                        child: Center(
-                          child: !isArea
-                              ? Transform.translate(
-                                  offset: const Offset(0, -20),
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Container(
-                                        padding: const EdgeInsets.all(7),
-                                        decoration: BoxDecoration(
-                                          color: AppColors.surface,
-                                          shape: BoxShape.circle,
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color: AppColors.shadow,
-                                              blurRadius: 10,
-                                              offset: const Offset(0, 3),
-                                            ),
-                                          ],
-                                        ),
-                                        child: const Icon(
-                                          Icons.location_on_rounded,
-                                          size: 34,
-                                          color: AppColors.primary,
-                                        ),
-                                      ),
-                                      Container(
-                                        width: 6,
-                                        height: 6,
-                                        decoration: BoxDecoration(
-                                          color: AppColors.primary.withValues(
-                                            alpha: 0.45,
-                                          ),
-                                          shape: BoxShape.circle,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                )
-                              : Container(
-                                  width: 10,
-                                  height: 10,
-                                  decoration: BoxDecoration(
-                                    color: AppColors.primary,
-                                    shape: BoxShape.circle,
-                                    border: Border.all(
-                                      color: AppColors.surface,
-                                      width: 2,
-                                    ),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: AppColors.shadow,
-                                        blurRadius: 4,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  PositionedDirectional(
-                    top: 10,
-                    start: 10,
-                    child: LocateMeButton(
-                      heroTag: 'add_property_locate_me',
-                      onLocated: _onUserLocated,
-                    ),
-                  ),
-                  PositionedDirectional(
-                    top: 10,
-                    end: 10,
-                    child: Column(
-                      children: [
-                        _zoomButton(
-                          icon: Icons.add_rounded,
-                          tooltip: context.l10n.addprop_map_zoom_in,
-                          onPressed: () => zoomBy(1),
-                        ),
-                        const SizedBox(height: 8),
-                        _zoomButton(
-                          icon: Icons.remove_rounded,
-                          tooltip: context.l10n.addprop_map_zoom_out,
-                          onPressed: () => zoomBy(-1),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Positioned(
-                    bottom: 8,
-                    left: 8,
-                    right: 8,
-                    child: RepaintBoundary(child: _caption(context)),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
+        mapContainer,
       ],
     );
   }

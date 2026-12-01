@@ -14,6 +14,8 @@ import '../features/profile/presentation/my_properties_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/properties/presentation/add_edit_property_screen.dart';
+import '../features/properties/presentation/location_picker/location_picker_screen.dart'
+    deferred as location_picker;
 import '../features/properties/presentation/property_detail_screen.dart';
 import '../features/property_requests/presentation/my_rental_requests_screen.dart';
 import '../features/map/presentation/yemen_map_screen.dart' deferred as map;
@@ -25,6 +27,7 @@ import '../features/map/presentation/map_screen_args.dart';
 import '../features/notifications/presentation/notifications_screen.dart';
 import '../features/saved_searches/presentation/saved_searches_screen.dart';
 import '../models/property.dart';
+import '../models/location_selection.dart';
 import '../shared/widgets/deferred_screen.dart';
 import '../shared/widgets/empty_state_view.dart';
 
@@ -240,6 +243,21 @@ final GoRouter appRouter = GoRouter(
             final extra = state.extra;
             final prop = extra is Property ? extra : null;
             return AddEditPropertyScreen(propertyToEdit: prop);
+          },
+        ),
+        GoRoute(
+          path: '/location-picker',
+          name: 'location-picker',
+          builder: (context, state) {
+            final extra = state.extra;
+            final args = extra is LocationPickerArgs ? extra : null;
+            return DeferredScreen(
+              load: () async => location_picker.loadLibrary(),
+              builder: () => location_picker.LocationPickerScreen(args: args),
+              loadingText: context.l10n.sh_deferred_loading,
+              errorText: context.l10n.sh_deferred_error,
+              retryText: context.l10n.sh_deferred_retry,
+            );
           },
         ),
         GoRoute(

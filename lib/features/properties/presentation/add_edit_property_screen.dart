@@ -12,12 +12,14 @@ import '../../../core/utils/responsive.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/l10n/context_l10n.dart';
+import '../../../models/location_selection.dart';
 import '../../../models/property.dart';
 import '../../../models/property_type.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../providers/location_provider.dart';
 import '../../../providers/property_provider.dart';
 import '../../../providers/settings_provider.dart';
+import '../../../services/device_location_service.dart';
 import '../../../services/storage_service.dart';
 import '../../../shared/widgets/app_footer.dart';
 import '../../../shared/widgets/app_header.dart';
@@ -25,7 +27,6 @@ import '../../../shared/widgets/app_drawer.dart';
 import '../../../shared/widgets/app_page_body.dart';
 import '../../../shared/widgets/auth_prompt_dialog.dart';
 import '../../../shared/widgets/empty_state_view.dart';
-import 'widgets/location_pin_picker.dart';
 
 class AddEditPropertyScreen extends ConsumerStatefulWidget {
   final Property? propertyToEdit;
@@ -56,12 +57,11 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
   /// when saving (or when building the contract preview). No `setState` per
   /// pan frame — that used to rebuild the whole form while MapLibre rendered.
   late final ValueNotifier<LatLng?> _selectedPin;
-  final GlobalKey<LocationPinPickerState> _pickerKey =
-      GlobalKey<LocationPinPickerState>();
 
   /// Location mode: 'point' for exact pin, 'area' for 100m radius circle.
-  /// Kept in sync by the picker via [onModeChanged].
   String _locationMode = 'point';
+  int _radiusMeters = 0;
+  String? _selectedGovernorate;
 
   LatLng? get _savedPin => _selectedPin.value;
 
@@ -100,7 +100,7 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
     _areaController = TextEditingController(
       text: p != null ? p.areaSqm.toStringAsFixed(0) : '',
     );
-    _cityController = TextEditingController(text: p?.city ?? 'صنعاء');
+    _cityController = TextEditingController(text: p?.city ?? '');
     _districtController = TextEditingController(text: p?.district ?? '');
     _addressController = TextEditingController(text: p?.addressDetails ?? '');
     _phoneController = TextEditingController(
@@ -124,9 +124,46 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
           : AppConstants.currencyYer;
       _hasOwnershipPledge = p.hasOwnershipPledge;
       _imageUrls.addAll(p.images.map((img) => img.imageUrl));
+      _selectedGovernorate = p.city;
     }
     _selectedPin = ValueNotifier<LatLng?>(initialPin);
     _locationMode = p?.locationType ?? 'point';
+    _radiusMeters = p?.radiusMeters?.toInt() ?? 0;
+
+    if (p == null) {
+      _resolveInitialLocation();
+    }
+  }
+
+  Future<void> _resolveInitialLocation() async {
+    LatLng? center;
+    String gov = 'إب';
+    final gps = await DeviceLocationService.currentLocationIfPermitted();
+    if (gps.hasPosition && gps.position != null) {
+      center = gps.position;
+      gov = AppConstants.getNearestGovernorate(
+            gps.position!.latitude,
+            gps.position!.longitude,
+          ) ??
+          'إب';
+    } else {
+      final settings = ref.read(settingsProvider);
+      final saved = settings.selectedGovernorate.trim();
+      if (saved.isNotEmpty) {
+        gov = saved;
+        final c = AppConstants.getCoordinatesForGovernorate(saved);
+        center = LatLng(c.$1, c.$2);
+      }
+    }
+    center ??= DeviceLocationService.ibbCenter;
+    gov = gov.trim().isEmpty ? 'إب' : gov;
+    if (!mounted) return;
+    setState(() {
+      _cityController.text = gov;
+      _districtController.text = '';
+      _selectedGovernorate = gov;
+      _selectedPin.value = center;
+    });
   }
 
   @override
@@ -427,7 +464,7 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
           latitude: finalLat,
           longitude: finalLng,
           locationType: _locationMode,
-          radiusMeters: _locationMode == 'area' ? 100 : 0,
+          radiusMeters: _radiusMeters,
           price: double.parse(_priceController.text.trim()),
           currency: _currency,
           areaSqm: double.parse(_areaController.text.trim()),
@@ -466,7 +503,7 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
               widget.propertyToEdit!.longitude ??
               defaultCoords.$2,
           locationType: _locationMode,
-          radiusMeters: _locationMode == 'area' ? 100 : 0,
+          radiusMeters: _radiusMeters,
           price: double.parse(_priceController.text.trim()),
           currency: _currency,
           areaSqm: double.parse(_areaController.text.trim()),
@@ -520,6 +557,122 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
         );
       }
     }
+  }
+
+  Future<void> _openLocationPicker() async {
+    final defaultCoords = AppConstants.getCoordinatesForGovernorate(
+      _cityController.text.trim().isEmpty
+          ? (_selectedGovernorate ?? 'إب')
+          : _cityController.text.trim(),
+    );
+    final args = LocationPickerArgs(
+      initialCenter: _selectedPin.value ??
+          LatLng(defaultCoords.$1, defaultCoords.$2),
+      initialMode: _locationMode,
+      radiusMeters: _radiusMeters.toDouble(),
+      initialGovernorate: _cityController.text.trim().isEmpty
+          ? _selectedGovernorate
+          : _cityController.text.trim(),
+      initialDistrict: _districtController.text.trim(),
+    );
+    final result = await context.push<LocationSelection>(
+      '/location-picker',
+      extra: args,
+    );
+    if (result == null || !mounted) return;
+    setState(() {
+      _selectedPin.value = result.center;
+      _locationMode = result.mode;
+      _radiusMeters = result.radiusMeters.toInt();
+      if (result.center != null) {
+        final gov = AppConstants.getNearestGovernorate(
+          result.center!.latitude,
+          result.center!.longitude,
+        );
+        if (gov != null) {
+          _cityController.text = gov;
+          _selectedGovernorate = gov;
+        }
+      }
+    });
+  }
+
+  Widget _buildLocationSummaryCard(BuildContext context) {
+    final pin = _selectedPin.value;
+    final isArea = _locationMode == 'area';
+    final modeLabel = isArea
+        ? context.l10n.location_summary_area
+        : context.l10n.location_summary_pin;
+    final icon = isArea
+        ? Icons.radio_button_checked_outlined
+        : Icons.location_on_outlined;
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.divider),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.shadow,
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+            spreadRadius: -2,
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: AppColors.primaryMuted,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(icon, color: AppColors.primaryInk, size: 20),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      modeLabel,
+                      style: AppFonts.cairo(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    Text(
+                      pin == null
+                          ? context.l10n.location_summary_none
+                          : '${pin.latitude.toStringAsFixed(5)}, '
+                              '${pin.longitude.toStringAsFixed(5)}',
+                      style: AppFonts.cairo(
+                        fontSize: 11.5,
+                        color: AppColors.textSecondary,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: _openLocationPicker,
+            icon: const Icon(Icons.map_rounded, size: 18),
+            label: Text(context.l10n.location_change),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -921,19 +1074,19 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
                                             .toList(),
                                         onChanged: (val) {
                                           if (val != null) {
-                                            // Only the dropdown's text needs a
-                                            // form rebuild; the picker moves the
-                                            // camera and commits the pin itself.
-                                            setState(
-                                              () => _cityController.text = val,
-                                            );
                                             final coords =
                                                 AppConstants.getCoordinatesForGovernorate(
                                               val,
                                             );
-                                            _pickerKey.currentState?.moveTo(
-                                              LatLng(coords.$1, coords.$2),
-                                            );
+                                            setState(() {
+                                              _cityController.text = val;
+                                              _districtController.text = '';
+                                              _selectedGovernorate = val;
+                                              _selectedPin.value = LatLng(
+                                                coords.$1,
+                                                coords.$2,
+                                              );
+                                            });
                                           }
                                         },
                                       ),
@@ -1083,19 +1236,7 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
                               ],
                             ),
                             const SizedBox(height: 10),
-                            LocationPinPicker(
-                              key: _pickerKey,
-                              selectedPin: _selectedPin,
-                              initialCenter: () {
-                                final coords =
-                                    AppConstants.getCoordinatesForGovernorate(
-                                  _cityController.text.trim(),
-                                );
-                                return LatLng(coords.$1, coords.$2);
-                              }(),
-                              initialLocationMode: widget.propertyToEdit?.locationType ?? 'point',
-                              onModeChanged: (mode) => _locationMode = mode,
-                            ),
+                            _buildLocationSummaryCard(context),
                           ],
                         ),
 

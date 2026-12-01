@@ -3008,6 +3008,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addprop_area_mode_pinned => '100m radius area selected:';
 
   @override
+  String get location_picker_title => 'Set location on map';
+
+  @override
+  String get location_picker_confirm => 'Confirm location';
+
+  @override
+  String get location_picker_cancel => 'Cancel';
+
+  @override
+  String get location_picker_search_hint => 'Search governorate or district...';
+
+  @override
+  String get location_picker_no_results => 'No results';
+
+  @override
+  String get location_summary_pin => 'Exact point';
+
+  @override
+  String get location_summary_area => '100 m area';
+
+  @override
+  String get location_summary_none => 'Location not set';
+
+  @override
+  String get location_change => 'Change location';
+
+  @override
+  String get location_default_hint => 'Map centered on your location/city';
+
+  @override
   String get addprop_map_zoom_in => 'Zoom in';
 
   @override
