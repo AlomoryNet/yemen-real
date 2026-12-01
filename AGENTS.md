@@ -94,6 +94,24 @@ not a regression). Local `flutter test` still runs them; regenerate intentional 
 changes with `flutter test --update-goldens`.
 
 ## Status - latest
+- Add Property M3 redesign (uncommitted, 2026-12-01): `add_edit_property_screen.dart`
+  restructured to Material 3 using existing app resources (`AppHeader`, `AppPageBody`,
+  `AppFooter`, `Card`, `AppColors`, `AppFonts`, `AppTheme`, `Validators`, reused
+  `_buildLocationSummaryCard` + full-screen `/location-picker`). `_buildSectionCard` →
+  tokenized M3 card (surface/divider, 20dp, icon container, `titleMedium`); `_formLabel`
+  unified (`labelLarge`-style `AppFonts.cairo` w600, `textSecondary`); **district field now a
+  unified `DropdownButtonFormField<String>` like the governorate dropdown** (canonical
+  `AppConstants.getDistrictsForGovernorate`, localized `getDistrictNameAr`, `isExpanded`,
+  `hint`, same styling; changing governorate clears district; a stored custom district is kept
+  as an extra item so no data is lost; removed the separate quick-district `ChoiceChip`s; still
+  saves `district`); **buttons unified** (`FilledButton.icon` publish + `OutlinedButton` draft,
+  same sizing; `OutlinedButton.icon` contract/photos; `AppColors.textLight` spinner; removed
+  hand-rolled sides/colors/padding); **self-review converted from `AlertDialog` to M3 bottom
+  sheet** via `showAppSheet` + `AppBottomSheet` + `AppSheetActions`/`AppSheetAction`
+  (`lib/shared/widgets/app_bottom_sheet.dart`); removed unused `app_theme_scope` import.
+  `dart format`, `flutter analyze` clean; `flutter test` 230/230; DTD hot restart no runtime
+  errors. No new l10n keys (reuses existing `addprop_*`); `addprop_common_districts_*` keys
+  left intact though the chips UI was removed.
 - CI fix (2026-12-01): GitHub Actions `Test` step was failing with 3 failed tests — all
   pixel-perfect `matchesGoldenFile` goldens in `test/golden_screens_test.dart`. Root cause:
   cross-platform rendering (Windows-generated goldens vs Ubuntu CI ~0.6-2.1% pixel diffs),
