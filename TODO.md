@@ -4,6 +4,29 @@ Living roadmap. Update as items are completed. Full change history stays in `AGE
 
 ## Next up
 
+- [x] **CI: exclude platform-dependent golden tests (2026-12-01)** — GitHub
+      Actions CI was failing with **3 failed tests**, all `matchesGoldenFile`
+      goldens in `test/golden_screens_test.dart` (`arabic_home_shell_light`,
+      `arabic_home_shell_dark`, `english_filter_sheet_light`). Root cause is
+      **cross-platform pixel rendering, not a regression**: the golden PNGs are
+      generated on the maintainer's machine and pass locally, but on Ubuntu CI
+      they produce ~0.61%/0.60%/2.06% pixel diffs (font rasterization,
+      anti-aliasing, scaling). `flutter analyze` passes in CI; only the pixel
+      comparisons failed. **Not caused by any app code change**; CI had been
+      failing with exactly 3 since run 9 (`3ed31d3`). Fix:
+      - `test/golden_screens_test.dart`: the 3 goldens are tagged `golden`.
+      - `.github/workflows/ci.yml`: `Test` step runs `flutter test
+        --exclude-tags=golden` (CI-safe); local `flutter test` still runs
+        everything. `actions/checkout@v4→v5`, `actions/setup-java@v4→v5`
+        (Node.js-20 deprecation housekeeping).
+      - Intentional rendering changes: regenerate locally
+        `flutter test --update-goldens`.
+      `flutter analyze` clean; `flutter test` 230/230; `flutter test
+      --exclude-tags=golden` 227/227. **Future option for later reference:**
+      instead of excluding goldens on CI, make them portable with a custom
+      tolerant `goldenFileComparator`, or regenerate the golden PNGs on Ubuntu
+      and commit them (then they'd pass on CI but not necessarily on Windows).
+      Excluding on CI was chosen as the smallest change keeping local coverage.
 - [x] **Local Quality/DX test hardening (2026-11-30, commit `3ed31d3`
       pushed)** — added
       widget regressions for all four `PropertyCard` layouts, filter-sheet

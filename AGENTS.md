@@ -87,8 +87,22 @@ flutter analyze   → expect "No issues found!"
 flutter run -d ZY22G4C24N   (USB, preferred)
 flutter test      → suite (last known: 230 tests)
 ```
+CI (`.github/workflows/ci.yml`, `flutter test --exclude-tags=golden` on Ubuntu) excludes the
+3 `golden`-tagged tests in `test/golden_screens_test.dart`: pixel-perfect `matchesGoldenFile`
+goldens are platform-dependent (pass locally on Windows, ~0.6-2.1% pixel diffs on Ubuntu CI,
+not a regression). Local `flutter test` still runs them; regenerate intentional rendering
+changes with `flutter test --update-goldens`.
 
 ## Status - latest
+- CI fix (2026-12-01): GitHub Actions `Test` step was failing with 3 failed tests — all
+  pixel-perfect `matchesGoldenFile` goldens in `test/golden_screens_test.dart`. Root cause:
+  cross-platform rendering (Windows-generated goldens vs Ubuntu CI ~0.6-2.1% pixel diffs),
+  NOT a code regression; `flutter analyze` passed in CI; not caused by recent app changes;
+  failing with exactly 3 since run 9. Fix: tag the 3 goldens `golden`, run CI `flutter test
+  --exclude-tags=golden`, keep local `flutter test` running everything; `flutter test
+  --update-goldens` for intentional rendering changes. Bumped `actions/checkout`@v4→v5 and
+  `actions/setup-java`@v4→v5 (Node.js-20 deprecation). `flutter analyze` clean; `flutter
+  test` 230/230; `--exclude-tags=golden` 227/227. Details in TODO.md. CI re-runs on push.
 - Full-screen location picker (committed `faa69e7`, 2026-12-01; map fix `b9f4898`,
   2026-12-01): replaced the embedded 320dp `LocationPinPicker` in the Add/Edit form with a
   full-screen task screen (`/location-picker`, deferred) that reuses the map controls (GPS, zoom,
