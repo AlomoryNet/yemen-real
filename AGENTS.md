@@ -101,6 +101,15 @@ flutter test      → suite (last known: 233 tests)
   `selectedPin.value` captured at `build()` time, but `applyGestureCenter`
   updates the notifier without `setState`. Wrapped the circle in a
   `ValueListenableBuilder` so it rebuilds on every gesture frame.
+  M3 UI polish (commit `4345f14` + follow-up): full-width `SegmentedButton`
+  (48dp targets, weight-500), `crossAxisAlignment.stretch`, map `ClipRRect`
+  16 + `AppColors.surface` + `divider` border + `AppColors.shadow`, area-mode
+  centre dot (10dp `AppColors.primary` + `AppColors.surface` ring + shadow),
+  100m `CircleMarker` `AppColors.primary` 0.16 fill + 2.5 border, 48dp zoom
+  buttons (22px icons), header label simplified. Uses semantic `AppColors`
+  (`primary`/`surface`/`divider`/`shadow`/`textPrimary`/`textSecondary`/
+  `primaryInk`/`primaryMuted`) + `AppFonts`, matching the app theme in light
+  and dark. `addprop_map_picker_label` made neutral. `withValues(alpha:)`.
   Added `supabase/migrations/20261130_property_location_area.sql` (rerunnable)
   and folded the columns into `complete_setup.sql`. New ARB keys in both
   locales, l10n regenerated, and widget/model regressions added.

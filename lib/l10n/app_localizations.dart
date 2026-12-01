@@ -6020,7 +6020,7 @@ abstract class AppLocalizations {
   /// No description provided for @addprop_map_picker_label.
   ///
   /// In en, this message translates to:
-  /// **'Pinpoint the location on the map (tap the map to set the place):'**
+  /// **'Set location on the map'**
   String get addprop_map_picker_label;
 
   /// No description provided for @addprop_location_pinned.

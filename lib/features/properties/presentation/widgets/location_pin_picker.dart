@@ -200,9 +200,9 @@ class LocationPinPickerState extends State<LocationPinPicker> {
             onTap: onPressed,
             borderRadius: BorderRadius.circular(12),
             child: SizedBox(
-              width: 40,
-              height: 40,
-              child: Icon(icon, size: 20, color: AppColors.primaryInk),
+              width: 48,
+              height: 48,
+              child: Icon(icon, size: 22, color: AppColors.primaryInk),
             ),
           ),
         ),
@@ -326,7 +326,7 @@ class LocationPinPickerState extends State<LocationPinPicker> {
                           point: pin,
                           radius: _defaultRadiusMeters.toDouble(),
                           useRadiusInMeter: true,
-                          color: AppColors.primary.withAlpha(45),
+                          color: AppColors.primary.withValues(alpha: 0.16),
                           borderColor: AppColors.primary,
                           borderStrokeWidth: 2.5,
                         ),
@@ -364,54 +364,72 @@ class LocationPinPickerState extends State<LocationPinPicker> {
 
   @override
   Widget build(BuildContext context) {
+    final isArea = _locationMode == 'area';
     return Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Center(
-          child: SegmentedButton<String>(
-            showSelectedIcon: false,
-            segments: [
-              ButtonSegment<String>(
-                value: 'point',
-                label: Text(context.l10n.addprop_location_mode_exact),
-                icon: const Icon(Icons.location_on_outlined),
-              ),
-              ButtonSegment<String>(
-                value: 'area',
-                label: Text(context.l10n.addprop_location_mode_area),
-                icon: const Icon(Icons.radio_button_checked_outlined),
-              ),
-            ],
-            selected: {_locationMode},
-            onSelectionChanged: (values) {
-              setState(() {
-                _locationMode = values.first;
-                _commitNow();
-              });
-              widget.onModeChanged?.call(_locationMode);
-            },
+        // M3 segmented control — one binary choice, full width, 48dp targets.
+        SegmentedButton<String>(
+          showSelectedIcon: false,
+          style: ButtonStyle(
+            minimumSize: WidgetStateProperty.all(const Size(48, 48)),
+            textStyle: WidgetStateProperty.all(
+              const TextStyle(fontWeight: FontWeight.w500),
+            ),
           ),
+          segments: [
+            ButtonSegment<String>(
+              value: 'point',
+              label: Text(context.l10n.addprop_location_mode_exact),
+              icon: const Icon(Icons.location_on_outlined, size: 18),
+            ),
+            ButtonSegment<String>(
+              value: 'area',
+              label: Text(context.l10n.addprop_location_mode_area),
+              icon: const Icon(Icons.radio_button_checked_outlined, size: 18),
+            ),
+          ],
+          selected: {_locationMode},
+          onSelectionChanged: (values) {
+            setState(() {
+              _locationMode = values.first;
+              _commitNow();
+            });
+            widget.onModeChanged?.call(_locationMode);
+          },
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         ClipRRect(
           borderRadius: BorderRadius.circular(16),
           child: RepaintBoundary(
             child: Container(
               height: 320,
               decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: AppColors.divider),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.shadow,
+                    blurRadius: 12,
+                    offset: const Offset(0, 2),
+                    spreadRadius: -2,
+                  ),
+                ],
               ),
               child: Stack(
                 children: [
                   _map(),
                   // Fixed centre pin — the tip marks the exact stored
                   // coordinate. Hidden in area mode, where a 100m circle is
-                  // rendered on the map instead.
+                  // rendered on the map instead and a small centre dot
+                  // indicates the exact centre of the area.
                   Positioned.fill(
                     child: RepaintBoundary(
                       child: IgnorePointer(
                         child: Center(
-                          child: _locationMode == 'point'
+                          child: !isArea
                               ? Transform.translate(
                                   offset: const Offset(0, -20),
                                   child: Column(
@@ -440,8 +458,8 @@ class LocationPinPickerState extends State<LocationPinPicker> {
                                         width: 6,
                                         height: 6,
                                         decoration: BoxDecoration(
-                                          color: AppColors.primary.withAlpha(
-                                            110,
+                                          color: AppColors.primary.withValues(
+                                            alpha: 0.45,
                                           ),
                                           shape: BoxShape.circle,
                                         ),
@@ -449,7 +467,24 @@ class LocationPinPickerState extends State<LocationPinPicker> {
                                     ],
                                   ),
                                 )
-                              : const SizedBox.shrink(),
+                              : Container(
+                                  width: 10,
+                                  height: 10,
+                                  decoration: BoxDecoration(
+                                    color: AppColors.primary,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: AppColors.surface,
+                                      width: 2,
+                                    ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: AppColors.shadow,
+                                        blurRadius: 4,
+                                      ),
+                                    ],
+                                  ),
+                                ),
                         ),
                       ),
                     ),

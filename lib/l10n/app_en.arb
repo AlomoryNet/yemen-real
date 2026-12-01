@@ -989,7 +989,7 @@
   "addprop_common_districts_quick_pick": "(tap for quick selection):",
   "addprop_address_details_label": "Address details and nearby landmarks",
   "addprop_address_hint": "e.g. Near Al-Rawishan roundabout - Street 14",
-  "addprop_map_picker_label": "Pinpoint the location on the map (tap the map to set the place):",
+  "addprop_map_picker_label": "Set location on the map",
   "addprop_location_pinned": "Location pinned:",
   "addprop_map_tap_hint": "Tap any point on the map to set the exact property location",
   "addprop_map_center_hint": "Drag the map until the pin sits on the property location",

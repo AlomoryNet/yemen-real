@@ -346,7 +346,7 @@ class _PropertyMapViewState extends State<PropertyMapView>
               point: LatLng(coords.$1, coords.$2),
               radius: (p.radiusMeters ?? 100).toDouble(),
               useRadiusInMeter: true,
-              color: AppColors.primary.withAlpha(35),
+              color: AppColors.primary.withValues(alpha: 0.16),
               borderColor: AppColors.primary,
               borderStrokeWidth: 2.0,
             );

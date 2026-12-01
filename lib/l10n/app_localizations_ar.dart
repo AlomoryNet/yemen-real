@@ -2978,7 +2978,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get addprop_address_hint => 'مثال: بالقرب من جولة الرويشان - شارع 14';
 
   @override
-  String get addprop_map_picker_label => 'تحديد الموقع الدقيق على الخريطة (انقر على الخريطة لتثبيت المكان):';
+  String get addprop_map_picker_label => 'تحديد الموقع على الخريطة';
 
   @override
   String get addprop_location_pinned => 'تم تثبيت الموقع:';

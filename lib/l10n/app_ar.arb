@@ -989,7 +989,7 @@
   "addprop_common_districts_quick_pick": "(انقر للاختيار السريع):",
   "addprop_address_details_label": "تفاصيل العنوان والمعالم القريبة",
   "addprop_address_hint": "مثال: بالقرب من جولة الرويشان - شارع 14",
-  "addprop_map_picker_label": "تحديد الموقع الدقيق على الخريطة (انقر على الخريطة لتثبيت المكان):",
+  "addprop_map_picker_label": "تحديد الموقع على الخريطة",
   "addprop_location_pinned": "تم تثبيت الموقع:",
   "addprop_map_tap_hint": "انقر على أي نقطة في الخريطة لتثبيت موقع العقار بدقة",
   "addprop_map_center_hint": "اسحب الخريطة حتى يستقر الدبوس على موقع العقار",

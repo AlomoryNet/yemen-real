@@ -2978,7 +2978,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addprop_address_hint => 'e.g. Near Al-Rawishan roundabout - Street 14';
 
   @override
-  String get addprop_map_picker_label => 'Pinpoint the location on the map (tap the map to set the place):';
+  String get addprop_map_picker_label => 'Set location on the map';
 
   @override
   String get addprop_location_pinned => 'Location pinned:';
