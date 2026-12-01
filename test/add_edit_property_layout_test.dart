@@ -127,6 +127,64 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('full-screen location picker (height null) lays out without error', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 1920);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() => tester.view.resetPhysicalSize());
+    mockGeolocator(checkPermission: LocationPermission.denied);
+    final pin = ValueNotifier<LatLng?>(null);
+    addTearDown(pin.dispose);
+
+    // Mirrors LocationPickerScreen's full-screen body: SafeArea > Column >
+    // Expanded > Padding > LocationPinPicker(height: null). The `Expanded`
+    // gives the picker's inner flex column tight bounded constraints; without
+    // it a flex child nested in another Column receives unbounded height.
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('ar', 'YE'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(
+        body: SafeArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                child: const Text('search'),
+              ),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                  child: LocationPinPicker(
+                    selectedPin: pin,
+                    initialCenter: const LatLng(15.22, 44.35),
+                    height: null,
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                child: FilledButton(
+                  onPressed: () {},
+                  child: const Text('تأكيد الموقع'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
+
+    expect(find.byType(SegmentedButton<String>), findsOneWidget);
+    expect(find.text('نطاق 100 متر'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('pin picker coalesces gesture frames and flushes final value', (
     tester,
   ) async {

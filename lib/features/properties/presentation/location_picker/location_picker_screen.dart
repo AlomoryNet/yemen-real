@@ -288,16 +288,22 @@ class _LocationPickerScreenState extends ConsumerState<LocationPickerScreen> {
                   ),
                 ),
               ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-              child: LocationPinPicker(
-                key: _pickerKey,
-                selectedPin: _selectedPin,
-                initialCenter: _selectedPin.value ?? DeviceLocationService.ibbCenter,
-                initialLocationMode: _locationMode,
-                onPinCommitted: (_) {},
-                onModeChanged: _onModeChanged,
-                height: null,
+            // Full-screen map area. The `Expanded` gives `LocationPinPicker`
+            // (height: null) tight bounded constraints; its inner Column uses
+            // flex to fill the remaining space. Without the `Expanded`, a
+            // flex child nested in another Column receives unbounded height.
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                child: LocationPinPicker(
+                  key: _pickerKey,
+                  selectedPin: _selectedPin,
+                  initialCenter: _selectedPin.value ?? DeviceLocationService.ibbCenter,
+                  initialLocationMode: _locationMode,
+                  onPinCommitted: (_) {},
+                  onModeChanged: _onModeChanged,
+                  height: null,
+                ),
               ),
             ),
             Padding(

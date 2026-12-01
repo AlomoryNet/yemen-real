@@ -85,7 +85,7 @@ demo/offline fallback (DemoPropertiesGenerator). State: Riverpod. Routing: GoRou
 ```
 flutter analyze   → expect "No issues found!"
 flutter run -d ZY22G4C24N   (USB, preferred)
-flutter test      → suite (last known: 229 tests)
+flutter test      → suite (last known: 230 tests)
 ```
 
 ## Status - latest
@@ -98,7 +98,7 @@ flutter test      → suite (last known: 229 tests)
   city → Ibb. Search field filters the 22 governorates (and 103 districts, falling back to
   governorate centre) by localized name and recentres the camera. M3: Scaffold/AppBar (back + cancel),
   SearchBar, SegmentedButton, Filled confirm + Outlined cancel, 48dp targets, semantic
-  AppColors/AppFonts, light/dark. `flutter analyze` clean; `flutter test` 229/229. The Supabase
+  AppColors/AppFonts, light/dark. `flutter analyze` clean; `flutter test` 230/230. The Supabase
   migration is still unapplied.
   - Map-container fix `b9f4898`: the full-screen path passes `height: null` to `LocationPinPicker`;
     the map `Container` used to fall back to `height: double.infinity`, which Container turns into
@@ -106,6 +106,13 @@ flutter test      → suite (last known: 229 tests)
     (pressing "تغيير الموقع" in Add/Edit appeared dead). Now `Container` uses `widget.height` as-is
     and the map `Stack` child is wrapped in `Positioned.fill`, so both the fixed 320dp and full-screen
     (null → fill bounded parent via Expanded) modes size correctly.
+  - Unbounded-flex fix: the full-screen `LocationPickerScreen` must place
+    `LocationPinPicker(height: null)` inside an `Expanded` of its body `Column`. A flex
+    `Column` (with `Expanded`) nested inside another `Column` (via `Padding`) receives
+    unbounded height → `RenderFlex children have non-zero flex but incoming height
+    constraints are unbounded` and the full-screen picker breaks. Verified with a
+    reproducible probe; added a `full-screen location picker (height null) lays out
+    without error` regression test.
   - Note: district coordinates are not yet available in Dart constants — district
   search currently centres on the parent governorate; add district coords later.
 - 100m area location option for properties (uncommitted, 2026-11-30): the add/edit
