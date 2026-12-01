@@ -89,19 +89,24 @@ flutter test      → suite (last known: 229 tests)
 ```
 
 ## Status - latest
-- Full-screen location picker (uncommitted, 2026-12-01): replaced the embedded 320dp
-  `LocationPinPicker` in the Add/Edit form with a full-screen task screen
-  (`/location-picker`, deferred) that reuses the map controls (GPS, zoom, pin/100m
-  area, circle). Returns a typed `LocationSelection` via `context.pop`; draft state
-  is committed only on Confirm, so Cancel/back keeps previous selection. Form now
-  shows a summary card + "change location" button. Initial camera resolves to
-  device GPS (if permitted) → saved settings city → Ibb. Search field filters the
-  22 governorates (and 103 districts, falling back to governorate centre) by
-  localized name and recentres the camera. M3: Scaffold/AppBar (back + cancel),
-  SearchBar, SegmentedButton, Filled confirm + Outlined cancel, 48dp targets,
-  semantic AppColors/AppFonts, light/dark. `flutter analyze` clean;
-  `flutter test` 229/229. The Supabase migration is still unapplied.
-  Note: district coordinates are not yet available in Dart constants — district
+- Full-screen location picker (committed `faa69e7`, 2026-12-01; map fix `b9f4898`,
+  2026-12-01): replaced the embedded 320dp `LocationPinPicker` in the Add/Edit form with a
+  full-screen task screen (`/location-picker`, deferred) that reuses the map controls (GPS, zoom,
+  pin/100m area, circle). Returns a typed `LocationSelection` via `context.pop`; draft state is
+  committed only on Confirm, so Cancel/back keeps previous selection. Form now shows a summary card
+  + "change location" button. Initial camera resolves to device GPS (if permitted) → saved settings
+  city → Ibb. Search field filters the 22 governorates (and 103 districts, falling back to
+  governorate centre) by localized name and recentres the camera. M3: Scaffold/AppBar (back + cancel),
+  SearchBar, SegmentedButton, Filled confirm + Outlined cancel, 48dp targets, semantic
+  AppColors/AppFonts, light/dark. `flutter analyze` clean; `flutter test` 229/229. The Supabase
+  migration is still unapplied.
+  - Map-container fix `b9f4898`: the full-screen path passes `height: null` to `LocationPinPicker`;
+    the map `Container` used to fall back to `height: double.infinity`, which Container turns into
+    tight infinite height constraints → layout error as soon as the full-screen picker opened
+    (pressing "تغيير الموقع" in Add/Edit appeared dead). Now `Container` uses `widget.height` as-is
+    and the map `Stack` child is wrapped in `Positioned.fill`, so both the fixed 320dp and full-screen
+    (null → fill bounded parent via Expanded) modes size correctly.
+  - Note: district coordinates are not yet available in Dart constants — district
   search currently centres on the parent governorate; add district coords later.
 - 100m area location option for properties (uncommitted, 2026-11-30): the add/edit
   property form now lets users choose between an exact pin and a fixed 100-meter
