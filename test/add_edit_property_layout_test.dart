@@ -21,7 +21,6 @@ import 'helpers/maplibre_test_stub.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const devicePosition = LatLng(15.5, 44.25);
   // The pin picker starts centred on Sanaa (15.22, 44.35) at zoom 13; keep
   // this position inside that narrow viewport so the marker layer builds its
   // child instead of culling it.

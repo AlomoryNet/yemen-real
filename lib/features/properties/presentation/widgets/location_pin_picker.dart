@@ -373,7 +373,7 @@ class LocationPinPickerState extends State<LocationPinPicker> {
       borderRadius: BorderRadius.circular(16),
       child: RepaintBoundary(
         child: Container(
-          height: widget.height ?? double.infinity,
+          height: widget.height,
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(16),
@@ -389,7 +389,7 @@ class LocationPinPickerState extends State<LocationPinPicker> {
           ),
           child: Stack(
             children: [
-              _map(),
+              Positioned.fill(child: _map()),
               // Fixed centre pin — the tip marks the exact stored
               // coordinate. Hidden in area mode, where a 100m circle is
               // rendered on the map instead and a small centre dot
