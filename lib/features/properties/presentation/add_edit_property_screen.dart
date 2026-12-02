@@ -1011,7 +1011,8 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
             const SizedBox(width: 12),
             Expanded(
               child: _dropdownField(
-                value: currentDistrict.isNotEmpty &&
+                value:
+                    currentDistrict.isNotEmpty &&
                         districts.contains(currentDistrict)
                     ? currentDistrict
                     : null,
@@ -1133,10 +1134,7 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
               ),
               const SizedBox(width: 8),
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 4,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   color: AppColors.primaryMuted,
                   borderRadius: BorderRadius.circular(20),
@@ -1303,10 +1301,7 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
     );
   }
 
-  Widget _photoTile({
-    required Widget image,
-    required VoidCallback onRemove,
-  }) {
+  Widget _photoTile({required Widget image, required VoidCallback onRemove}) {
     return SizedBox(
       width: 104,
       height: 104,
@@ -1526,7 +1521,10 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
                         ? null
                         : () => _showSelfReviewModal(isDraft: true),
                     style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                        vertical: 14,
+                      ),
                       minimumSize: const Size(48, 48),
                     ),
                     child: Text(
@@ -1559,7 +1557,10 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
                       overflow: TextOverflow.ellipsis,
                     ),
                     style: FilledButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 14),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 26,
+                        vertical: 14,
+                      ),
                       minimumSize: const Size(48, 50),
                     ),
                   ),
