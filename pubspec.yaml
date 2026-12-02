@@ -52,14 +52,14 @@ dependencies:
   app_links: ^6.4.1
   url_launcher: ^6.3.1
   image_picker: ^1.1.2
-  shared_preferences: ^2.5.2
+  shared_preferences: ^2.5.6
   uuid: ^4.5.1
   csv: ^6.0.0
   pdf: ^3.11.3
   path_provider: ^2.1.5
   flutter_map: ^8.3.2
   latlong2: ^0.10.1
-  geolocator: ^14.0.2
+  geolocator: ^14.1.2
   flutter_map_maplibre: 0.1.0
   maplibre: 0.4.0
 

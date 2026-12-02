@@ -1,6 +1,6 @@
 plugins {
     id("com.android.application")
-    id("kotlin-android")
+    // Kotlin support comes from AGP's built-in Kotlin (android.builtInKotlin=true).
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
@@ -8,7 +8,8 @@ plugins {
 android {
     namespace = "net.alomory.estateportal"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = "26.3.11579264"
+    // Highest NDK required by the plugins in this project (backward compatible).
+    ndkVersion = "28.2.13676358"
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

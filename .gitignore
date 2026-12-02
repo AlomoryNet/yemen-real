@@ -32,6 +32,10 @@ migrate_working_dir/
 supabase/.temp/
 .opencode-tmp/
 
+# Exclude root scratch output (agent logs, device dumps, release payloads)
+/*.txt
+/release_body.json
+
 # Exclude root screenshots, but allow assets and documentation images
 /*.png
 !assets/**

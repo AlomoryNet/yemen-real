@@ -32,14 +32,23 @@ demo/offline fallback (DemoPropertiesGenerator). State: Riverpod. Routing: GoRou
 10. SCOPE: do not modify, deploy, configure, commit or push anything outside this
     Flutter repo without explicit per-action permission. Read-only checks are OK
     only when the user asks for them (e.g. checking the published assetlinks URL).
+11. CLEANLINESS: never leave scratch files in the repo. Write logs/dumps/screenshots to
+    `C:\Users\komar\AppData\Local\Temp\opencode\` (or `$env:TEMP`), delete them when done, and
+    never commit `.txt`/`.png`/`.log`/`.json` junk at the repo root. Root scratch output is
+    gitignored, but that is a safety net, not a licence to litter.
 
 ## Environment (do not fight it)
 - Flutter 3.47.6 stable / Dart 3.13.5, JAVA_HOME Corretto 17. Android SDK at
-  `C:\Users\komar\AppData\Local\Android\sdk` (android-36/37, NDK 26.3.11579264 REQUIRED, installed).
-- Android: Gradle wrapper 9.3.1, AGP 9.1.0, KGP 2.4.0, Java 17.
-  `gradle.properties` MUST keep `android.builtInKotlin=false` and `android.newDsl=false`
-  (Flutter 3.47 auto re-adds them). Do not bump compileSdk/targetSdk/minSdk/NDK without asking.
-- pubspec sdk floor: `^3.11.0-0` (lockfile requires it).
+  `C:\Users\komar\AppData\Local\Android\sdk` (android-36/37, NDK `28.2.13676358` REQUIRED +
+  installed; 26.3.11579264 also present but no longer the target).
+- Android: Gradle wrapper 9.3.1, AGP 9.1.0, Java 17, **Built-in Kotlin enabled**
+  (`android.builtInKotlin=true`; the app no longer applies `kotlin-android`, only
+  `kotlin { compilerOptions { jvmTarget = JVM_17 } }`). Keep `android.newDsl=false` until the
+  app migrates to the new AGP DSL. Plugins that apply KGP by hand trigger the Flutter KGP
+  warning — keep such plugins upgraded (shared_preferences_android >= 2.4.24, package_info_plus
+  >= 10.2.2 via geolocator >= 14.1.2). Do not bump compileSdk/targetSdk/minSdk/NDK without asking.
+- pubspec sdk floor: `^3.8.1` in `pubspec.yaml`; the resolved lockfile needs Dart `>=3.13.0`
+  and Flutter `>=3.47.0`.
 
 ## Project layout
 - `lib/main.dart` — entry, Supabase init, auth state stream (fixed locale ar_YE).
@@ -94,6 +103,25 @@ not a regression). Local `flutter test` still runs them; regenerate intentional 
 changes with `flutter test --update-goldens`.
 
 ## Status - latest
+- Android build warning fixes (committed/pushed 2026-12-02): resolved the NDK mismatch
+  and Flutter 3.47 Built-in Kotlin migration warnings reported on USB debug launch.
+  - `android/app/build.gradle.kts`: bumped `ndkVersion` to `28.2.13676358` (highest
+    required by plugins; NDK already installed) and removed the explicit
+    `kotlin-android` plugin application (Kotlin comes from AGP built-in Kotlin).
+  - `android/gradle.properties`: set `android.builtInKotlin=true`, removed duplicate
+    flags, kept `android.newDsl=false` with an updated comment.
+  - `pubspec.yaml`/`pubspec.lock`: upgraded `shared_preferences` to `2.5.6`,
+    `shared_preferences_android` to `2.5.5`, `geolocator` to `14.1.2`, resolving
+    `package_info_plus` to `10.2.2` and `geolocator_linux` to `0.2.6` so the warned
+    plugins no longer apply KGP by hand.
+  - Cleanup: removed tracked root scratch files (`device_verify.txt`,
+    `test_final.txt`) and untracked root/temp junk; added root `/*.txt` +
+    `/release_body.json` to `.gitignore`; AGENTS.md environment/cleanliness rules
+    updated (NDK 28, built-in Kotlin, temp-file rule).
+  - Verification: `flutter analyze` clean; `flutter build apk --debug
+    --dart-define-from-file=.env` succeeded; `flutter test` 230/230 passed;
+    `flutter run -d ZY22G4C24N --dart-define-from-file=.env` launched on USB device
+    (DevTools/VM Service available, no Flutter runtime exceptions observed in logs).
 - Add Property M3 redesign final pass (committed `9fac983`, pushed 2026-12-02):
   `add_edit_property_screen.dart` fully restructured to Material 3 per the
   `@material-design-3-ui` skill, reusing existing app resources only:
