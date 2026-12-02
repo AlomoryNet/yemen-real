@@ -5762,7 +5762,7 @@ abstract class AppLocalizations {
   /// No description provided for @addprop_edit_data.
   ///
   /// In en, this message translates to:
-  /// **'Edit details'**
+  /// **'Edit'**
   String get addprop_edit_data;
 
   /// No description provided for @addprop_save_draft.
@@ -5774,13 +5774,13 @@ abstract class AppLocalizations {
   /// No description provided for @addprop_confirm_publish.
   ///
   /// In en, this message translates to:
-  /// **'Confirm and publish listing'**
+  /// **'Publish'**
   String get addprop_confirm_publish;
 
   /// No description provided for @addprop_submit_request.
   ///
   /// In en, this message translates to:
-  /// **'Submit publish request'**
+  /// **'Submit'**
   String get addprop_submit_request;
 
   /// No description provided for @addprop_confirm_email_required.
@@ -6248,7 +6248,7 @@ abstract class AppLocalizations {
   /// No description provided for @addprop_preview_publish.
   ///
   /// In en, this message translates to:
-  /// **'Preview and publish listing'**
+  /// **'Preview'**
   String get addprop_preview_publish;
 
   /// No description provided for @detail_reason_inaccurate.
@@ -6380,31 +6380,31 @@ abstract class AppLocalizations {
   /// No description provided for @detail_send_rental_request.
   ///
   /// In en, this message translates to:
-  /// **'Rental request'**
+  /// **'Send rental request'**
   String get detail_send_rental_request;
 
   /// No description provided for @detail_contract_preview.
   ///
   /// In en, this message translates to:
-  /// **'Contract'**
+  /// **'Preview, customize and print the contract'**
   String get detail_contract_preview;
 
   /// No description provided for @detail_report_action.
   ///
   /// In en, this message translates to:
-  /// **'Report'**
+  /// **'Report a violation'**
   String get detail_report_action;
 
   /// No description provided for @detail_link_copied.
   ///
   /// In en, this message translates to:
-  /// **'Link copied'**
+  /// **'Property link copied for sharing'**
   String get detail_link_copied;
 
   /// No description provided for @detail_share_ad.
   ///
   /// In en, this message translates to:
-  /// **'Share'**
+  /// **'Share listing'**
   String get detail_share_ad;
 
   /// No description provided for @detail_total_area.
@@ -6476,13 +6476,13 @@ abstract class AppLocalizations {
   /// No description provided for @detail_open_full_map.
   ///
   /// In en, this message translates to:
-  /// **'Map'**
+  /// **'Open the full interactive map'**
   String get detail_open_full_map;
 
   /// No description provided for @detail_directions_google_maps.
   ///
   /// In en, this message translates to:
-  /// **'Directions'**
+  /// **'Directions (Google Maps)'**
   String get detail_directions_google_maps;
 
   /// No description provided for @detail_views_label.

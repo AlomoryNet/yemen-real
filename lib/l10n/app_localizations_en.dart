@@ -2849,16 +2849,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addprop_review_policy_note => 'Under the approved publishing policy, your listing is sent to management (General Manager: Mohammed Al-Saqqaf) for review and approval before it appears publicly.';
 
   @override
-  String get addprop_edit_data => 'Edit details';
+  String get addprop_edit_data => 'Edit';
 
   @override
   String get addprop_save_draft => 'Save as draft';
 
   @override
-  String get addprop_confirm_publish => 'Confirm and publish listing';
+  String get addprop_confirm_publish => 'Publish';
 
   @override
-  String get addprop_submit_request => 'Submit publish request';
+  String get addprop_submit_request => 'Submit';
 
   @override
   String get addprop_confirm_email_required => 'You must confirm your email address before publishing the property.';
@@ -3092,7 +3092,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addprop_customize_contract => 'Customize contract clauses and print';
 
   @override
-  String get addprop_preview_publish => 'Preview and publish listing';
+  String get addprop_preview_publish => 'Preview';
 
   @override
   String get detail_reason_inaccurate => 'Inaccurate or misleading information';
@@ -3158,19 +3158,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detail_publish_date => 'Published on:';
 
   @override
-  String get detail_send_rental_request => 'Rental request';
+  String get detail_send_rental_request => 'Send rental request';
 
   @override
-  String get detail_contract_preview => 'Contract';
+  String get detail_contract_preview => 'Preview, customize and print the contract';
 
   @override
-  String get detail_report_action => 'Report';
+  String get detail_report_action => 'Report a violation';
 
   @override
-  String get detail_link_copied => 'Link copied';
+  String get detail_link_copied => 'Property link copied for sharing';
 
   @override
-  String get detail_share_ad => 'Share';
+  String get detail_share_ad => 'Share listing';
 
   @override
   String get detail_total_area => 'Total area';
@@ -3206,10 +3206,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detail_map_section_title => 'Property location on the map';
 
   @override
-  String get detail_open_full_map => 'Map';
+  String get detail_open_full_map => 'Open the full interactive map';
 
   @override
-  String get detail_directions_google_maps => 'Directions';
+  String get detail_directions_google_maps => 'Directions (Google Maps)';
 
   @override
   String get detail_views_label => 'View count';

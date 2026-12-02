@@ -2849,16 +2849,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get addprop_review_policy_note => 'وفق سياسة النشر المعتمدة، يتم إرسال إعلانك إلى الإدارة (المسؤول العام: محمد السقاف) للمراجعة والاعتماد قبل ظهوره للعامة.';
 
   @override
-  String get addprop_edit_data => 'تعديل البيانات';
+  String get addprop_edit_data => 'تعديل';
 
   @override
   String get addprop_save_draft => 'حفظ كمسودة';
 
   @override
-  String get addprop_confirm_publish => 'تأكيد ونشر الإعلان';
+  String get addprop_confirm_publish => 'نشر';
 
   @override
-  String get addprop_submit_request => 'إرسال طلب النشر';
+  String get addprop_submit_request => 'إرسال';
 
   @override
   String get addprop_confirm_email_required => 'يلزم تأكيد بريدك الإلكتروني أولاً قبل نشر العقار.';
@@ -3092,7 +3092,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get addprop_customize_contract => 'تخصيص بنود العقد والطباعة';
 
   @override
-  String get addprop_preview_publish => 'معاينة الإعلان ونشره';
+  String get addprop_preview_publish => 'معاينة';
 
   @override
   String get detail_reason_inaccurate => 'معلومات غير دقيقة أو مضللة';
