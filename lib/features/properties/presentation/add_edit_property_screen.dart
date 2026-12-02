@@ -466,7 +466,7 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
         body: _reviewSheetBody(isDraft: isDraft),
         actions: [
           AppSheetAction(
-            label: context.l10n.addprop_edit_data,
+            label: 'Edit',
             style: AppSheetActionStyle.outlined,
             onPressed: () => Navigator.of(sheetCtx).pop(),
           ),
@@ -474,8 +474,8 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
             label: isDraft
                 ? context.l10n.addprop_save_draft
                 : (ref.read(authProvider).isAdmin
-                      ? context.l10n.addprop_confirm_publish
-                      : context.l10n.addprop_submit_request),
+                      ? 'Publish'
+                      : 'Submit'),
             style: AppSheetActionStyle.filled,
             icon: isDraft ? Icons.drafts_outlined : Icons.send_outlined,
             onPressed: () {
@@ -1554,7 +1554,7 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
                           )
                         : const Icon(Icons.send_outlined, size: 18),
                     label: Text(
-                      context.l10n.addprop_preview_publish,
+                      'Preview',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
