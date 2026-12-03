@@ -103,6 +103,17 @@ not a regression). Local `flutter test` still runs them; regenerate intentional 
 changes with `flutter test --update-goldens`.
 
 ## Status - latest
+- Geolocator cold-start ANR fix (committed/pushed 2026-12-03): fixed the recurring
+  `executing service ...GeolocatorLocationService` ANR on USB cold starts. The
+  app only uses one-shot location/permission checks (no foreground/background
+  position streams), so `AndroidManifest.xml` now disables the plugin's merged
+  `GeolocatorLocationService` (`android:enabled="false"`, `tools:replace="android:enabled"`).
+  This prevents the engine-attach service bind that caused the ANR on low-end devices.
+  Expected side effect: logcat may show a benign `Unable to start service ... not found`
+  warning from the plugin bind attempt; no crash/runtime error. Verified with 3 adb
+  cold starts (no new ANR, no FATAL/E/flutter), `adb shell dumpsys dropbox` showed no
+  new `data_app_anr`, and DTD `get_runtime_errors` reported no runtime errors.
+  `flutter analyze` clean.
 - Android build warning fixes (committed/pushed 2026-12-02): resolved the NDK mismatch
   and Flutter 3.47 Built-in Kotlin migration warnings reported on USB debug launch.
   - `android/app/build.gradle.kts`: bumped `ndkVersion` to `28.2.13676358` (highest
