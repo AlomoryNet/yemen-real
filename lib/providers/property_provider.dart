@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../config/app_config.dart';
 import '../core/constants/app_constants.dart';
 import '../models/property.dart';
 import '../models/user_property_stats.dart';
 import '../repositories/property_repository.dart';
+import '../services/supabase_service.dart';
 
 final propertyRepositoryProvider = Provider<PropertyRepository>((ref) {
   return PropertyRepository();
@@ -131,19 +133,13 @@ final featuredPropertiesProvider = FutureProvider<List<Property>>((ref) async {
 // Latest Properties for Sale
 final propertiesForSaleProvider = FutureProvider<List<Property>>((ref) async {
   final repo = ref.watch(propertyRepositoryProvider);
-  return await repo.getProperties(
-    dealType: AppConstants.dealSale,
-    limit: 10,
-  );
+  return await repo.getProperties(dealType: AppConstants.dealSale, limit: 10);
 });
 
 // Latest Properties for Rent
 final propertiesForRentProvider = FutureProvider<List<Property>>((ref) async {
   final repo = ref.watch(propertyRepositoryProvider);
-  return await repo.getProperties(
-    dealType: AppConstants.dealRent,
-    limit: 10,
-  );
+  return await repo.getProperties(dealType: AppConstants.dealRent, limit: 10);
 });
 
 // True totals for the dashboard section headers. The preview providers above
@@ -303,3 +299,60 @@ final userPropertiesPaginatorProvider =
       AsyncValue<UserPropertiesPage>,
       String
     >((ref, userId) => UserPropertiesPaginator(ref, userId));
+
+class CommissionRules {
+  final double maxSalePercent;
+  final double maxRentPercent;
+
+  const CommissionRules({
+    this.maxSalePercent = AppConstants.defaultMaxSaleCommission,
+    this.maxRentPercent = AppConstants.defaultMaxRentCommission,
+  });
+
+  double maxForDeal(String dealType) =>
+      dealType == AppConstants.dealRent ? maxRentPercent : maxSalePercent;
+
+  static CommissionRules fromValue(Map<String, dynamic>? value) {
+    if (value == null) return const CommissionRules();
+    double read(String key, double fallback) {
+      final raw = value[key];
+      if (raw is num) return raw.toDouble();
+      return fallback;
+    }
+
+    return CommissionRules(
+      maxSalePercent: read(
+        'max_sale_percent',
+        AppConstants.defaultMaxSaleCommission,
+      ),
+      maxRentPercent: read(
+        'max_rent_percent',
+        AppConstants.defaultMaxRentCommission,
+      ),
+    );
+  }
+}
+
+final commissionRulesProvider = FutureProvider<CommissionRules>((ref) async {
+  if (AppConfig.isDemoMode || SupabaseService.client == null) {
+    return const CommissionRules();
+  }
+  try {
+    final data = await SupabaseService.client!
+        .from('platform_settings')
+        .select('value')
+        .eq('key', 'commission_rules')
+        .maybeSingle();
+    if (data == null) return const CommissionRules();
+    final value = data['value'];
+    if (value is Map<String, dynamic>) {
+      return CommissionRules.fromValue(value);
+    }
+    if (value is Map) {
+      return CommissionRules.fromValue(Map<String, dynamic>.from(value));
+    }
+    return const CommissionRules();
+  } catch (_) {
+    return const CommissionRules();
+  }
+});

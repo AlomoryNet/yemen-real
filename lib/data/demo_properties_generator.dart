@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import '../core/constants/app_constants.dart';
 import '../models/property.dart';
 import '../models/property_image.dart';
+import '../models/property_room.dart';
 
 class YemenGovInfo {
   final String name;
@@ -385,14 +386,7 @@ class DemoPropertiesGenerator {
       latitude: 12.6500,
       longitude: 54.0167,
       defaultZoom: 11.0,
-      districts: [
-        'حديبو',
-        'قلنسية',
-        'نوجد',
-        'دكسم',
-        'مومي',
-        'قاضب',
-      ],
+      districts: ['حديبو', 'قلنسية', 'نوجد', 'دكسم', 'مومي', 'قاضب'],
     ),
     YemenGovInfo(
       name: 'الجوف',
@@ -444,7 +438,8 @@ class DemoPropertiesGenerator {
     for (int g = 0; g < allGovernorates.length; g++) {
       final gov = allGovernorates[g];
       for (int i = 1; i <= 20; i++) {
-        final propId = 'd3300000-0000-0000-${(g + 1).toString().padLeft(4, '0')}-${i.toString().padLeft(12, '0')}';
+        final propId =
+            'd3300000-0000-0000-${(g + 1).toString().padLeft(4, '0')}-${i.toString().padLeft(12, '0')}';
         final district = gov.districts[(i - 1) % gov.districts.length];
 
         // Property types: 1-8 apartment, 9-12 villa, 13-16 shop, 17-18 land, 19-20 office
@@ -469,7 +464,9 @@ class DemoPropertiesGenerator {
 
         // Deal type: odd = rent, even = sale
         final bool isRent = (i % 2 == 1);
-        final String dealType = isRent ? AppConstants.dealRent : AppConstants.dealSale;
+        final String dealType = isRent
+            ? AppConstants.dealRent
+            : AppConstants.dealSale;
 
         // Pricing logic
         double price;
@@ -517,26 +514,73 @@ class DemoPropertiesGenerator {
         final double lat = gov.latitude + (radius * math.sin(angle));
         final double lng = gov.longitude + (radius * math.cos(angle));
 
-        // Area & Specs
-        final double areaSqm = pTypeId == 'land'
-            ? (250.0 + (i * 30.0))
-            : pTypeId == 'villa'
-                ? (320.0 + (i * 25.0))
-                : (110.0 + (i * 8.0));
+        // Type-specific details
+        final commissionRate = isRent
+            ? ((i * 5) % 51).toDouble()
+            : (i % 11).toDouble();
 
-        final int bedrooms = pTypeId == 'land' || pTypeId == 'shop'
-            ? 0
-            : pTypeId == 'villa'
-                ? (4 + (i % 3))
-                : (2 + (i % 3));
+        double areaSqm;
+        int bedrooms = 0;
+        int bathrooms = 0;
+        double? totalWidth;
+        double? totalLength;
+        List<PropertyRoom> rooms = const [];
 
-        final int bathrooms = pTypeId == 'land'
-            ? 0
-            : pTypeId == 'shop'
-                ? 1
-                : (1 + (i % 3));
+        if (pTypeId == 'land' || pTypeId == 'villa') {
+          totalWidth = (12.0 + (i % 8) * 2).toDouble();
+          totalLength = pTypeId == 'land'
+              ? (20.0 + (i % 6) * 5).toDouble()
+              : (18.0 + (i % 5) * 3).toDouble();
+          areaSqm = totalWidth * totalLength;
+        } else if (pTypeId == 'shop') {
+          totalWidth = (4.0 + (i % 4)).toDouble();
+          totalLength = (8.0 + (i % 5) * 2).toDouble();
+          areaSqm = totalWidth * totalLength;
+          bathrooms = i % 2 == 0 ? 1 : 0;
+        } else if (pTypeId == 'apartment') {
+          final roomCount = 2 + (i % 4);
+          rooms = List.generate(roomCount, (r) {
+            final w = 3.0 + ((i + r) % 3);
+            final l = 4.0 + ((i + r) % 4);
+            return PropertyRoom(
+              id: 'd330room-${(g + 1)}-$i-$r',
+              propertyId: propId,
+              name: 'غرفة ${r + 1}',
+              widthM: w.toDouble(),
+              lengthM: l.toDouble(),
+              hasBathroom: r == 0 || (r == 1 && i % 2 == 0),
+              sortOrder: r,
+            );
+          });
+          areaSqm = rooms.fold<double>(0, (s, r) => s + r.areaSqm);
+          bedrooms = rooms.length;
+          bathrooms = rooms.where((r) => r.hasBathroom).length;
+        } else {
+          // office / other: hybrid
+          totalWidth = (8.0 + (i % 5) * 2).toDouble();
+          totalLength = (10.0 + (i % 4) * 2).toDouble();
+          areaSqm = totalWidth * totalLength;
+          final roomCount = 1 + (i % 3);
+          rooms = List.generate(roomCount, (r) {
+            final w = 3.0 + (r % 2);
+            final l = 3.0 + ((i + r) % 3);
+            return PropertyRoom(
+              id: 'd330room-${(g + 1)}-$i-$r',
+              propertyId: propId,
+              name: 'غرفة ${r + 1}',
+              widthM: w.toDouble(),
+              lengthM: l.toDouble(),
+              hasBathroom: r == 0 && i % 2 == 0,
+              sortOrder: r,
+            );
+          });
+          bedrooms = rooms.length;
+          bathrooms = rooms.where((r) => r.hasBathroom).length;
+          if (bathrooms == 0 && i % 3 == 0) bathrooms = 1;
+        }
 
-        final title = 'عرض تجريبي — ليس إعلانًا حقيقيًا — $pTypeNameAr ${isRent ? 'للإيجار' : 'للبيع'} في $district';
+        final title =
+            'عرض تجريبي — ليس إعلانًا حقيقيًا — $pTypeNameAr ${isRent ? 'للإيجار' : 'للبيع'} في $district';
         final description =
             'عرض تجريبي مخصص لاختبار خريطة اليمن العقارية ومنظومة البحث. العقار يقع في $district بـ ${gov.name}. يحتوي على تشطيب ممتاز وموقع هادئ. تنبيه: هذا العرض مخصص لأغراض العرض التجريبي والاختبار فقط ولا يمثل إعلاناً حقيقياً.';
 
@@ -562,6 +606,9 @@ class DemoPropertiesGenerator {
           areaSqm: areaSqm,
           bedrooms: bedrooms,
           bathrooms: bathrooms,
+          totalWidth: totalWidth,
+          totalLength: totalLength,
+          commissionRate: commissionRate,
           contactPhone: demoPhone,
           contactWhatsapp: demoWhatsapp,
           status: AppConstants.statusPublished,
@@ -570,6 +617,7 @@ class DemoPropertiesGenerator {
           viewsCount: 25 + (i * 7),
           hasOwnershipPledge: true,
           createdAt: DateTime.now().subtract(Duration(days: (i * 2))),
+          rooms: rooms,
           images: [
             PropertyImage(
               id: 'd330img-${(g + 1)}-$i-1',

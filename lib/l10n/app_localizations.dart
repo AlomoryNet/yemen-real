@@ -6155,6 +6155,114 @@ abstract class AppLocalizations {
   /// **'m²'**
   String get addprop_sqm_unit;
 
+  /// No description provided for @addprop_section_details.
+  ///
+  /// In en, this message translates to:
+  /// **'Property details'**
+  String get addprop_section_details;
+
+  /// No description provided for @addprop_total_width.
+  ///
+  /// In en, this message translates to:
+  /// **'Total width (m)'**
+  String get addprop_total_width;
+
+  /// No description provided for @addprop_total_length.
+  ///
+  /// In en, this message translates to:
+  /// **'Total length (m)'**
+  String get addprop_total_length;
+
+  /// No description provided for @addprop_dimensions_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 10'**
+  String get addprop_dimensions_hint;
+
+  /// No description provided for @addprop_commission_rate.
+  ///
+  /// In en, this message translates to:
+  /// **'Commission rate'**
+  String get addprop_commission_rate;
+
+  /// No description provided for @addprop_commission_sale_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale commission (0% - 10%)'**
+  String get addprop_commission_sale_hint;
+
+  /// No description provided for @addprop_commission_rent_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Rent commission (0% - 50%)'**
+  String get addprop_commission_rent_hint;
+
+  /// No description provided for @addprop_commission_public_note.
+  ///
+  /// In en, this message translates to:
+  /// **'The commission percentage is shown publicly on the property listing.'**
+  String get addprop_commission_public_note;
+
+  /// No description provided for @addprop_rooms_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Rooms'**
+  String get addprop_rooms_title;
+
+  /// No description provided for @addprop_add_room.
+  ///
+  /// In en, this message translates to:
+  /// **'Add room'**
+  String get addprop_add_room;
+
+  /// No description provided for @addprop_room_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Room name (optional)'**
+  String get addprop_room_name;
+
+  /// No description provided for @addprop_room_width.
+  ///
+  /// In en, this message translates to:
+  /// **'Width (m)'**
+  String get addprop_room_width;
+
+  /// No description provided for @addprop_room_length.
+  ///
+  /// In en, this message translates to:
+  /// **'Length (m)'**
+  String get addprop_room_length;
+
+  /// No description provided for @addprop_room_has_bathroom.
+  ///
+  /// In en, this message translates to:
+  /// **'Has bathroom'**
+  String get addprop_room_has_bathroom;
+
+  /// No description provided for @addprop_room_remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove room'**
+  String get addprop_room_remove;
+
+  /// No description provided for @addprop_room_default_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Room {number}'**
+  String addprop_room_default_name(int number);
+
+  /// No description provided for @addprop_shop_has_bathroom.
+  ///
+  /// In en, this message translates to:
+  /// **'Has bathroom'**
+  String get addprop_shop_has_bathroom;
+
+  /// No description provided for @addprop_details_auto_area.
+  ///
+  /// In en, this message translates to:
+  /// **'Area is calculated from dimensions.'**
+  String get addprop_details_auto_area;
+
   /// No description provided for @addprop_section_description_photos.
   ///
   /// In en, this message translates to:
@@ -6412,6 +6520,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Total area'**
   String get detail_total_area;
+
+  /// No description provided for @detail_commission_rate.
+  ///
+  /// In en, this message translates to:
+  /// **'Commission rate'**
+  String get detail_commission_rate;
+
+  /// No description provided for @detail_dimensions.
+  ///
+  /// In en, this message translates to:
+  /// **'Dimensions'**
+  String get detail_dimensions;
+
+  /// No description provided for @detail_total_dimensions.
+  ///
+  /// In en, this message translates to:
+  /// **'Total dimensions (W × L)'**
+  String get detail_total_dimensions;
+
+  /// No description provided for @detail_rooms_details.
+  ///
+  /// In en, this message translates to:
+  /// **'Room details'**
+  String get detail_rooms_details;
+
+  /// No description provided for @detail_room_has_bathroom.
+  ///
+  /// In en, this message translates to:
+  /// **'With bathroom'**
+  String get detail_room_has_bathroom;
+
+  /// No description provided for @detail_room_no_bathroom.
+  ///
+  /// In en, this message translates to:
+  /// **'No bathroom'**
+  String get detail_room_no_bathroom;
 
   /// No description provided for @detail_property_type.
   ///

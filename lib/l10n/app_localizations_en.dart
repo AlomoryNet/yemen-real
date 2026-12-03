@@ -3047,6 +3047,62 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addprop_sqm_unit => 'm²';
 
   @override
+  String get addprop_section_details => 'Property details';
+
+  @override
+  String get addprop_total_width => 'Total width (m)';
+
+  @override
+  String get addprop_total_length => 'Total length (m)';
+
+  @override
+  String get addprop_dimensions_hint => 'e.g. 10';
+
+  @override
+  String get addprop_commission_rate => 'Commission rate';
+
+  @override
+  String get addprop_commission_sale_hint => 'Sale commission (0% - 10%)';
+
+  @override
+  String get addprop_commission_rent_hint => 'Rent commission (0% - 50%)';
+
+  @override
+  String get addprop_commission_public_note => 'The commission percentage is shown publicly on the property listing.';
+
+  @override
+  String get addprop_rooms_title => 'Rooms';
+
+  @override
+  String get addprop_add_room => 'Add room';
+
+  @override
+  String get addprop_room_name => 'Room name (optional)';
+
+  @override
+  String get addprop_room_width => 'Width (m)';
+
+  @override
+  String get addprop_room_length => 'Length (m)';
+
+  @override
+  String get addprop_room_has_bathroom => 'Has bathroom';
+
+  @override
+  String get addprop_room_remove => 'Remove room';
+
+  @override
+  String addprop_room_default_name(int number) {
+    return 'Room $number';
+  }
+
+  @override
+  String get addprop_shop_has_bathroom => 'Has bathroom';
+
+  @override
+  String get addprop_details_auto_area => 'Area is calculated from dimensions.';
+
+  @override
   String get addprop_section_description_photos => 'Description and photos';
 
   @override
@@ -3174,6 +3230,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get detail_total_area => 'Total area';
+
+  @override
+  String get detail_commission_rate => 'Commission rate';
+
+  @override
+  String get detail_dimensions => 'Dimensions';
+
+  @override
+  String get detail_total_dimensions => 'Total dimensions (W × L)';
+
+  @override
+  String get detail_rooms_details => 'Room details';
+
+  @override
+  String get detail_room_has_bathroom => 'With bathroom';
+
+  @override
+  String get detail_room_no_bathroom => 'No bathroom';
 
   @override
   String get detail_property_type => 'Property type';

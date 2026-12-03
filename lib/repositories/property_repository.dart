@@ -96,6 +96,7 @@ class PropertyRepository {
       var query = _client.from('properties').select('''
             *,
             property_images (*),
+            property_rooms (*),
             property_types (*),
             profiles (*)
           ''');
@@ -215,6 +216,7 @@ class PropertyRepository {
           .select('''
             *,
             property_images (*),
+            property_rooms (*),
             property_types (*),
             profiles (*)
           ''')
@@ -269,6 +271,9 @@ class PropertyRepository {
         areaSqm: property.areaSqm,
         bedrooms: property.bedrooms,
         bathrooms: property.bathrooms,
+        totalWidth: property.totalWidth,
+        totalLength: property.totalLength,
+        commissionRate: property.commissionRate,
         contactPhone: property.contactPhone,
         contactWhatsapp: property.contactWhatsapp,
         status: property.status,
@@ -278,6 +283,17 @@ class PropertyRepository {
         hasOwnershipPledge: true,
         createdAt: DateTime.now(),
         images: images,
+        rooms: property.rooms
+            .asMap()
+            .entries
+            .map(
+              (e) => e.value.copyWith(
+                id: 'room-${e.key}-$newId',
+                propertyId: newId,
+                sortOrder: e.key,
+              ),
+            )
+            .toList(),
         propertyType: SupabaseService.demoPropertyTypes.firstWhere(
           (t) => t.id == property.propertyTypeId,
           orElse: () => PropertyType(
@@ -297,6 +313,7 @@ class PropertyRepository {
       propertyData.remove('id'); // let PostgreSQL generate UUID
       // Remove nested objects that don't belong in the properties table
       propertyData.remove('property_images');
+      propertyData.remove('property_rooms');
       propertyData.remove('property_types');
       propertyData.remove('profiles');
 
@@ -320,6 +337,16 @@ class PropertyRepository {
         }).toList();
 
         await _client.from('property_images').insert(imageRows);
+      }
+
+      if (property.rooms.isNotEmpty) {
+        final roomRows = property.rooms.asMap().entries.map((entry) {
+          final room = entry.value.copyWith(sortOrder: entry.key);
+          final row = room.toJson(propertyIdOverride: newPropertyId);
+          row.remove('id');
+          return row;
+        }).toList();
+        await _client.from('property_rooms').insert(roomRows);
       }
 
       return await getPropertyById(newPropertyId);
@@ -361,6 +388,9 @@ class PropertyRepository {
         'area_sqm': property.areaSqm,
         'bedrooms': property.bedrooms,
         'bathrooms': property.bathrooms,
+        'total_width': property.totalWidth,
+        'total_length': property.totalLength,
+        'commission_rate': property.commissionRate,
         'contact_phone': property.contactPhone,
         'contact_whatsapp': property.contactWhatsapp,
         'status': property.status,
@@ -370,6 +400,20 @@ class PropertyRepository {
       };
 
       await _client.from('properties').update(payload).eq('id', property.id);
+
+      await _client
+          .from('property_rooms')
+          .delete()
+          .eq('property_id', property.id);
+      if (property.rooms.isNotEmpty) {
+        final roomRows = property.rooms.asMap().entries.map((entry) {
+          final room = entry.value.copyWith(sortOrder: entry.key);
+          final row = room.toJson(propertyIdOverride: property.id);
+          row.remove('id');
+          return row;
+        }).toList();
+        await _client.from('property_rooms').insert(roomRows);
+      }
 
       return await getPropertyById(property.id);
     } catch (e) {
@@ -414,6 +458,7 @@ class PropertyRepository {
           .select('''
             *,
             property_images (*),
+            property_rooms (*),
             property_types (*),
             profiles (*)
           ''')
@@ -531,6 +576,7 @@ class PropertyRepository {
           .select('''
             *,
             property_images (*),
+            property_rooms (*),
             property_types (*)
           ''')
           .eq('owner_id', userId)
@@ -662,6 +708,7 @@ class PropertyRepository {
             properties (
               *,
               property_images (*),
+              property_rooms (*),
               property_types (*)
             )
           ''')

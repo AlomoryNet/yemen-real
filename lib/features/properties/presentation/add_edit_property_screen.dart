@@ -16,6 +16,7 @@ import '../../../core/utils/validators.dart';
 import '../../../core/l10n/context_l10n.dart';
 import '../../../models/location_selection.dart';
 import '../../../models/property.dart';
+import '../../../models/property_room.dart';
 import '../../../models/property_type.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../providers/location_provider.dart';
@@ -53,6 +54,8 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
   late final TextEditingController _whatsappController;
   late final TextEditingController _bedroomsController;
   late final TextEditingController _bathroomsController;
+  late final TextEditingController _totalWidthController;
+  late final TextEditingController _totalLengthController;
 
   /// The picker writes here on every gesture frame, but the form only reads it
   /// when saving (or when building the contract preview). No `setState` per
@@ -74,6 +77,8 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
   String _propertyTypeId = 'apartment';
   String _currency = AppConstants.currencyYer;
   bool _hasOwnershipPledge = true;
+  double _commissionRate = 0;
+  final List<_RoomFormData> _rooms = [];
 
   final List<String> _imageUrls = [];
   final List<XFile> _pendingImages = [];
@@ -126,6 +131,12 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
     _bathroomsController = TextEditingController(
       text: p != null && p.bathrooms > 0 ? p.bathrooms.toString() : '',
     );
+    _totalWidthController = TextEditingController(
+      text: p?.totalWidth != null ? _fmtNum(p!.totalWidth!) : '',
+    );
+    _totalLengthController = TextEditingController(
+      text: p?.totalLength != null ? _fmtNum(p!.totalLength!) : '',
+    );
 
     if (p != null) {
       _dealType = p.dealType;
@@ -134,7 +145,9 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
           ? p.currency
           : AppConstants.currencyYer;
       _hasOwnershipPledge = p.hasOwnershipPledge;
+      _commissionRate = p.commissionRate ?? 0;
       _imageUrls.addAll(p.images.map((img) => img.imageUrl));
+      _rooms.addAll(p.rooms.map(_RoomFormData.fromRoom));
       // Keep a stored value that is not in the canonical list (older rows) so
       // editing never loses data; the dropdown adds it as an extra entry.
       _selectedGovernorate = p.city.trim().isEmpty ? null : p.city.trim();
@@ -194,8 +207,32 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
     _whatsappController.dispose();
     _bedroomsController.dispose();
     _bathroomsController.dispose();
+    _totalWidthController.dispose();
+    _totalLengthController.dispose();
+    for (final room in _rooms) {
+      room.dispose();
+    }
     super.dispose();
   }
+
+  static String _fmtNum(double value) {
+    if (value == value.roundToDouble()) return value.toStringAsFixed(0);
+    return value
+        .toStringAsFixed(2)
+        .replaceFirst(RegExp(r'0+$'), '')
+        .replaceFirst(RegExp(r'\.$'), '');
+  }
+
+  bool get _isApartment => _propertyTypeId == 'apartment';
+  bool get _isLandOrVilla =>
+      _propertyTypeId == 'land' || _propertyTypeId == 'villa';
+  bool get _isShop => _propertyTypeId == 'shop';
+  bool get _isHybrid =>
+      _propertyTypeId == 'office' || _propertyTypeId == 'other';
+
+  bool get _supportsRooms => _isApartment || _isHybrid;
+  bool get _supportsTotalDimensions => _isLandOrVilla || _isShop || _isHybrid;
+  bool get _supportsSimpleBathroom => _isShop || _isHybrid;
 
   Future<void> _pickImages() async {
     final storage = StorageService();
@@ -330,6 +367,8 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
     int maxLines = 1,
     TextInputAction? textInputAction,
     String? Function(String?)? validator,
+    ValueChanged<String>? onChanged,
+    bool readOnly = false,
   }) {
     return TextFormField(
       controller: controller,
@@ -337,6 +376,8 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
       maxLines: maxLines,
       textInputAction: textInputAction,
       validator: validator,
+      onChanged: onChanged,
+      readOnly: readOnly,
       style: AppFonts.cairo(fontSize: 14, color: AppColors.textPrimary),
       decoration: InputDecoration(
         labelText: label,
@@ -387,6 +428,10 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
             double.tryParse(_priceController.text) ?? 0,
             _currency,
           ),
+        ),
+        _buildReviewItem(
+          context.l10n.addprop_commission_rate,
+          '${_fmtNum(_commissionRate.clamp(0, AppConstants.maxCommissionForDeal(_dealType)))}%',
         ),
         _buildReviewItem(
           context.l10n.addprop_review_area_label,
@@ -444,6 +489,18 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
     }
 
     if (!_formKey.currentState!.validate()) return;
+    if (_isApartment && _rooms.where((r) => r.toRoom() != null).isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            context.l10n.addprop_rooms_title,
+            style: AppFonts.cairo(),
+          ),
+          backgroundColor: AppColors.error,
+        ),
+      );
+      return;
+    }
     if (!_hasOwnershipPledge) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -580,6 +637,7 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
         final finalLat = _savedPin?.latitude ?? defaultCoords.$1;
         final finalLng = _savedPin?.longitude ?? defaultCoords.$2;
 
+        final details = _collectTypeDetails();
         final newProp = Property(
           id: '',
           ownerId: authUser.id,
@@ -598,9 +656,15 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
           radiusMeters: _radiusMeters,
           price: double.parse(_priceController.text.trim()),
           currency: _currency,
-          areaSqm: double.parse(_areaController.text.trim()),
-          bedrooms: int.tryParse(_bedroomsController.text.trim()) ?? 0,
-          bathrooms: int.tryParse(_bathroomsController.text.trim()) ?? 0,
+          areaSqm: details.areaSqm,
+          bedrooms: details.bedrooms,
+          bathrooms: details.bathrooms,
+          totalWidth: details.totalWidth,
+          totalLength: details.totalLength,
+          commissionRate: _commissionRate.clamp(
+            0,
+            AppConstants.maxCommissionForDeal(_dealType),
+          ),
           contactPhone: _phoneController.text.trim(),
           contactWhatsapp: _whatsappController.text.trim().isNotEmpty
               ? _whatsappController.text.trim()
@@ -609,6 +673,7 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
           publishingMode: 'self_review',
           hasOwnershipPledge: _hasOwnershipPledge,
           createdAt: DateTime.now(),
+          rooms: details.rooms,
         );
 
         await repo.createProperty(property: newProp, imageUrls: uploadedUrls);
@@ -617,6 +682,7 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
         final defaultCoords = AppConstants.getCoordinatesForGovernorate(
           _cityController.text.trim(),
         );
+        final details = _collectTypeDetails();
         final updated = widget.propertyToEdit!.copyWith(
           title: _titleController.text.trim(),
           description: _descriptionController.text.trim(),
@@ -639,14 +705,24 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
           radiusMeters: _radiusMeters,
           price: double.parse(_priceController.text.trim()),
           currency: _currency,
-          areaSqm: double.parse(_areaController.text.trim()),
-          bedrooms: int.tryParse(_bedroomsController.text.trim()) ?? 0,
-          bathrooms: int.tryParse(_bathroomsController.text.trim()) ?? 0,
+          areaSqm: details.areaSqm,
+          bedrooms: details.bedrooms,
+          bathrooms: details.bathrooms,
+          totalWidth: details.totalWidth,
+          totalLength: details.totalLength,
+          commissionRate: _commissionRate.clamp(
+            0,
+            AppConstants.maxCommissionForDeal(_dealType),
+          ),
           contactPhone: _phoneController.text.trim(),
           contactWhatsapp: _whatsappController.text.trim().isNotEmpty
               ? _whatsappController.text.trim()
               : null,
           status: status,
+          rooms: details.rooms,
+          clearTotalWidth: details.totalWidth == null,
+          clearTotalLength: details.totalLength == null,
+          clearCommissionRate: false,
         );
 
         await repo.updateProperty(updated);
@@ -690,6 +766,63 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
         );
       }
     }
+  }
+
+  _TypeDetails _collectTypeDetails() {
+    final totalW = double.tryParse(_totalWidthController.text.trim());
+    final totalL = double.tryParse(_totalLengthController.text.trim());
+    final manualArea = double.tryParse(_areaController.text.trim()) ?? 0;
+
+    final validRooms = _rooms
+        .map((r) => r.toRoom())
+        .whereType<PropertyRoom>()
+        .toList(growable: false);
+
+    final rooms = _supportsRooms ? validRooms : const <PropertyRoom>[];
+    final hasTotalDims =
+        _supportsTotalDimensions &&
+        totalW != null &&
+        totalW > 0 &&
+        totalL != null &&
+        totalL > 0;
+    final computedTotalArea = hasTotalDims ? totalW * totalL : null;
+    final roomsArea = rooms.fold<double>(0, (sum, r) => sum + r.areaSqm);
+
+    double areaSqm = manualArea;
+    if (computedTotalArea != null) {
+      areaSqm = computedTotalArea;
+    } else if (_isApartment && rooms.isNotEmpty) {
+      areaSqm = roomsArea > 0 ? roomsArea : manualArea;
+    }
+
+    int bedrooms = int.tryParse(_bedroomsController.text.trim()) ?? 0;
+    int bathrooms = int.tryParse(_bathroomsController.text.trim()) ?? 0;
+
+    if (_isApartment) {
+      bedrooms = rooms.length;
+      bathrooms = rooms.where((r) => r.hasBathroom).length;
+    } else if (_isLandOrVilla) {
+      bedrooms = 0;
+      bathrooms = 0;
+    } else if (_isShop) {
+      bedrooms = 0;
+      bathrooms = bathrooms > 0 ? 1 : 0;
+    } else if (_isHybrid) {
+      if (rooms.isNotEmpty) {
+        bedrooms = rooms.length;
+      }
+      final roomBaths = rooms.where((r) => r.hasBathroom).length;
+      if (roomBaths > 0) bathrooms = roomBaths;
+    }
+
+    return _TypeDetails(
+      totalWidth: hasTotalDims ? totalW : null,
+      totalLength: hasTotalDims ? totalL : null,
+      areaSqm: areaSqm > 0 ? areaSqm : manualArea,
+      bedrooms: bedrooms,
+      bathrooms: bathrooms,
+      rooms: rooms,
+    );
   }
 
   Future<void> _openLocationPicker() async {
@@ -797,8 +930,11 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
           ],
           selected: {_dealType},
           showSelectedIcon: false,
-          onSelectionChanged: (selection) =>
-              setState(() => _dealType = selection.first),
+          onSelectionChanged: (selection) => setState(() {
+            _dealType = selection.first;
+            final max = AppConstants.maxCommissionForDeal(_dealType);
+            if (_commissionRate > max) _commissionRate = max;
+          }),
           style: SegmentedButton.styleFrom(
             minimumSize: const Size.fromHeight(52),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
@@ -860,6 +996,10 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
 
   Widget _buildPriceSection() {
     final areaUnit = context.l10n.addprop_sqm_unit;
+    final maxCommission = AppConstants.maxCommissionForDeal(_dealType);
+    if (_commissionRate > maxCommission) {
+      _commissionRate = maxCommission;
+    }
     return _sectionCard(
       title: context.l10n.addprop_section_price_area,
       icon: Icons.payments_outlined,
@@ -907,45 +1047,303 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
           ],
         ),
         const SizedBox(height: 14),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: _textField(
-                controller: _areaController,
-                label: '${context.l10n.addprop_area_label} ($areaUnit)',
-                hint: context.l10n.addprop_area_hint,
-                keyboardType: TextInputType.number,
-                textInputAction: TextInputAction.next,
-                validator: (val) => Validators.positiveNumber(
-                  val,
-                  context.l10n.addprop_area_field_name,
+        _buildCommissionControl(maxCommission),
+        const SizedBox(height: 14),
+        if (_supportsTotalDimensions) ...[
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: _textField(
+                  controller: _totalWidthController,
+                  label: context.l10n.addprop_total_width,
+                  hint: context.l10n.addprop_dimensions_hint,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  textInputAction: TextInputAction.next,
+                  onChanged: (_) => _syncAreaFromDimensions(),
+                  validator: (val) => Validators.positiveNumber(
+                    val,
+                    context.l10n.addprop_total_width,
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _textField(
-                controller: _bedroomsController,
-                label: context.l10n.addprop_bedrooms_label,
-                hint: context.l10n.addprop_na_hint,
-                keyboardType: TextInputType.number,
-                textInputAction: TextInputAction.next,
+              const SizedBox(width: 12),
+              Expanded(
+                child: _textField(
+                  controller: _totalLengthController,
+                  label: context.l10n.addprop_total_length,
+                  hint: context.l10n.addprop_dimensions_hint,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  textInputAction: TextInputAction.next,
+                  onChanged: (_) => _syncAreaFromDimensions(),
+                  validator: (val) => Validators.positiveNumber(
+                    val,
+                    context.l10n.addprop_total_length,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            context.l10n.addprop_details_auto_area,
+            style: AppFonts.cairo(fontSize: 11.5, color: AppColors.textMuted),
+          ),
+          const SizedBox(height: 14),
+        ],
+        _textField(
+          controller: _areaController,
+          label: '${context.l10n.addprop_area_label} ($areaUnit)',
+          hint: context.l10n.addprop_area_hint,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          textInputAction: TextInputAction.next,
+          readOnly: _supportsTotalDimensions,
+          validator: (val) => Validators.positiveNumber(
+            val,
+            context.l10n.addprop_area_field_name,
+          ),
+        ),
+        if (_supportsSimpleBathroom) ...[
+          const SizedBox(height: 14),
+          SwitchListTile.adaptive(
+            contentPadding: EdgeInsets.zero,
+            title: Text(
+              context.l10n.addprop_shop_has_bathroom,
+              style: AppFonts.cairo(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textPrimary,
               ),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _textField(
-                controller: _bathroomsController,
-                label: context.l10n.addprop_bathrooms_label,
-                hint: context.l10n.addprop_na_hint,
-                keyboardType: TextInputType.number,
-                textInputAction: TextInputAction.next,
+            value: (int.tryParse(_bathroomsController.text.trim()) ?? 0) > 0,
+            onChanged: (v) =>
+                setState(() => _bathroomsController.text = v ? '1' : '0'),
+          ),
+        ],
+        if (_isHybrid) ...[
+          const SizedBox(height: 14),
+          _textField(
+            controller: _bathroomsController,
+            label: context.l10n.addprop_bathrooms_label,
+            hint: context.l10n.addprop_na_hint,
+            keyboardType: TextInputType.number,
+            textInputAction: TextInputAction.next,
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildCommissionControl(double maxCommission) {
+    final isSale = _dealType == AppConstants.dealSale;
+    final hint = isSale
+        ? context.l10n.addprop_commission_sale_hint
+        : context.l10n.addprop_commission_rent_hint;
+    final value = _commissionRate.clamp(0.0, maxCommission);
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceVariant,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.divider),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  context.l10n.addprop_commission_rate,
+                  style: AppFonts.cairo(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
               ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.primaryMuted,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  '${_fmtNum(value)}%',
+                  style: AppFonts.cairo(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.primaryInk,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          Slider(
+            value: value,
+            min: 0,
+            max: maxCommission,
+            divisions: maxCommission.round(),
+            label: '${_fmtNum(value)}%',
+            onChanged: (v) => setState(() => _commissionRate = v),
+          ),
+          Text(
+            hint,
+            style: AppFonts.cairo(fontSize: 11.5, color: AppColors.textMuted),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            context.l10n.addprop_commission_public_note,
+            style: AppFonts.cairo(
+              fontSize: 11.5,
+              color: AppColors.primaryInk,
+              fontWeight: FontWeight.w600,
             ),
-          ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _syncAreaFromDimensions() {
+    final w = double.tryParse(_totalWidthController.text.trim());
+    final l = double.tryParse(_totalLengthController.text.trim());
+    if (w != null && l != null && w > 0 && l > 0) {
+      final area = w * l;
+      _areaController.text = _fmtNum(area);
+      if (mounted) setState(() {});
+    }
+  }
+
+  void _syncAreaFromRooms() {
+    if (!_isApartment) return;
+    final total = _rooms.fold<double>(0, (sum, r) {
+      final w = double.tryParse(r.width.text.trim()) ?? 0;
+      final l = double.tryParse(r.length.text.trim()) ?? 0;
+      return (w > 0 && l > 0) ? sum + (w * l) : sum;
+    });
+    if (total > 0) {
+      _areaController.text = _fmtNum(total);
+      if (mounted) setState(() {});
+    }
+  }
+
+  Widget _buildRoomsSection() {
+    return _sectionCard(
+      title: context.l10n.addprop_rooms_title,
+      icon: Icons.meeting_room_outlined,
+      children: [
+        for (var i = 0; i < _rooms.length; i++) ...[
+          _buildRoomCard(i),
+          const SizedBox(height: 12),
+        ],
+        OutlinedButton.icon(
+          onPressed: () => setState(() => _rooms.add(_RoomFormData())),
+          icon: const Icon(Icons.add_rounded, size: 18),
+          label: Text(context.l10n.addprop_add_room),
         ),
       ],
+    );
+  }
+
+  Widget _buildRoomCard(int index) {
+    final room = _rooms[index];
+    final title = room.name.text.trim().isEmpty
+        ? context.l10n.addprop_room_default_name(index + 1)
+        : room.name.text.trim();
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceVariant,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.divider),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  title,
+                  style: AppFonts.cairo(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ),
+              IconButton(
+                tooltip: context.l10n.addprop_room_remove,
+                onPressed: () => setState(() {
+                  final removed = _rooms.removeAt(index);
+                  removed.dispose();
+                }),
+                icon: const Icon(Icons.delete_outline_rounded),
+                color: AppColors.error,
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          _textField(
+            controller: room.name,
+            label: context.l10n.addprop_room_name,
+            textInputAction: TextInputAction.next,
+            onChanged: (_) => setState(() {}),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: _textField(
+                  controller: room.width,
+                  label: context.l10n.addprop_room_width,
+                  hint: context.l10n.addprop_dimensions_hint,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  textInputAction: TextInputAction.next,
+                  onChanged: (_) => _syncAreaFromRooms(),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _textField(
+                  controller: room.length,
+                  label: context.l10n.addprop_room_length,
+                  hint: context.l10n.addprop_dimensions_hint,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  textInputAction: TextInputAction.next,
+                  onChanged: (_) => _syncAreaFromRooms(),
+                ),
+              ),
+            ],
+          ),
+          SwitchListTile.adaptive(
+            contentPadding: EdgeInsets.zero,
+            title: Text(
+              context.l10n.addprop_room_has_bathroom,
+              style: AppFonts.cairo(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            value: room.hasBathroom,
+            onChanged: (v) => setState(() => room.hasBathroom = v),
+          ),
+        ],
+      ),
     );
   }
 
@@ -1632,6 +2030,10 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
                             _buildBasicSection(),
                             const SizedBox(height: 14),
                             _buildPriceSection(),
+                            if (_supportsRooms) ...[
+                              const SizedBox(height: 14),
+                              _buildRoomsSection(),
+                            ],
                             const SizedBox(height: 14),
                             _buildLocationSection(),
                             const SizedBox(height: 14),
@@ -1658,5 +2060,71 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
         ),
       ),
     );
+  }
+}
+
+class _TypeDetails {
+  final double? totalWidth;
+  final double? totalLength;
+  final double areaSqm;
+  final int bedrooms;
+  final int bathrooms;
+  final List<PropertyRoom> rooms;
+
+  const _TypeDetails({
+    required this.totalWidth,
+    required this.totalLength,
+    required this.areaSqm,
+    required this.bedrooms,
+    required this.bathrooms,
+    required this.rooms,
+  });
+}
+
+class _RoomFormData {
+  final TextEditingController name;
+  final TextEditingController width;
+  final TextEditingController length;
+  bool hasBathroom;
+
+  _RoomFormData({
+    String? name,
+    String? width,
+    String? length,
+    this.hasBathroom = false,
+  }) : name = TextEditingController(text: name ?? ''),
+       width = TextEditingController(text: width ?? ''),
+       length = TextEditingController(text: length ?? '');
+
+  factory _RoomFormData.fromRoom(PropertyRoom room) {
+    return _RoomFormData(
+      name: room.name,
+      width: room.widthM > 0
+          ? _AddEditPropertyScreenState._fmtNum(room.widthM)
+          : '',
+      length: room.lengthM > 0
+          ? _AddEditPropertyScreenState._fmtNum(room.lengthM)
+          : '',
+      hasBathroom: room.hasBathroom,
+    );
+  }
+
+  PropertyRoom? toRoom() {
+    final w = double.tryParse(width.text.trim());
+    final l = double.tryParse(length.text.trim());
+    if (w == null || l == null || w <= 0 || l <= 0) return null;
+    final nameText = name.text.trim();
+    return PropertyRoom(
+      name: nameText.isEmpty ? null : nameText,
+      widthM: w,
+      lengthM: l,
+      hasBathroom: hasBathroom,
+    );
+  }
+
+  void dispose() {
+    name.dispose();
+    width.dispose();
+    length.dispose();
   }
 }

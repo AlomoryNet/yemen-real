@@ -3047,6 +3047,62 @@ class AppLocalizationsAr extends AppLocalizations {
   String get addprop_sqm_unit => 'م²';
 
   @override
+  String get addprop_section_details => 'تفاصيل العقار';
+
+  @override
+  String get addprop_total_width => 'العرض الكلي (م)';
+
+  @override
+  String get addprop_total_length => 'الطول الكلي (م)';
+
+  @override
+  String get addprop_dimensions_hint => 'مثال: 10';
+
+  @override
+  String get addprop_commission_rate => 'نسبة العمولة';
+
+  @override
+  String get addprop_commission_sale_hint => 'عمولة البيع (0% - 10%)';
+
+  @override
+  String get addprop_commission_rent_hint => 'عمولة الإيجار (0% - 50%)';
+
+  @override
+  String get addprop_commission_public_note => 'تظهر نسبة العمولة بشكل عام في صفحة تفاصيل العقار.';
+
+  @override
+  String get addprop_rooms_title => 'الغرف';
+
+  @override
+  String get addprop_add_room => 'إضافة غرفة';
+
+  @override
+  String get addprop_room_name => 'اسم الغرفة (اختياري)';
+
+  @override
+  String get addprop_room_width => 'العرض (م)';
+
+  @override
+  String get addprop_room_length => 'الطول (م)';
+
+  @override
+  String get addprop_room_has_bathroom => 'تحتوي على حمام';
+
+  @override
+  String get addprop_room_remove => 'حذف الغرفة';
+
+  @override
+  String addprop_room_default_name(int number) {
+    return 'غرفة $number';
+  }
+
+  @override
+  String get addprop_shop_has_bathroom => 'يوجد حمام';
+
+  @override
+  String get addprop_details_auto_area => 'يتم حساب المساحة من الأبعاد.';
+
+  @override
   String get addprop_section_description_photos => 'الوصف والصور';
 
   @override
@@ -3174,6 +3230,24 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get detail_total_area => 'المساحة الإجمالية';
+
+  @override
+  String get detail_commission_rate => 'نسبة العمولة';
+
+  @override
+  String get detail_dimensions => 'الأبعاد';
+
+  @override
+  String get detail_total_dimensions => 'الأبعاد الكلية (عرض × طول)';
+
+  @override
+  String get detail_rooms_details => 'تفاصيل الغرف';
+
+  @override
+  String get detail_room_has_bathroom => 'مع حمام';
+
+  @override
+  String get detail_room_no_bathroom => 'بدون حمام';
 
   @override
   String get detail_property_type => 'نوع العقار';

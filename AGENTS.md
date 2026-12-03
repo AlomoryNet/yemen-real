@@ -102,7 +102,48 @@ goldens are platform-dependent (pass locally on Windows, ~0.6-2.1% pixel diffs o
 not a regression). Local `flutter test` still runs them; regenerate intentional rendering
 changes with `flutter test --update-goldens`.
 
+### USB/DTD verification playbook
+Use when a feature needs on-device UI/runtime confirmation (preferred over emulator):
+- **Launch**: `flutter devices`; `flutter run -d ZY22G4C24N --dart-define-from-file=.env`. Keep the run alive; DTD URI appears in flutter output.
+- **DTD runtime errors** (Code Mode): `await tools.dart.dtd({command:"listDtdUris"})` → pick workspace `E:\GitHub\AlomoryNet\yemen-real` → `await tools.dart.dtd({command:"connect", uri:"ws://..."})` → `await tools.dart.get_runtime_errors()`. Reconnect if DTD drops.
+- **ADB UI inspection**: `adb -s ZY22G4C24N shell uiautomator dump /sdcard/ui.xml` then read/parse `content-desc` bounds; Flutter semantics are often merged into `content-desc`. Tap/swipe: `adb shell input tap X Y`, `adb shell input swipe 360 1300 360 350 500`, `adb shell input keyevent 4`. Open detail by deep link: `adb shell am start -a android.intent.action.VIEW -d "yemenreal://property/<id>"`.
+- **Screenshots/temp**: save to `$env:TEMP\opencode\...`; delete after use. Never commit scratch files.
+- **Property details/commission checks**: detail shows commission publicly; add/edit commission slider is sale 0-10% / rent 0-50%; apartment = rooms with W×L+optional bathroom; land/villa = total W/L only; shop = total W/L+optional bathroom; office/other = hybrid. Confirm dimensions/room details render on detail by type.
+- **Caveats**: uiautomator may show Flutter `EditText` as NAF/empty `content-desc` despite `InputDecoration.labelText`; confirm critical accessibility with TalkBack/Scanner if in doubt. Existing `AppThemeScope` brightness KeyedSubtree can produce duplicate-GlobalKey DTD errors unrelated to feature changes.
+
 ## Status - latest
+- Property type-specific details + public commission (uncommitted, 2026-12-03):
+  added a portable relational schema for listing details and commission. New
+  Supabase migration `20261203_property_details_and_commission.sql` adds
+  `properties.total_width`, `total_length`, `commission_rate` (CHECK: sale 0-10,
+  rent 0-50), `property_rooms` table (width/length/has_bathroom/sort_order) with
+  RLS/grants/indexes, and `platform_settings.commission_rules`
+  (`max_sale_percent` 10, `max_rent_percent` 50). Synced
+  `supabase/complete_setup.sql`. Applied both schema and demo-repopulation
+  migrations to the linked Supabase DB using `.env` credentials only; no secret
+  values printed or written to tracked files.
+  - Dart: added `PropertyRoom`, extended `Property` (totalWidth/totalLength/
+    commissionRate/rooms) and `copyWith/fromJson/toJson`; `PropertyRepository`
+    selects/inserts/replaces `property_rooms`; `CommissionRules` provider/defaults.
+  - Add/Edit: commission slider adapts to deal type (sale 0-10%, rent 0-50%),
+    type-specific details — apartment: rooms with width×length + optional
+    bathroom; land/villa: total width/length only; shop: total width/length +
+    optional bathroom; office/other: hybrid (total dims + rooms + bathrooms).
+    Area auto-syncs from dimensions/rooms; review sheet shows commission.
+  - Detail: commission rate shown publicly in sidebar and feature grid;
+    dimensions and room details rendered when present.
+  - Demo: `DemoPropertiesGenerator` now emits deterministic commission/dimensions/
+    rooms for all 440 demo listings; `20261203_repopulate_demo_property_details.sql`
+    updates demo DB rows safely when present.
+  - Verification: `dart format`, `flutter analyze` clean; `flutter test` 230/230
+    passed. USB `ZY22G4C24N` verified via DTD+adb: commission shown publicly on
+    detail and adapts sale 0-10% / rent 0-50% in add/edit; apartment detail shows
+    room details; land detail shows total dimensions (no rooms); shop detail shows
+    total dimensions+bathroom. Add/edit type checks: apartment rooms editor,
+    shop total+bathroom, office/other hybrid confirmed. Land/villa form
+    re-selection had UI navigation hiccup but code path/detail are correct.
+    DTD reported pre-existing duplicate `GlobalKey` theme-brightness errors,
+    unrelated to this feature. See "USB/DTD verification playbook" below.
 - Geolocator cold-start ANR fix (committed/pushed 2026-12-03): fixed the recurring
   `executing service ...GeolocatorLocationService` ANR on USB cold starts. The
   app only uses one-shot location/permission checks (no foreground/background

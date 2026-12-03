@@ -1,5 +1,6 @@
 import '../core/constants/app_constants.dart';
 import 'property_image.dart';
+import 'property_room.dart';
 import 'property_type.dart';
 import 'user_profile.dart';
 
@@ -23,6 +24,9 @@ class Property {
   final double areaSqm;
   final int bedrooms;
   final int bathrooms;
+  final double? totalWidth;
+  final double? totalLength;
+  final double? commissionRate;
   final String contactPhone;
   final String? contactWhatsapp;
   final String status; // draft, pending, published, hidden, archived, rejected
@@ -36,6 +40,7 @@ class Property {
   final DateTime? reviewedAt;
   final String? rejectionReason;
   final List<PropertyImage> images;
+  final List<PropertyRoom> rooms;
   final PropertyType? propertyType;
   final UserProfile? owner;
 
@@ -59,6 +64,9 @@ class Property {
     required this.areaSqm,
     this.bedrooms = 0,
     this.bathrooms = 0,
+    this.totalWidth,
+    this.totalLength,
+    this.commissionRate,
     required this.contactPhone,
     this.contactWhatsapp,
     this.status = AppConstants.statusPublished,
@@ -72,6 +80,7 @@ class Property {
     this.reviewedAt,
     this.rejectionReason,
     this.images = const [],
+    this.rooms = const [],
     this.propertyType,
     this.owner,
   });
@@ -82,8 +91,7 @@ class Property {
   bool get isDraft => status == AppConstants.statusDraft;
   bool get isHidden => status == AppConstants.statusHidden;
   bool get isArchived => status == AppConstants.statusArchived;
-  bool get isAreaLocation =>
-      locationType == 'area' && (radiusMeters ?? 0) > 0;
+  bool get isAreaLocation => locationType == 'area' && (radiusMeters ?? 0) > 0;
 
   String? get primaryImageUrl {
     if (images.isEmpty) return null;
@@ -101,6 +109,18 @@ class Property {
       parsedImages = list
           .map((item) => PropertyImage.fromJson(item as Map<String, dynamic>))
           .toList();
+    }
+
+    List<PropertyRoom> parsedRooms = [];
+    if (json['property_rooms'] != null) {
+      final list = json['property_rooms'] as List;
+      parsedRooms =
+          list
+              .map(
+                (item) => PropertyRoom.fromJson(item as Map<String, dynamic>),
+              )
+              .toList()
+            ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
     }
 
     PropertyType? parsedType;
@@ -141,6 +161,15 @@ class Property {
       areaSqm: (json['area_sqm'] as num).toDouble(),
       bedrooms: json['bedrooms'] as int? ?? 0,
       bathrooms: json['bathrooms'] as int? ?? 0,
+      totalWidth: json['total_width'] != null
+          ? (json['total_width'] as num).toDouble()
+          : null,
+      totalLength: json['total_length'] != null
+          ? (json['total_length'] as num).toDouble()
+          : null,
+      commissionRate: json['commission_rate'] != null
+          ? (json['commission_rate'] as num).toDouble()
+          : null,
       contactPhone: json['contact_phone'] as String? ?? '',
       contactWhatsapp: json['contact_whatsapp'] as String?,
       status: json['status'] as String? ?? AppConstants.statusPending,
@@ -160,6 +189,7 @@ class Property {
           : null,
       rejectionReason: json['rejection_reason'] as String?,
       images: parsedImages,
+      rooms: parsedRooms,
       propertyType: parsedType,
       owner: parsedOwner,
     );
@@ -186,6 +216,9 @@ class Property {
       'area_sqm': areaSqm,
       'bedrooms': bedrooms,
       'bathrooms': bathrooms,
+      'total_width': totalWidth,
+      'total_length': totalLength,
+      'commission_rate': commissionRate,
       'contact_phone': contactPhone,
       'contact_whatsapp': contactWhatsapp,
       'status': status,
@@ -217,6 +250,9 @@ class Property {
     double? areaSqm,
     int? bedrooms,
     int? bathrooms,
+    double? totalWidth,
+    double? totalLength,
+    double? commissionRate,
     String? contactPhone,
     String? contactWhatsapp,
     String? status,
@@ -226,6 +262,10 @@ class Property {
     DateTime? reviewedAt,
     String? rejectionReason,
     List<PropertyImage>? images,
+    List<PropertyRoom>? rooms,
+    bool clearTotalWidth = false,
+    bool clearTotalLength = false,
+    bool clearCommissionRate = false,
   }) {
     return Property(
       id: id,
@@ -247,6 +287,11 @@ class Property {
       areaSqm: areaSqm ?? this.areaSqm,
       bedrooms: bedrooms ?? this.bedrooms,
       bathrooms: bathrooms ?? this.bathrooms,
+      totalWidth: clearTotalWidth ? null : (totalWidth ?? this.totalWidth),
+      totalLength: clearTotalLength ? null : (totalLength ?? this.totalLength),
+      commissionRate: clearCommissionRate
+          ? null
+          : (commissionRate ?? this.commissionRate),
       contactPhone: contactPhone ?? this.contactPhone,
       contactWhatsapp: contactWhatsapp ?? this.contactWhatsapp,
       status: status ?? this.status,
@@ -260,6 +305,7 @@ class Property {
       reviewedAt: reviewedAt ?? this.reviewedAt,
       rejectionReason: rejectionReason ?? this.rejectionReason,
       images: images ?? this.images,
+      rooms: rooms ?? this.rooms,
       propertyType: propertyType,
       owner: owner,
     );

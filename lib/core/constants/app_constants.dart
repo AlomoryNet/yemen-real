@@ -50,6 +50,14 @@ class AppConstants {
   static const String dealSale = 'sale';
   static const String dealRent = 'rent';
 
+  // Commission limits (public, configurable via platform_settings.commission_rules)
+  static const double defaultMaxSaleCommission = 10.0;
+  static const double defaultMaxRentCommission = 50.0;
+
+  static double maxCommissionForDeal(String dealType) => dealType == dealRent
+      ? defaultMaxRentCommission
+      : defaultMaxSaleCommission;
+
   static String getDealTypeNameAr(String dealType) {
     if (!AppLocale.isArabic) return AppLabelsEn.dealType[dealType] ?? dealType;
     switch (dealType) {

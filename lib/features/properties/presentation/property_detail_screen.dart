@@ -480,6 +480,27 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                   ),
                 ),
               ),
+            if (property.commissionRate != null) ...[
+              const SizedBox(height: 10),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.primaryMuted,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  '${context.l10n.detail_commission_rate}: ${_fmtDim(property.commissionRate!)}%',
+                  style: AppFonts.cairo(
+                    textStyle: textTheme.bodySmall,
+                    color: AppColors.primaryInk,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
             const SizedBox(height: 20),
             Divider(color: colors.outlineVariant),
             const SizedBox(height: 20),
@@ -710,11 +731,23 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                 context.l10n.detail_total_area,
                 Formatters.formatArea(property.areaSqm),
               ),
+              if (property.totalWidth != null && property.totalLength != null)
+                _buildFeatureItem(
+                  Icons.square_foot_outlined,
+                  context.l10n.detail_total_dimensions,
+                  '${_fmtDim(property.totalWidth!)} × ${_fmtDim(property.totalLength!)} ${context.l10n.addprop_sqm_unit.replaceAll('²', '')}',
+                ),
               _buildFeatureItem(
                 Icons.category_outlined,
                 context.l10n.detail_property_type,
                 property.propertyType?.nameAr ?? property.propertyTypeId,
               ),
+              if (property.commissionRate != null)
+                _buildFeatureItem(
+                  Icons.percent_rounded,
+                  context.l10n.detail_commission_rate,
+                  '${_fmtDim(property.commissionRate!)}%',
+                ),
               if (property.bedrooms > 0)
                 _buildFeatureItem(
                   Icons.bed_outlined,
@@ -759,10 +792,84 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
             color: colors.onSurfaceVariant,
           ),
         ),
+        if (property.rooms.isNotEmpty) ...[
+          const SizedBox(height: 28),
+          Text(
+            context.l10n.detail_rooms_details,
+            style: AppFonts.cairo(
+              textStyle: textTheme.titleLarge,
+              color: colors.onSurface,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 12),
+          ...property.rooms.asMap().entries.map((entry) {
+            final i = entry.key;
+            final room = entry.value;
+            final name = (room.name != null && room.name!.trim().isNotEmpty)
+                ? room.name!.trim()
+                : context.l10n.addprop_room_default_name(i + 1);
+            final dims =
+                '${_fmtDim(room.widthM)} × ${_fmtDim(room.lengthM)} ${context.l10n.addprop_sqm_unit.replaceAll('²', '')}';
+            final bath = room.hasBathroom
+                ? context.l10n.detail_room_has_bathroom
+                : context.l10n.detail_room_no_bathroom;
+            return Container(
+              margin: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: colors.surfaceContainerLowest,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: colors.outlineVariant),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.meeting_room_outlined,
+                    size: 20,
+                    color: colors.onPrimaryContainer,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          name,
+                          style: AppFonts.cairo(
+                            textStyle: textTheme.titleSmall,
+                            fontWeight: FontWeight.bold,
+                            color: colors.onSurface,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '$dims • $bath',
+                          style: AppFonts.cairo(
+                            textStyle: textTheme.bodySmall,
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }),
+        ],
 
         _buildLocationMapSection(context, property),
       ],
     );
+  }
+
+  String _fmtDim(double value) {
+    if (value == value.roundToDouble()) return value.toStringAsFixed(0);
+    return value
+        .toStringAsFixed(2)
+        .replaceFirst(RegExp(r'0+$'), '')
+        .replaceFirst(RegExp(r'\.$'), '');
   }
 
   Widget _buildLocationMapSection(BuildContext context, Property property) {
@@ -846,9 +953,12 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                                 circles: [
                                   CircleMarker(
                                     point: latLng,
-                                    radius: (property.radiusMeters ?? 100).toDouble(),
+                                    radius: (property.radiusMeters ?? 100)
+                                        .toDouble(),
                                     useRadiusInMeter: true,
-                                    color: colors.primary.withValues(alpha: 0.16),
+                                    color: colors.primary.withValues(
+                                      alpha: 0.16,
+                                    ),
                                     borderColor: colors.primary,
                                     borderStrokeWidth: 2.5,
                                   ),
