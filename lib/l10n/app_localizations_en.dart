@@ -3679,4 +3679,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dash_map_cta_subtitle => 'Browse prices and locations directly in Sanaa, Ibb, Taiz, and all governorates';
+
+  @override
+  String get addprop_add_bathroom => 'Add bathroom';
+
+  @override
+  String addprop_bathroom_default_name(int number) {
+    return 'Bathroom $number';
+  }
+
+  @override
+  String get addprop_rooms_bathrooms_title => 'Rooms & bathrooms';
+
+  @override
+  String get addprop_number_of_levels => 'Number of levels';
+
+  @override
+  String get addprop_dimension_required => 'Enter at least one width and length pair (total or room/bathroom).';
+
+  @override
+  String get addprop_total_dims_required_with_rooms => 'Total width and length are required when rooms or bathrooms are added.';
+
+  @override
+  String get addprop_type_room => 'Room';
+
+  @override
+  String get addprop_type_bathroom => 'Bathroom';
 }

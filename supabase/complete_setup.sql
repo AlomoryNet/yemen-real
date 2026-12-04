@@ -80,9 +80,10 @@ CREATE TABLE IF NOT EXISTS public.properties (
     radius_meters INTEGER NOT NULL DEFAULT 0,
     price NUMERIC(15, 2) NOT NULL CHECK (price >= 0),
     currency TEXT NOT NULL DEFAULT 'YER' CHECK (currency IN ('YER', 'SAR', 'USD')),
-    area_sqm NUMERIC(10, 2) NOT NULL CHECK (area_sqm > 0),
+    area_sqm NUMERIC(10, 2) CHECK (area_sqm IS NULL OR area_sqm > 0),
     bedrooms INT NOT NULL DEFAULT 0 CHECK (bedrooms >= 0),
     bathrooms INT NOT NULL DEFAULT 0 CHECK (bathrooms >= 0),
+    number_of_levels INT,
     total_width NUMERIC(10, 2),
     total_length NUMERIC(10, 2),
     commission_rate NUMERIC(5, 2),
@@ -126,9 +127,9 @@ CREATE TABLE IF NOT EXISTS public.property_rooms (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     property_id UUID NOT NULL REFERENCES public.properties(id) ON DELETE CASCADE,
     name TEXT,
-    width_m NUMERIC(10, 2) NOT NULL CHECK (width_m > 0),
-    length_m NUMERIC(10, 2) NOT NULL CHECK (length_m > 0),
-    has_bathroom BOOLEAN NOT NULL DEFAULT FALSE,
+    type TEXT NOT NULL DEFAULT 'room' CHECK (type IN ('room', 'bathroom')),
+    width_m NUMERIC(10, 2) CHECK (width_m IS NULL OR width_m > 0),
+    length_m NUMERIC(10, 2) CHECK (length_m IS NULL OR length_m > 0),
     sort_order INT NOT NULL DEFAULT 0,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -252,6 +253,28 @@ ALTER TABLE public.properties ADD COLUMN IF NOT EXISTS radius_meters INTEGER NOT
 ALTER TABLE public.properties ADD COLUMN IF NOT EXISTS total_width NUMERIC(10, 2);
 ALTER TABLE public.properties ADD COLUMN IF NOT EXISTS total_length NUMERIC(10, 2);
 ALTER TABLE public.properties ADD COLUMN IF NOT EXISTS commission_rate NUMERIC(5, 2);
+ALTER TABLE public.properties ADD COLUMN IF NOT EXISTS number_of_levels INT;
+
+ALTER TABLE public.properties ALTER COLUMN area_sqm DROP NOT NULL;
+
+DO $$
+DECLARE
+    constraint_row RECORD;
+BEGIN
+    FOR constraint_row IN
+        SELECT conname
+        FROM pg_constraint
+        WHERE conrelid = 'public.properties'::regclass
+          AND contype = 'c'
+          AND pg_get_constraintdef(oid) ILIKE '%area_sqm%'
+    LOOP
+        EXECUTE format('ALTER TABLE public.properties DROP CONSTRAINT %I', constraint_row.conname);
+    END LOOP;
+END $$;
+
+ALTER TABLE public.properties
+ADD CONSTRAINT chk_properties_area_sqm
+CHECK (area_sqm IS NULL OR area_sqm > 0);
 
 DO $$
 DECLARE
@@ -280,6 +303,54 @@ CHECK (
         )
     )
 );
+
+-- property_rooms: type column and optional dimensions
+ALTER TABLE public.property_rooms ADD COLUMN IF NOT EXISTS type TEXT NOT NULL DEFAULT 'room';
+ALTER TABLE public.property_rooms ALTER COLUMN width_m DROP NOT NULL;
+ALTER TABLE public.property_rooms ALTER COLUMN length_m DROP NOT NULL;
+
+DO $$
+DECLARE
+    constraint_row RECORD;
+BEGIN
+    FOR constraint_row IN
+        SELECT conname
+        FROM pg_constraint
+        WHERE conrelid = 'public.property_rooms'::regclass
+          AND contype = 'c'
+          AND (pg_get_constraintdef(oid) ILIKE '%width_m%'
+               OR pg_get_constraintdef(oid) ILIKE '%length_m%'
+               OR (pg_get_constraintdef(oid) ILIKE '%type%' AND pg_get_constraintdef(oid) ILIKE '%room%'))
+    LOOP
+        EXECUTE format('ALTER TABLE public.property_rooms DROP CONSTRAINT %I', constraint_row.conname);
+    END LOOP;
+END $$;
+
+ALTER TABLE public.property_rooms
+ADD CONSTRAINT chk_property_rooms_type CHECK (type IN ('room', 'bathroom'));
+ALTER TABLE public.property_rooms
+ADD CONSTRAINT chk_property_rooms_width_m CHECK (width_m IS NULL OR width_m > 0);
+ALTER TABLE public.property_rooms
+ADD CONSTRAINT chk_property_rooms_length_m CHECK (length_m IS NULL OR length_m > 0);
+
+DO $$
+BEGIN
+    IF EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_schema = 'public' AND table_name = 'property_rooms' AND column_name = 'has_bathroom'
+    ) THEN
+        INSERT INTO public.property_rooms (property_id, name, type, width_m, length_m, sort_order)
+        SELECT r.property_id, NULL, 'bathroom', NULL, NULL, r.sort_order + 1000
+        FROM public.property_rooms r
+        WHERE r.has_bathroom = TRUE
+          AND r.type = 'room'
+          AND NOT EXISTS (
+              SELECT 1 FROM public.property_rooms b
+              WHERE b.property_id = r.property_id AND b.type = 'bathroom' AND b.sort_order = r.sort_order + 1000
+          );
+        ALTER TABLE public.property_rooms DROP COLUMN has_bathroom;
+    END IF;
+END $$;
 
 -- Drop any existing status CHECK so older databases accept the full lifecycle.
 DO $$

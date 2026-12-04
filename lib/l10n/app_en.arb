@@ -1028,7 +1028,13 @@
   "addprop_room_has_bathroom": "Has bathroom",
   "addprop_room_remove": "Remove room",
   "addprop_room_default_name": "Room {number}",
-  "@addprop_room_default_name": {"placeholders": {"number": {"type": "int"}}},
+  "@addprop_room_default_name": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
   "addprop_shop_has_bathroom": "Has bathroom",
   "addprop_details_auto_area": "Area is calculated from dimensions.",
   "addprop_section_description_photos": "Description and photos",
@@ -1220,5 +1226,20 @@
   "misc_listed_property": "Listed property",
   "misc_user": "User",
   "dash_map_cta_title": "Explore Yemeni properties on the interactive map 🇾🇪",
-  "dash_map_cta_subtitle": "Browse prices and locations directly in Sanaa, Ibb, Taiz, and all governorates"
+  "dash_map_cta_subtitle": "Browse prices and locations directly in Sanaa, Ibb, Taiz, and all governorates",
+  "addprop_add_bathroom": "Add bathroom",
+  "addprop_bathroom_default_name": "Bathroom {number}",
+  "@addprop_bathroom_default_name": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "addprop_rooms_bathrooms_title": "Rooms & bathrooms",
+  "addprop_number_of_levels": "Number of levels",
+  "addprop_dimension_required": "Enter at least one width and length pair (total or room/bathroom).",
+  "addprop_total_dims_required_with_rooms": "Total width and length are required when rooms or bathrooms are added.",
+  "addprop_type_room": "Room",
+  "addprop_type_bathroom": "Bathroom"
 }

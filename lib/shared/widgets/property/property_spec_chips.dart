@@ -26,10 +26,11 @@ class PropertySpecChips extends StatelessWidget {
       spacing: compact ? 4 : 6,
       runSpacing: compact ? 4 : 6,
       children: [
-        _chip(
-          icon: Icons.straighten_rounded,
-          label: Formatters.formatArea(property.areaSqm),
-        ),
+        if (property.displayAreaSqm != null)
+          _chip(
+            icon: Icons.straighten_rounded,
+            label: Formatters.formatArea(property.displayAreaSqm!),
+          ),
         if (property.bedrooms > 0)
           _chip(
             icon: Icons.bed_rounded,

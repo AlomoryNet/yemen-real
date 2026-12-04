@@ -726,11 +726,12 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
             spacing: 24,
             runSpacing: 20,
             children: [
-              _buildFeatureItem(
-                Icons.straighten,
-                context.l10n.detail_total_area,
-                Formatters.formatArea(property.areaSqm),
-              ),
+              if (property.displayAreaSqm != null)
+                _buildFeatureItem(
+                  Icons.straighten,
+                  context.l10n.detail_total_area,
+                  Formatters.formatArea(property.displayAreaSqm!),
+                ),
               if (property.totalWidth != null && property.totalLength != null)
                 _buildFeatureItem(
                   Icons.square_foot_outlined,
@@ -742,6 +743,12 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                 context.l10n.detail_property_type,
                 property.propertyType?.nameAr ?? property.propertyTypeId,
               ),
+              if (property.numberOfLevels != null && property.numberOfLevels! > 0)
+                _buildFeatureItem(
+                  Icons.layers_outlined,
+                  context.l10n.addprop_number_of_levels,
+                  '${property.numberOfLevels}',
+                ),
               if (property.commissionRate != null)
                 _buildFeatureItem(
                   Icons.percent_rounded,
@@ -804,16 +811,19 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
           ),
           const SizedBox(height: 12),
           ...property.rooms.asMap().entries.map((entry) {
-            final i = entry.key;
             final room = entry.value;
+            final isBath = room.isBathroom;
+            final sameType = property.rooms.where((r) => r.type == room.type).toList();
+            final typeIndex = sameType.indexOf(room) + 1;
+            final defaultName = isBath
+                ? context.l10n.addprop_bathroom_default_name(typeIndex)
+                : context.l10n.addprop_room_default_name(typeIndex);
             final name = (room.name != null && room.name!.trim().isNotEmpty)
                 ? room.name!.trim()
-                : context.l10n.addprop_room_default_name(i + 1);
-            final dims =
-                '${_fmtDim(room.widthM)} × ${_fmtDim(room.lengthM)} ${context.l10n.addprop_sqm_unit.replaceAll('²', '')}';
-            final bath = room.hasBathroom
-                ? context.l10n.detail_room_has_bathroom
-                : context.l10n.detail_room_no_bathroom;
+                : defaultName;
+            final dims = room.hasDimensions
+                ? '${_fmtDim(room.widthM!)} × ${_fmtDim(room.lengthM!)} ${context.l10n.addprop_sqm_unit.replaceAll('م²', '').trim()}m'
+                : null;
             return Container(
               margin: const EdgeInsets.only(bottom: 10),
               padding: const EdgeInsets.all(14),
@@ -825,7 +835,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
               child: Row(
                 children: [
                   Icon(
-                    Icons.meeting_room_outlined,
+                    isBath ? Icons.bathroom_outlined : Icons.meeting_room_outlined,
                     size: 20,
                     color: colors.onPrimaryContainer,
                   ),
@@ -842,14 +852,16 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                             color: colors.onSurface,
                           ),
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          '$dims • $bath',
-                          style: AppFonts.cairo(
-                            textStyle: textTheme.bodySmall,
-                            color: colors.onSurfaceVariant,
+                        if (dims != null) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            dims,
+                            style: AppFonts.cairo(
+                              textStyle: textTheme.bodySmall,
+                              color: colors.onSurfaceVariant,
+                            ),
                           ),
-                        ),
+                        ],
                       ],
                     ),
                   ),

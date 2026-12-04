@@ -1028,7 +1028,13 @@
   "addprop_room_has_bathroom": "تحتوي على حمام",
   "addprop_room_remove": "حذف الغرفة",
   "addprop_room_default_name": "غرفة {number}",
-  "@addprop_room_default_name": {"placeholders": {"number": {"type": "int"}}},
+  "@addprop_room_default_name": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
   "addprop_shop_has_bathroom": "يوجد حمام",
   "addprop_details_auto_area": "يتم حساب المساحة من الأبعاد.",
   "addprop_section_description_photos": "الوصف والصور",
@@ -1220,5 +1226,20 @@
   "misc_listed_property": "عقار معلن",
   "misc_user": "مستخدم",
   "dash_map_cta_title": "استكشف عقارات اليمن على الخريطة التفاعلية 🇾🇪",
-  "dash_map_cta_subtitle": "تصفح الأسعار والمواقع مباشرة في صنعاء، إب، تعز، وكافة المحافظات"
+  "dash_map_cta_subtitle": "تصفح الأسعار والمواقع مباشرة في صنعاء، إب، تعز، وكافة المحافظات",
+  "addprop_add_bathroom": "إضافة حمام",
+  "addprop_bathroom_default_name": "حمام {number}",
+  "@addprop_bathroom_default_name": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "addprop_rooms_bathrooms_title": "الغرف والحمامات",
+  "addprop_number_of_levels": "عدد الطوابق",
+  "addprop_dimension_required": "أدخل طولاً وعرضاً واحداً على الأقل (إجمالي أو غرفة/حمام).",
+  "addprop_total_dims_required_with_rooms": "الطول والعرض الإجمالي مطلوبان عند إضافة غرف أو حمامات.",
+  "addprop_type_room": "غرفة",
+  "addprop_type_bathroom": "حمام"
 }

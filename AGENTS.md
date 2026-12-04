@@ -112,38 +112,27 @@ Use when a feature needs on-device UI/runtime confirmation (preferred over emula
 - **Caveats**: uiautomator may show Flutter `EditText` as NAF/empty `content-desc` despite `InputDecoration.labelText`; confirm critical accessibility with TalkBack/Scanner if in doubt. Existing `AppThemeScope` brightness KeyedSubtree can produce duplicate-GlobalKey DTD errors unrelated to feature changes.
 
 ## Status - latest
-- Property type-specific details + public commission (uncommitted, 2026-12-03):
-  added a portable relational schema for listing details and commission. New
-  Supabase migration `20261203_property_details_and_commission.sql` adds
-  `properties.total_width`, `total_length`, `commission_rate` (CHECK: sale 0-10,
-  rent 0-50), `property_rooms` table (width/length/has_bathroom/sort_order) with
-  RLS/grants/indexes, and `platform_settings.commission_rules`
-  (`max_sale_percent` 10, `max_rent_percent` 50). Synced
-  `supabase/complete_setup.sql`. Applied both schema and demo-repopulation
-  migrations to the linked Supabase DB using `.env` credentials only; no secret
-  values printed or written to tracked files.
-  - Dart: added `PropertyRoom`, extended `Property` (totalWidth/totalLength/
-    commissionRate/rooms) and `copyWith/fromJson/toJson`; `PropertyRepository`
-    selects/inserts/replaces `property_rooms`; `CommissionRules` provider/defaults.
-  - Add/Edit: commission slider adapts to deal type (sale 0-10%, rent 0-50%),
-    type-specific details — apartment: rooms with width×length + optional
-    bathroom; land/villa: total width/length only; shop: total width/length +
-    optional bathroom; office/other: hybrid (total dims + rooms + bathrooms).
-    Area auto-syncs from dimensions/rooms; review sheet shows commission.
-  - Detail: commission rate shown publicly in sidebar and feature grid;
-    dimensions and room details rendered when present.
-  - Demo: `DemoPropertiesGenerator` now emits deterministic commission/dimensions/
-    rooms for all 440 demo listings; `20261203_repopulate_demo_property_details.sql`
-    updates demo DB rows safely when present.
-  - Verification: `dart format`, `flutter analyze` clean; `flutter test` 230/230
-    passed. USB `ZY22G4C24N` verified via DTD+adb: commission shown publicly on
-    detail and adapts sale 0-10% / rent 0-50% in add/edit; apartment detail shows
-    room details; land detail shows total dimensions (no rooms); shop detail shows
-    total dimensions+bathroom. Add/edit type checks: apartment rooms editor,
-    shop total+bathroom, office/other hybrid confirmed. Land/villa form
-    re-selection had UI navigation hiccup but code path/detail are correct.
-    DTD reported pre-existing duplicate `GlobalKey` theme-brightness errors,
-    unrelated to this feature. See "USB/DTD verification playbook" below.
+- Property details redesign - room/bathroom types + levels (in progress, 2026-12-04):
+  Builds on `a25d67f` per confirmed spec: bathrooms modeled as `property_rooms.type`
+  (`room`/`bathroom`, W×L optional); `properties.number_of_levels` nullable (villa/house);
+  `area_sqm` kept nullable and hidden in UI for now (display uses total W×L); at least one
+  W×L pair required for all types; total W×L required if any room/bathroom is added.
+  - DB: added `20261204_property_rooms_type_levels_area_nullable.sql` (type column,
+    optional room dims, legacy `has_bathroom` migrated, number_of_levels, area_sqm nullable)
+    and `20261204_repopulate_demo_property_details_v2.sql` (idempotent, demo-ID conditional).
+    Both applied to linked Supabase DB via `.env` credentials only; no secrets printed/written.
+    Linked DB currently has 0 property rows, so demo repopulation was a no-op; schema verified
+    (`property_rooms.type` present, no `has_bathroom`, `area_sqm` nullable, `number_of_levels` present).
+    `supabase/complete_setup.sql` synced.
+  - Dart: `PropertyRoom` now has `type`/optional dims; `Property` has `numberOfLevels`,
+    nullable `areaSqm`, `displayAreaSqm`; repo selects/inserts new fields and filters by
+    `displayAreaSqm`; add/edit has total W×L for all types, levels, room/bathroom type entries,
+    spec validation, commission slider `Semantics`; detail shows total W×L area, levels, typed
+    room/bathroom entries. Demo generator updated for 440 listings.
+  - Verification: `flutter analyze` clean; `flutter test` 230/230 passed. USB E2E save
+    round-trip, migration-on-seeded-demo verification, and DTD runtime check still pending.
+  - Prior: `a25d67f` (pushed) delivered initial property details+public commission baseline.
+
 - Geolocator cold-start ANR fix (committed/pushed 2026-12-03): fixed the recurring
   `executing service ...GeolocatorLocationService` ANR on USB cold starts. The
   app only uses one-shot location/permission checks (no foreground/background

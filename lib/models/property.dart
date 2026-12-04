@@ -21,9 +21,11 @@ class Property {
   final int? radiusMeters; // only used when locationType is 'area'
   final double price;
   final String currency; // YER, SAR, USD
-  final double areaSqm;
+  /// Legacy; kept nullable for compatibility. UI uses totalWidth*totalLength.
+  final double? areaSqm;
   final int bedrooms;
   final int bathrooms;
+  final int? numberOfLevels;
   final double? totalWidth;
   final double? totalLength;
   final double? commissionRate;
@@ -61,9 +63,10 @@ class Property {
     this.radiusMeters,
     required this.price,
     this.currency = AppConstants.currencyYer,
-    required this.areaSqm,
+    this.areaSqm,
     this.bedrooms = 0,
     this.bathrooms = 0,
+    this.numberOfLevels,
     this.totalWidth,
     this.totalLength,
     this.commissionRate,
@@ -92,6 +95,14 @@ class Property {
   bool get isHidden => status == AppConstants.statusHidden;
   bool get isArchived => status == AppConstants.statusArchived;
   bool get isAreaLocation => locationType == 'area' && (radiusMeters ?? 0) > 0;
+
+  /// Display area derived from total dimensions; area_sqm kept for compatibility.
+  double? get displayAreaSqm {
+    if (totalWidth != null && totalLength != null && totalWidth! > 0 && totalLength! > 0) {
+      return totalWidth! * totalLength!;
+    }
+    return areaSqm;
+  }
 
   String? get primaryImageUrl {
     if (images.isEmpty) return null;
@@ -158,9 +169,12 @@ class Property {
       radiusMeters: json['radius_meters'] as int?,
       price: (json['price'] as num).toDouble(),
       currency: json['currency'] as String? ?? AppConstants.currencyYer,
-      areaSqm: (json['area_sqm'] as num).toDouble(),
+      areaSqm: json['area_sqm'] != null
+          ? (json['area_sqm'] as num).toDouble()
+          : null,
       bedrooms: json['bedrooms'] as int? ?? 0,
       bathrooms: json['bathrooms'] as int? ?? 0,
+      numberOfLevels: json['number_of_levels'] as int?,
       totalWidth: json['total_width'] != null
           ? (json['total_width'] as num).toDouble()
           : null,
@@ -216,6 +230,7 @@ class Property {
       'area_sqm': areaSqm,
       'bedrooms': bedrooms,
       'bathrooms': bathrooms,
+      'number_of_levels': numberOfLevels,
       'total_width': totalWidth,
       'total_length': totalLength,
       'commission_rate': commissionRate,
@@ -250,6 +265,7 @@ class Property {
     double? areaSqm,
     int? bedrooms,
     int? bathrooms,
+    int? numberOfLevels,
     double? totalWidth,
     double? totalLength,
     double? commissionRate,
@@ -263,6 +279,8 @@ class Property {
     String? rejectionReason,
     List<PropertyImage>? images,
     List<PropertyRoom>? rooms,
+    bool clearAreaSqm = false,
+    bool clearNumberOfLevels = false,
     bool clearTotalWidth = false,
     bool clearTotalLength = false,
     bool clearCommissionRate = false,
@@ -284,9 +302,12 @@ class Property {
       radiusMeters: radiusMeters ?? this.radiusMeters,
       price: price ?? this.price,
       currency: currency ?? this.currency,
-      areaSqm: areaSqm ?? this.areaSqm,
+      areaSqm: clearAreaSqm ? null : (areaSqm ?? this.areaSqm),
       bedrooms: bedrooms ?? this.bedrooms,
       bathrooms: bathrooms ?? this.bathrooms,
+      numberOfLevels: clearNumberOfLevels
+          ? null
+          : (numberOfLevels ?? this.numberOfLevels),
       totalWidth: clearTotalWidth ? null : (totalWidth ?? this.totalWidth),
       totalLength: clearTotalLength ? null : (totalLength ?? this.totalLength),
       commissionRate: clearCommissionRate

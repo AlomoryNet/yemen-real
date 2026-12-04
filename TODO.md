@@ -17,10 +17,10 @@ Living roadmap. Update as items are completed. Full change history stays in `AGE
     W×L validation per spec, commission slider semantics label.
   - [x] Detail: display total area from total W×L, levels, room/bathroom entries with type.
   - [x] Demo generator updated for new shape.
-  - [ ] Apply new migration to linked Supabase DB (credentials from `.env` only).
-  - [ ] Update demo repopulation migration for new room-type/levels shape and apply safely.
+  - [x] Apply new migration to linked Supabase DB (credentials from `.env` only).
+  - [x] Update demo repopulation migration for new room-type/levels shape and apply safely (`20261204_repopulate_demo_property_details_v2.sql`; DB has 0 demo rows, migration is idempotent/conditional).
   - [ ] USB end-to-end save round-trip on `ZY22G4C24N` for all types (create, save, reopen, edit).
-  - [ ] `flutter analyze` clean, `flutter test` passing, DTD `get_runtime_errors` clean.
+  - [x] `flutter analyze` clean, `flutter test` 230/230 passing. DTD/USB E2E still pending.
 
 - [ ] **P1 - Verification/polish (property details)**
   - [ ] Land/Villa add/edit re-selection check on USB (previous UI navigation hiccup).

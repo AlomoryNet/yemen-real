@@ -519,65 +519,98 @@ class DemoPropertiesGenerator {
             ? ((i * 5) % 51).toDouble()
             : (i % 11).toDouble();
 
-        double areaSqm;
-        int bedrooms = 0;
-        int bathrooms = 0;
         double? totalWidth;
         double? totalLength;
+        int? numberOfLevels;
         List<PropertyRoom> rooms = const [];
 
-        if (pTypeId == 'land' || pTypeId == 'villa') {
-          totalWidth = (12.0 + (i % 8) * 2).toDouble();
-          totalLength = pTypeId == 'land'
-              ? (20.0 + (i % 6) * 5).toDouble()
-              : (18.0 + (i % 5) * 3).toDouble();
-          areaSqm = totalWidth * totalLength;
-        } else if (pTypeId == 'shop') {
-          totalWidth = (4.0 + (i % 4)).toDouble();
-          totalLength = (8.0 + (i % 5) * 2).toDouble();
-          areaSqm = totalWidth * totalLength;
-          bathrooms = i % 2 == 0 ? 1 : 0;
+        totalWidth = (10.0 + (i % 8) * 2).toDouble();
+        totalLength = (12.0 + (i % 6) * 3).toDouble();
+
+        if (pTypeId == 'villa') {
+          numberOfLevels = 1 + (i % 3);
         } else if (pTypeId == 'apartment') {
           final roomCount = 2 + (i % 4);
-          rooms = List.generate(roomCount, (r) {
+          final bathCount = 1 + (i % 2);
+          final roomList = <PropertyRoom>[];
+          for (var r = 0; r < roomCount; r++) {
             final w = 3.0 + ((i + r) % 3);
             final l = 4.0 + ((i + r) % 4);
-            return PropertyRoom(
-              id: 'd330room-${(g + 1)}-$i-$r',
+            roomList.add(PropertyRoom(
+              id: 'd3300001-${(g + 1).toString().padLeft(4, '0')}-${i.toString().padLeft(4, '0')}-0${r.toString().padLeft(3, '0')}-000000000000',
               propertyId: propId,
               name: 'غرفة ${r + 1}',
+              type: 'room',
               widthM: w.toDouble(),
               lengthM: l.toDouble(),
-              hasBathroom: r == 0 || (r == 1 && i % 2 == 0),
               sortOrder: r,
-            );
-          });
-          areaSqm = rooms.fold<double>(0, (s, r) => s + r.areaSqm);
-          bedrooms = rooms.length;
-          bathrooms = rooms.where((r) => r.hasBathroom).length;
-        } else {
-          // office / other: hybrid
-          totalWidth = (8.0 + (i % 5) * 2).toDouble();
-          totalLength = (10.0 + (i % 4) * 2).toDouble();
-          areaSqm = totalWidth * totalLength;
+            ));
+          }
+          for (var b = 0; b < bathCount; b++) {
+            final w = 2.0 + (b % 2);
+            final l = 2.0 + ((i + b) % 2);
+            roomList.add(PropertyRoom(
+              id: 'd3300001-${(g + 1).toString().padLeft(4, '0')}-${i.toString().padLeft(4, '0')}-1${b.toString().padLeft(3, '0')}-000000000000',
+              propertyId: propId,
+              name: 'حمام ${b + 1}',
+              type: 'bathroom',
+              widthM: w.toDouble(),
+              lengthM: l.toDouble(),
+              sortOrder: roomCount + b,
+            ));
+          }
+          rooms = roomList;
+        } else if (pTypeId == 'shop') {
+          if (i % 2 == 0) {
+            rooms = [
+              PropertyRoom(
+                id: 'd3300001-${(g + 1).toString().padLeft(4, '0')}-${i.toString().padLeft(4, '0')}-1000-000000000000',
+                propertyId: propId,
+                name: 'حمام 1',
+                type: 'bathroom',
+                widthM: 2.0,
+                lengthM: 2.0,
+                sortOrder: 0,
+              ),
+            ];
+          }
+        } else if (pTypeId == 'office') {
           final roomCount = 1 + (i % 3);
-          rooms = List.generate(roomCount, (r) {
+          final bathCount = i % 2 == 0 ? 1 : 0;
+          final roomList = <PropertyRoom>[];
+          for (var r = 0; r < roomCount; r++) {
             final w = 3.0 + (r % 2);
             final l = 3.0 + ((i + r) % 3);
-            return PropertyRoom(
-              id: 'd330room-${(g + 1)}-$i-$r',
+            roomList.add(PropertyRoom(
+              id: 'd3300001-${(g + 1).toString().padLeft(4, '0')}-${i.toString().padLeft(4, '0')}-0${r.toString().padLeft(3, '0')}-000000000000',
               propertyId: propId,
               name: 'غرفة ${r + 1}',
+              type: 'room',
               widthM: w.toDouble(),
               lengthM: l.toDouble(),
-              hasBathroom: r == 0 && i % 2 == 0,
               sortOrder: r,
-            );
-          });
-          bedrooms = rooms.length;
-          bathrooms = rooms.where((r) => r.hasBathroom).length;
-          if (bathrooms == 0 && i % 3 == 0) bathrooms = 1;
+            ));
+          }
+          for (var b = 0; b < bathCount; b++) {
+            roomList.add(PropertyRoom(
+              id: 'd3300001-${(g + 1).toString().padLeft(4, '0')}-${i.toString().padLeft(4, '0')}-1${b.toString().padLeft(3, '0')}-000000000000',
+              propertyId: propId,
+              name: 'حمام ${b + 1}',
+              type: 'bathroom',
+              widthM: 2.0,
+              lengthM: 2.0,
+              sortOrder: roomCount + b,
+            ));
+          }
+          rooms = roomList;
+        } else if (pTypeId == 'land') {
+          totalWidth = (14.0 + (i % 6) * 2).toDouble();
+          totalLength = (20.0 + (i % 5) * 5).toDouble();
         }
+
+        final bedrooms = rooms.where((r) => r.isRoom).length;
+        final bathrooms = rooms.where((r) => r.isBathroom).length;
+        final areaSqm = totalWidth * totalLength;
 
         final title =
             'عرض تجريبي — ليس إعلانًا حقيقيًا — $pTypeNameAr ${isRent ? 'للإيجار' : 'للبيع'} في $district';
@@ -606,6 +639,7 @@ class DemoPropertiesGenerator {
           areaSqm: areaSqm,
           bedrooms: bedrooms,
           bathrooms: bathrooms,
+          numberOfLevels: numberOfLevels,
           totalWidth: totalWidth,
           totalLength: totalLength,
           commissionRate: commissionRate,

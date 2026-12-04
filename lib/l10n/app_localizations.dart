@@ -7402,6 +7402,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Browse prices and locations directly in Sanaa, Ibb, Taiz, and all governorates'**
   String get dash_map_cta_subtitle;
+
+  /// No description provided for @addprop_add_bathroom.
+  ///
+  /// In en, this message translates to:
+  /// **'Add bathroom'**
+  String get addprop_add_bathroom;
+
+  /// No description provided for @addprop_bathroom_default_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Bathroom {number}'**
+  String addprop_bathroom_default_name(int number);
+
+  /// No description provided for @addprop_rooms_bathrooms_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Rooms & bathrooms'**
+  String get addprop_rooms_bathrooms_title;
+
+  /// No description provided for @addprop_number_of_levels.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of levels'**
+  String get addprop_number_of_levels;
+
+  /// No description provided for @addprop_dimension_required.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter at least one width and length pair (total or room/bathroom).'**
+  String get addprop_dimension_required;
+
+  /// No description provided for @addprop_total_dims_required_with_rooms.
+  ///
+  /// In en, this message translates to:
+  /// **'Total width and length are required when rooms or bathrooms are added.'**
+  String get addprop_total_dims_required_with_rooms;
+
+  /// No description provided for @addprop_type_room.
+  ///
+  /// In en, this message translates to:
+  /// **'Room'**
+  String get addprop_type_room;
+
+  /// No description provided for @addprop_type_bathroom.
+  ///
+  /// In en, this message translates to:
+  /// **'Bathroom'**
+  String get addprop_type_bathroom;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

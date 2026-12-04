@@ -3679,4 +3679,30 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dash_map_cta_subtitle => 'تصفح الأسعار والمواقع مباشرة في صنعاء، إب، تعز، وكافة المحافظات';
+
+  @override
+  String get addprop_add_bathroom => 'إضافة حمام';
+
+  @override
+  String addprop_bathroom_default_name(int number) {
+    return 'حمام $number';
+  }
+
+  @override
+  String get addprop_rooms_bathrooms_title => 'الغرف والحمامات';
+
+  @override
+  String get addprop_number_of_levels => 'عدد الطوابق';
+
+  @override
+  String get addprop_dimension_required => 'أدخل طولاً وعرضاً واحداً على الأقل (إجمالي أو غرفة/حمام).';
+
+  @override
+  String get addprop_total_dims_required_with_rooms => 'الطول والعرض الإجمالي مطلوبان عند إضافة غرف أو حمامات.';
+
+  @override
+  String get addprop_type_room => 'غرفة';
+
+  @override
+  String get addprop_type_bathroom => 'حمام';
 }

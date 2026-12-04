@@ -69,10 +69,12 @@ class PropertyRepository {
         list = list.where((p) => p.price <= maxPrice).toList();
       }
       if (minArea != null) {
-        list = list.where((p) => p.areaSqm >= minArea).toList();
+        list = list.where((p) => (p.displayAreaSqm ?? 0) >= minArea).toList();
       }
       if (maxArea != null) {
-        list = list.where((p) => p.areaSqm <= maxArea).toList();
+        list = list
+            .where((p) => (p.displayAreaSqm ?? double.infinity) <= maxArea)
+            .toList();
       }
       if (bedrooms != null && bedrooms > 0) {
         list = list.where((p) => p.bedrooms >= bedrooms).toList();
@@ -271,6 +273,7 @@ class PropertyRepository {
         areaSqm: property.areaSqm,
         bedrooms: property.bedrooms,
         bathrooms: property.bathrooms,
+        numberOfLevels: property.numberOfLevels,
         totalWidth: property.totalWidth,
         totalLength: property.totalLength,
         commissionRate: property.commissionRate,
@@ -388,6 +391,7 @@ class PropertyRepository {
         'area_sqm': property.areaSqm,
         'bedrooms': property.bedrooms,
         'bathrooms': property.bathrooms,
+        'number_of_levels': property.numberOfLevels,
         'total_width': property.totalWidth,
         'total_length': property.totalLength,
         'commission_rate': property.commissionRate,
