@@ -245,14 +245,7 @@ final GoRouter appRouter = GoRouter(
             );
           },
         ),
-        GoRoute(
-          path: '/property/:id',
-          name: 'property-detail',
-          builder: (context, state) {
-            final id = state.pathParameters['id'] ?? '';
-            return PropertyDetailScreen(propertyId: id);
-          },
-        ),
+
         GoRoute(
           path: '/add-property',
           name: 'add-property',
@@ -369,6 +362,14 @@ final GoRouter appRouter = GoRouter(
           ),
         ),
       ],
+    ),
+    GoRoute(
+      path: '/property/:id',
+      name: 'property-detail',
+      builder: (context, state) {
+        final id = state.pathParameters['id'] ?? '';
+        return AppThemeScope(child: PropertyDetailScreen(propertyId: id));
+      },
     ),
   ],
 );

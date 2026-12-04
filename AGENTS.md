@@ -148,8 +148,11 @@ Use when a feature needs on-device UI/runtime confirmation (preferred over emula
   - Follow-up (2026-12-04): fixed demo `.local` email validator (2-63 char TLD), detail
     property-type fallback/localized name when type row missing, English singular room/bathroom
     unit in detail, and locale-aware demo room/bathroom names. Deep-link fix: GoRouter redirect
-    for `yemenreal://property/<id>` + listener `push` with same-target guard; USB verified
-    (valid/invalid deep link, Flutter/native back, back-stack from Settings). `flutter analyze` clean; `flutter test` 230/230.
+    for `yemenreal://property/<id>` + listener `push` with same-target guard; property detail
+    moved to top-level route to avoid ShellRoute push crash; USB verified (valid/invalid deep link,
+    Flutter/native back, back-stack from Settings). Drawer order fixed (Settings above Logout).
+    Native back now pops GoRouter-pushed screens (`appRouter.canPop/pop` preferred). Offline map
+    download state moved to app-level provider so it survives leaving Settings. `flutter analyze` clean; `flutter test` 230/230.
   - Still pending: strict manual form-submit create-save for every type in one pass (device
     form-fill friction), commission slider TalkBack speech confirmation, migration verification
     on a seeded-demo DB.
