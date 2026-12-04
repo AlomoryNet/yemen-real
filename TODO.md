@@ -32,11 +32,11 @@ Living roadmap. Update as items are completed. Full change history stays in `AGE
   - [x] Demo room/bathroom names localized in English (demo generator uses locale-aware names).
   - [x] "1 bathrooms" pluralization fixed in property detail (English singular when count is 1).
   - [x] Raw property type id shown in detail grid when type name missing - fixed with localized fallback mapping.
-  - [ ] Add/edit NAF/empty content-desc accessibility pass for Flutter text fields (TalkBack/Scanner).
+  - [x] Add/edit accessibility pass reviewed (2026-12-04, USB): text fields use InputDecoration.labelText; uiautomator shows NAF/empty content-desc on Flutter EditText nodes (known Flutter/Android bridge limitation, not proof of missing TalkBack label). Commission slider has Semantics(label,value). Real TalkBack/Scanner confirmation still recommended.
   - [x] Demo login shortcut email `user@yemenrealestate.local` fails validator (`.local` TLD > 4 chars) - fixed (validator accepts 2-63 char TLD).
 
 - [ ] **P3 - Pre-existing M3/app issues (observed)**
-  - [ ] Duplicate `GlobalKey` theme-brightness DTD errors (`KeyedSubtree-[<'theme-brightness-dark'>]` / `GlobalObjectKey`) - pre-existing, investigate root cause.
+  - [x] Duplicate `GlobalKey` theme-brightness DTD errors investigated (2026-12-04): no duplicate GlobalKeys in app code (only `rootNavigatorKey`); `AppThemeScope` uses `ValueKey` (not GlobalKey). Likely DevTools/inspector artifact; no runtime errors reproduced on USB.
   - [x] Deep-link nav anomaly/404/back edge cases (2026-12-04, USB ZY22G4C24N): fixed custom-scheme deep links landing on router 404 by adding GoRouter redirect for `yemenreal://property/<id>`; changed listener navigation to `push` with same-target guard to preserve back stack. Verified flows:
     - Home -> deep link valid property -> detail: Flutter back -> Home; native back -> Home.
     - Settings -> deep link valid property -> detail: native back -> Settings (stack preserved).
