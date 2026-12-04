@@ -743,7 +743,8 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                 context.l10n.detail_property_type,
                 property.propertyType?.nameAr ?? property.propertyTypeId,
               ),
-              if (property.numberOfLevels != null && property.numberOfLevels! > 0)
+              if (property.numberOfLevels != null &&
+                  property.numberOfLevels! > 0)
                 _buildFeatureItem(
                   Icons.layers_outlined,
                   context.l10n.addprop_number_of_levels,
@@ -813,7 +814,9 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
           ...property.rooms.asMap().entries.map((entry) {
             final room = entry.value;
             final isBath = room.isBathroom;
-            final sameType = property.rooms.where((r) => r.type == room.type).toList();
+            final sameType = property.rooms
+                .where((r) => r.type == room.type)
+                .toList();
             final typeIndex = sameType.indexOf(room) + 1;
             final defaultName = isBath
                 ? context.l10n.addprop_bathroom_default_name(typeIndex)
@@ -822,7 +825,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                 ? room.name!.trim()
                 : defaultName;
             final dims = room.hasDimensions
-                ? '${_fmtDim(room.widthM!)} × ${_fmtDim(room.lengthM!)} ${context.l10n.addprop_sqm_unit.replaceAll('م²', '').trim()}m'
+                ? '${_fmtDim(room.widthM!)} × ${_fmtDim(room.lengthM!)} ${context.l10n.addprop_sqm_unit.replaceAll('²', '')}'
                 : null;
             return Container(
               margin: const EdgeInsets.only(bottom: 10),
@@ -835,7 +838,9 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
               child: Row(
                 children: [
                   Icon(
-                    isBath ? Icons.bathroom_outlined : Icons.meeting_room_outlined,
+                    isBath
+                        ? Icons.bathroom_outlined
+                        : Icons.meeting_room_outlined,
                     size: 20,
                     color: colors.onPrimaryContainer,
                   ),

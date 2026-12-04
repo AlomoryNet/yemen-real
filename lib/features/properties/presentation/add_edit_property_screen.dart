@@ -115,7 +115,9 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
       text: p != null ? p.price.toStringAsFixed(0) : '',
     );
     _areaController = TextEditingController(
-      text: p?.displayAreaSqm != null ? p!.displayAreaSqm!.toStringAsFixed(0) : '',
+      text: p?.displayAreaSqm != null
+          ? p!.displayAreaSqm!.toStringAsFixed(0)
+          : '',
     );
     _cityController = TextEditingController(text: p?.city ?? '');
     _districtController = TextEditingController(text: p?.district ?? '');
@@ -235,8 +237,7 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
   bool get _isOther => _propertyTypeId == 'other';
 
   bool get _supportsLevels => _isVilla || _isOther;
-  bool get _supportsRooms =>
-      _isApartment || _isOffice || _isOther;
+  bool get _supportsRooms => _isApartment || _isOffice || _isOther;
   bool get _supportsBathrooms =>
       _isApartment || _isShop || _isOffice || _isOther;
   // All types have total W×L in the new spec.
@@ -499,7 +500,8 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
     if (!_formKey.currentState!.validate()) return;
     final totalW = double.tryParse(_totalWidthController.text.trim());
     final totalL = double.tryParse(_totalLengthController.text.trim());
-    final hasTotalDims = totalW != null && totalW > 0 && totalL != null && totalL > 0;
+    final hasTotalDims =
+        totalW != null && totalW > 0 && totalL != null && totalL > 0;
     final hasAnyRoomDim = _rooms
         .map((r) => r.toRoom())
         .whereType<PropertyRoom>()
@@ -802,7 +804,8 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
   _TypeDetails _collectTypeDetails() {
     final totalW = double.tryParse(_totalWidthController.text.trim());
     final totalL = double.tryParse(_totalLengthController.text.trim());
-    final hasTotalDims = totalW != null && totalW > 0 && totalL != null && totalL > 0;
+    final hasTotalDims =
+        totalW != null && totalW > 0 && totalL != null && totalL > 0;
 
     final validRooms = _rooms
         .map((r) => r.toRoom())
@@ -813,7 +816,9 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
         ? validRooms
         : const <PropertyRoom>[];
     final roomEntries = rooms.where((r) => r.isRoom).toList(growable: false);
-    final bathEntries = rooms.where((r) => r.isBathroom).toList(growable: false);
+    final bathEntries = rooms
+        .where((r) => r.isBathroom)
+        .toList(growable: false);
 
     final numberOfLevels = _supportsLevels
         ? int.tryParse(_numberOfLevelsController.text.trim())
@@ -981,7 +986,23 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
               label: context.l10n.addprop_property_type_label,
               items: items,
               onChanged: (val) {
-                if (val != null) setState(() => _propertyTypeId = val);
+                if (val == null) return;
+                setState(() {
+                  _propertyTypeId = val;
+                  final supportsRooms = _isApartment || _isOffice || _isOther;
+                  final supportsBathrooms =
+                      _isApartment || _isShop || _isOffice || _isOther;
+                  final supportsLevels = _isVilla || _isOther;
+                  _rooms.removeWhere((r) {
+                    final isBath = r.type == 'bathroom';
+                    final remove = isBath ? !supportsBathrooms : !supportsRooms;
+                    if (remove) r.dispose();
+                    return remove;
+                  });
+                  if (!supportsLevels) {
+                    _numberOfLevelsController.clear();
+                  }
+                });
               },
             );
           },
@@ -1229,13 +1250,15 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
           children: [
             if (_supportsRooms)
               OutlinedButton.icon(
-                onPressed: () => setState(() => _rooms.add(_RoomFormData(type: 'room'))),
+                onPressed: () =>
+                    setState(() => _rooms.add(_RoomFormData(type: 'room'))),
                 icon: const Icon(Icons.add_rounded, size: 18),
                 label: Text(context.l10n.addprop_add_room),
               ),
             if (_supportsBathrooms)
               OutlinedButton.icon(
-                onPressed: () => setState(() => _rooms.add(_RoomFormData(type: 'bathroom'))),
+                onPressed: () =>
+                    setState(() => _rooms.add(_RoomFormData(type: 'bathroom'))),
                 icon: const Icon(Icons.add_rounded, size: 18),
                 label: Text(context.l10n.addprop_add_bathroom),
               ),
@@ -1253,7 +1276,9 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
     final defaultName = isBath
         ? context.l10n.addprop_bathroom_default_name(typeIndex)
         : context.l10n.addprop_room_default_name(typeIndex);
-    final title = room.name.text.trim().isEmpty ? defaultName : room.name.text.trim();
+    final title = room.name.text.trim().isEmpty
+        ? defaultName
+        : room.name.text.trim();
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -1266,7 +1291,11 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
         children: [
           Row(
             children: [
-              Icon(isBath ? Icons.bathroom_outlined : Icons.meeting_room_outlined, size: 18, color: AppColors.textSecondary),
+              Icon(
+                isBath ? Icons.bathroom_outlined : Icons.meeting_room_outlined,
+                size: 18,
+                color: AppColors.textSecondary,
+              ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -1305,7 +1334,9 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
                   controller: room.width,
                   label: context.l10n.addprop_room_width,
                   hint: context.l10n.addprop_dimensions_hint,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   textInputAction: TextInputAction.next,
                 ),
               ),
@@ -1315,7 +1346,9 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
                   controller: room.length,
                   label: context.l10n.addprop_room_length,
                   hint: context.l10n.addprop_dimensions_hint,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   textInputAction: TextInputAction.next,
                 ),
               ),

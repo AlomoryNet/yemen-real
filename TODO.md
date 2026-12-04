@@ -4,7 +4,7 @@ Living roadmap. Update as items are completed. Full change history stays in `AGE
 
 ## Next up
 
-- [/] **Property type-specific details redesign (2026-12-04, in progress)** —
+- [x] **Property type-specific details redesign (2026-12-04, USB verified)** -
   Follows `a25d67f` and user-confirmed spec: bathrooms as `property_rooms.type`
   (`room`/`bathroom`, W×L optional); villa/house `number_of_levels` nullable;
   at least one W×L pair required for all types; total W×L required if any room/bathroom
@@ -19,12 +19,13 @@ Living roadmap. Update as items are completed. Full change history stays in `AGE
   - [x] Demo generator updated for new shape.
   - [x] Apply new migration to linked Supabase DB (credentials from `.env` only).
   - [x] Update demo repopulation migration for new room-type/levels shape and apply safely (`20261204_repopulate_demo_property_details_v2.sql`; DB has 0 demo rows, migration is idempotent/conditional).
-  - [ ] USB end-to-end save round-trip on `ZY22G4C24N` for all types (create, save, reopen, edit).
-  - [x] `flutter analyze` clean, `flutter test` 230/230 passing. DTD/USB E2E still pending.
+  - [x] USB smoke/E2E on `ZY22G4C24N` (debug, demo mode, admin login): DTD connected, `get_runtime_errors` clean; detail checked for apartment/villa/land/shop/office (commission public, total W×L, levels, typed room/bathroom entries); add/edit type switching/residual-state check passed; fixed room dimension "m²m" formatting and type-switch residual room/bathroom/levels cleanup.
+  - [ ] Full create-save-reopen-edit round-trip on USB for all 6 types (including Other) still pending.
+  - [x] `flutter analyze` clean, `flutter test` 230/230 passing.
 
 - [ ] **P1 - Verification/polish (property details)**
-  - [ ] Land/Villa add/edit re-selection check on USB (previous UI navigation hiccup).
-  - [ ] Commission slider TalkBack semantics verified on-device (Semantics added; confirm announcement).
+  - [x] Land/Villa add/edit re-selection check on USB - fixed residual rooms/bathrooms/levels on type switch; verified on device.
+  - [ ] Commission slider TalkBack semantics verified on-device (Semantics(label,value) present; full TalkBack announcement not confirmed).
   - [ ] End-to-end create-save-reopen-edit round-trip on USB for apartment/villa/land/shop/office/other.
 
 - [ ] **P2 - Data/UX consistency**
@@ -32,6 +33,7 @@ Living roadmap. Update as items are completed. Full change history stays in `AGE
   - [ ] "1 bathrooms" pluralization / localized unit formatting in detail/spec chips.
   - [ ] Raw property type id shown in detail grid when type name missing - show localized fallback.
   - [ ] Add/edit NAF/empty content-desc accessibility pass for Flutter text fields (TalkBack/Scanner).
+  - [ ] Demo login shortcut email `user@yemenrealestate.local` fails validator (`.local` TLD > 4 chars) - pre-existing.
 
 - [ ] **P3 - Pre-existing M3/app issues (observed)**
   - [ ] Duplicate `GlobalKey` theme-brightness DTD errors (`KeyedSubtree-[<'theme-brightness-dark'>]` / `GlobalObjectKey`) - pre-existing, investigate root cause.

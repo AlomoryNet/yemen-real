@@ -112,7 +112,7 @@ Use when a feature needs on-device UI/runtime confirmation (preferred over emula
 - **Caveats**: uiautomator may show Flutter `EditText` as NAF/empty `content-desc` despite `InputDecoration.labelText`; confirm critical accessibility with TalkBack/Scanner if in doubt. Existing `AppThemeScope` brightness KeyedSubtree can produce duplicate-GlobalKey DTD errors unrelated to feature changes.
 
 ## Status - latest
-- Property details redesign - room/bathroom types + levels (committed/pushed `c3613a8`, 2026-12-04; USB E2E pending):
+- Property details redesign - room/bathroom types + levels (committed/pushed `c3613a8`, USB-verified 2026-12-04):
   Builds on `a25d67f` per confirmed spec: bathrooms modeled as `property_rooms.type`
   (`room`/`bathroom`, W×L optional); `properties.number_of_levels` nullable (villa/house);
   `area_sqm` kept nullable and hidden in UI for now (display uses total W×L); at least one
@@ -129,8 +129,15 @@ Use when a feature needs on-device UI/runtime confirmation (preferred over emula
     `displayAreaSqm`; add/edit has total W×L for all types, levels, room/bathroom type entries,
     spec validation, commission slider `Semantics`; detail shows total W×L area, levels, typed
     room/bathroom entries. Demo generator updated for 440 listings.
-  - Verification: `flutter analyze` clean; `flutter test` 230/230 passed. USB E2E save
-    round-trip, migration-on-seeded-demo verification, and DTD runtime check still pending.
+  - USB (ZY22G4C24N, debug, DTD connected, demo mode, admin login): DTD `get_runtime_errors`
+    clean. Detail checked for apartment/villa/land/shop/office: commission shown publicly,
+    total W×L/area, levels (villa), typed room/bathroom entries; no rooms/bathrooms/levels
+    for land. Add/edit type switching showed correct sections; re-selection residual
+    room/bathroom/levels state found and fixed (cleared on unsupported type change, verified).
+    Room dimension display "m²m" formatting bug found and fixed (English linear unit).
+  - Still pending: full create-save-reopen-edit round-trip on USB for all 6 types (including
+    Other), commission slider TalkBack announcement confirmation, migration verification on a
+    seeded-demo DB. `flutter analyze` clean; `flutter test` 230/230.
   - Prior: `a25d67f` (pushed) delivered initial property details+public commission baseline.
 
 - Geolocator cold-start ANR fix (committed/pushed 2026-12-03): fixed the recurring
