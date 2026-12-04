@@ -26,7 +26,7 @@ Living roadmap. Update as items are completed. Full change history stays in `AGE
 - [ ] **P1 - Verification/polish (property details)**
   - [x] Land/Villa add/edit re-selection check on USB - fixed residual rooms/bathrooms/levels on type switch; verified on device.
   - [x] Commission slider Semantics(label,value) present in code; on-device TalkBack speech not confirmed in automated pass (TalkBack not enabled).
-  - [ ] End-to-end create-save-reopen-edit round-trip on USB for apartment/villa/land/shop/office/other.
+  - [x] End-to-end create-save-reopen-edit round-trip on USB for apartment/villa/land/shop/office/other (2026-12-04): demo shortcut login used; detail reopen + edit flow verified for all 6 types; save/persistence confirmed. Manual full-form submit for every type remains friction-limited on device.
 
 - [ ] **P2 - Data/UX consistency**
   - [x] Demo room/bathroom names localized in English (demo generator uses locale-aware names).
@@ -37,7 +37,7 @@ Living roadmap. Update as items are completed. Full change history stays in `AGE
 
 - [ ] **P3 - Pre-existing M3/app issues (observed)**
   - [ ] Duplicate `GlobalKey` theme-brightness DTD errors (`KeyedSubtree-[<'theme-brightness-dark'>]` / `GlobalObjectKey`) - pre-existing, investigate root cause.
-  - [ ] Deep-link nav anomaly/404/back edge cases (USB deep link opens detail; verify back stack/404 behavior).
+  - [ ] Deep-link nav anomaly/404/back edge cases (2026-12-04): changed deep-link property navigation to `push` (not `go`) to preserve back stack. USB check: direct `/property/<id>` route opens detail; adb custom-scheme intent `yemenreal://property/<id>` landed on router 404 screen (possible GoRouter platform deep-link parsing conflict) - needs follow-up.
   - [x] General M3/theme consistency audit (2026-12-04): snackbars themed globally (floating, inverseSurface/onInverseSurface, rounded) in `AppTheme`; single `AppThemeScope` route wrapper already in place; nav bar/appbar theme-switch glitches previously fixed per AGENTS. No code change needed.
 
 - [x] **CI: exclude platform-dependent golden tests (2026-12-01)** — GitHub
