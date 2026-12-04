@@ -99,7 +99,15 @@ class MapOfflineNotifier extends StateNotifier<MapOfflineState> {
     if (region == null || state.downloading) return;
     try {
       await MapOfflineService.deleteRegion(region.id);
-      state = state.copyWith(clearRegion: true, clearProgress: true, clearError: true);
+      // Re-read from native storage so UI reflects actual state.
+      final regions = await MapOfflineService.listRegions();
+      final remaining = MapOfflineService.yemenRegion(regions);
+      state = state.copyWith(
+        region: remaining,
+        clearRegion: remaining == null,
+        clearProgress: true,
+        clearError: true,
+      );
     } catch (error) {
       state = state.copyWith(error: error.toString());
     }

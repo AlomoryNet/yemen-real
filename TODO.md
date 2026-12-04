@@ -366,7 +366,7 @@ Living roadmap. Update as items are completed. Full change history stays in `AGE
   [ ] **Things to be Fixed**
       - [x] The setting button in the drawer should be replaced in posission with the sign out button, now its signout -> setting, it should be setting -> signout. (2026-12-04: reordered drawer footer to Settings above Logout/Login; USB verified drawer order and Settings tap opens Settings.)
       - [x] Downloading the map in the settings screen should work in the backgroud in case user closes the app, the map will continue downloading with no problem. (2026-12-04: moved offline download state/subscription to app-level `mapOfflineDownloadProvider` so download continues when leaving Settings; reopening Settings reattaches to progress. On process kill, existing downloaded region is detected on restart; mid-download resume depends on MapLibre native behavior.)
-      - [ ] when pressing 'delete' button in the setting screen, the map does not realy deleted, check it out
+      - [x] when pressing 'delete' button in the setting screen, the map does not realy deleted, check it out (2026-12-05: delete now re-reads native offline regions after deletion and updates provider state from actual storage; prevents stale 'downloaded' state.)
       - [ ] On the Rental request, Property, Notification, these features should have edit/delete functionalities and delete notification functionality
       - [ ] In the Profile screen, add reset password functionality and other user-related functionalities, check and see what othre functions should a user have in his profile screen. 
       - [ ] the snackbar and other widgets still have colors issues, i told you to have a single route for themes and colors so that all the app works as expected
