@@ -323,6 +323,19 @@ Living roadmap. Update as items are completed. Full change history stays in `AGE
         using Flutter 3.47.6 stable and Java 17 (2026-11-28, uncommitted).
       - Production crash reporting (Sentry/Crashlytics).
 
+  [ ] **Things to be Fixed**
+      - [ ] The setting button in the drawer should be replaced in posission with the sign out button, now its signout -> setting, it should be setting -> signout.
+      - [ ] Downloading the map in the settings screen should work in the backgroud in case user closes the app, the map will continue downloading with no problem.
+      - [ ] when pressing 'delete' button in the setting screen, the map does not realy deleted, check it out
+      - [ ] On the Rental request, Property, Notification, these features should have edit/delete functionalities and delete notification functionality
+      - [ ] In the Profile screen, add reset password functionality and other user-related functionalities, check and see what othre functions should a user have in his profile screen. 
+      - [ ] the snackbar and other widgets still have colors issues, i told you to have a single route for themes and colors so that all the app works as expected
+      - [ ] the dark and light mode when being switched, an issue arise with the colors that can be seen when going back to dashboard in the nav bar and appbar, when switching tabs, it then work as expected
+      - [ ] when saving drafts in add property screen, where does that draft is saved and how the user will see it and then either edit or delete or publish.
+      - [ ] When trying publish property, it request to log in again, even tho i just logged in. After i log in again as the app asked, the propery has been publihs. check it out as the app should not request a login again in each property publication (correct me if i am wrong)
+      - [ ] Session is not saved, when pressing back button till the app close, or closing the app, later when returning to the app, it shows that i am not logged in (or session is dead or something like such) and have to relog in to continue using the app. check this out as well.
+      - [ ] Navigation flow, when going inside different screens other than dashboard, and pressed the native back button, it shows the snackbar to double press to go outside the app, where this is wrong, i do not want the navigation to be configured, i want it to be as native as it should be, new screen will be added to stack, native flutter code will show back button in the appbar, you do not need to configure it yourself, if there is any issues with the navigations, then tell me and we will think this thro together. 
+
 ## Recently completed (2026-11-25)
 
 - [x] **Dashboard FAB stack alignment.** The compact add-property FAB now uses
