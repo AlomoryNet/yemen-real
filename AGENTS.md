@@ -112,7 +112,7 @@ Use when a feature needs on-device UI/runtime confirmation (preferred over emula
 - **Caveats**: uiautomator may show Flutter `EditText` as NAF/empty `content-desc` despite `InputDecoration.labelText`; confirm critical accessibility with TalkBack/Scanner if in doubt. Existing `AppThemeScope` brightness KeyedSubtree can produce duplicate-GlobalKey DTD errors unrelated to feature changes.
 
 ## Status - latest
-- Property details redesign - room/bathroom types + levels (in progress, 2026-12-04):
+- Property details redesign - room/bathroom types + levels (committed/pushed `c3613a8`, 2026-12-04; USB E2E pending):
   Builds on `a25d67f` per confirmed spec: bathrooms modeled as `property_rooms.type`
   (`room`/`bathroom`, W×L optional); `properties.number_of_levels` nullable (villa/house);
   `area_sqm` kept nullable and hidden in UI for now (display uses total W×L); at least one
