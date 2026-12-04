@@ -70,6 +70,31 @@ class AppConstants {
     }
   }
 
+  static String getPropertyTypeFallbackName(String id) {
+    const ar = {
+      'apartment': 'شقة سكنية',
+      'land': 'أرض',
+      'villa': 'فيلا',
+      'shop': 'محل تجاري',
+      'office': 'مكتب',
+      'building': 'عمارة',
+      'farm': 'مزرعة',
+      'other': 'أخرى',
+    };
+    const en = {
+      'apartment': 'Apartment',
+      'land': 'Land',
+      'villa': 'Villa',
+      'shop': 'Shop',
+      'office': 'Office',
+      'building': 'Building',
+      'farm': 'Farm',
+      'other': 'Other',
+    };
+    final value = AppLocale.isArabic ? ar[id] : en[id];
+    return value ?? id;
+  }
+
   // Property Status
   static const String statusDraft = 'draft';
   static const String statusPending = 'pending';

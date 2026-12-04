@@ -29,11 +29,11 @@ Living roadmap. Update as items are completed. Full change history stays in `AGE
   - [ ] End-to-end create-save-reopen-edit round-trip on USB for apartment/villa/land/shop/office/other.
 
 - [ ] **P2 - Data/UX consistency**
-  - [ ] Demo room/bathroom names localized in English (currently Arabic in demo generator).
-  - [ ] "1 bathrooms" pluralization / localized unit formatting in detail/spec chips.
-  - [ ] Raw property type id shown in detail grid when type name missing - show localized fallback.
+  - [x] Demo room/bathroom names localized in English (demo generator uses locale-aware names).
+  - [x] "1 bathrooms" pluralization fixed in property detail (English singular when count is 1).
+  - [x] Raw property type id shown in detail grid when type name missing - fixed with localized fallback mapping.
   - [ ] Add/edit NAF/empty content-desc accessibility pass for Flutter text fields (TalkBack/Scanner).
-  - [ ] Demo login shortcut email `user@yemenrealestate.local` fails validator (`.local` TLD > 4 chars) - pre-existing.
+  - [x] Demo login shortcut email `user@yemenrealestate.local` fails validator (`.local` TLD > 4 chars) - fixed (validator accepts 2-63 char TLD).
 
 - [ ] **P3 - Pre-existing M3/app issues (observed)**
   - [ ] Duplicate `GlobalKey` theme-brightness DTD errors (`KeyedSubtree-[<'theme-brightness-dark'>]` / `GlobalObjectKey`) - pre-existing, investigate root cause.

@@ -3,6 +3,7 @@ import '../core/constants/app_constants.dart';
 import '../models/property.dart';
 import '../models/property_image.dart';
 import '../models/property_room.dart';
+import '../core/l10n/app_locale.dart';
 
 class YemenGovInfo {
   final String name;
@@ -539,7 +540,7 @@ class DemoPropertiesGenerator {
             roomList.add(PropertyRoom(
               id: 'd3300001-${(g + 1).toString().padLeft(4, '0')}-${i.toString().padLeft(4, '0')}-0${r.toString().padLeft(3, '0')}-000000000000',
               propertyId: propId,
-              name: 'غرفة ${r + 1}',
+              name: AppLocale.isArabic ? 'غرفة ${r + 1}' : 'Room ${r + 1}',
               type: 'room',
               widthM: w.toDouble(),
               lengthM: l.toDouble(),
@@ -552,7 +553,7 @@ class DemoPropertiesGenerator {
             roomList.add(PropertyRoom(
               id: 'd3300001-${(g + 1).toString().padLeft(4, '0')}-${i.toString().padLeft(4, '0')}-1${b.toString().padLeft(3, '0')}-000000000000',
               propertyId: propId,
-              name: 'حمام ${b + 1}',
+              name: AppLocale.isArabic ? 'حمام ${b + 1}' : 'Bathroom ${b + 1}',
               type: 'bathroom',
               widthM: w.toDouble(),
               lengthM: l.toDouble(),

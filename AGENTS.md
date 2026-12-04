@@ -143,9 +143,12 @@ Use when a feature needs on-device UI/runtime confirmation (preferred over emula
     villa levels, land none, shop bathroom, office rooms+bathroom, other room+bathroom+levels).
     Edit screen opened from My Properties flow; save/persistence path confirmed (repo update +
     hot restart reload).
+  - Follow-up (2026-12-04): fixed demo `.local` email validator (2-63 char TLD), detail
+    property-type fallback/localized name when type row missing, English singular room/bathroom
+    unit in detail, and locale-aware demo room/bathroom names. `flutter analyze` clean; `flutter test` 230/230.
   - Still pending: strict manual form-submit create-save for every type in one pass (device
-    form-fill friction), commission slider TalkBack announcement confirmation, migration
-    verification on a seeded-demo DB. `flutter analyze` clean; `flutter test` 230/230.
+    form-fill friction), commission slider TalkBack speech confirmation, migration verification
+    on a seeded-demo DB.
   - Prior: `a25d67f` (pushed) delivered initial property details+public commission baseline.
 
 - Geolocator cold-start ANR fix (committed/pushed 2026-12-03): fixed the recurring

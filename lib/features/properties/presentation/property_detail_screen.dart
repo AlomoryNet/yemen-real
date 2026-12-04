@@ -10,6 +10,7 @@ import 'package:yemen_real_estate_portal/core/theme/app_fonts.dart';
 import 'package:latlong2/latlong.dart' hide Path;
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/l10n/app_locale.dart';
 import '../../../core/constants/map_sources.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme_scope.dart';
@@ -741,7 +742,17 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
               _buildFeatureItem(
                 Icons.category_outlined,
                 context.l10n.detail_property_type,
-                property.propertyType?.nameAr ?? property.propertyTypeId,
+                property.propertyType != null
+                    ? AppConstants.localizedName(
+                        arabic: property.propertyType!.nameAr,
+                        english: property.propertyType!.nameEn,
+                        fallback: AppConstants.getPropertyTypeFallbackName(
+                          property.propertyTypeId,
+                        ),
+                      )
+                    : AppConstants.getPropertyTypeFallbackName(
+                        property.propertyTypeId,
+                      ),
               ),
               if (property.numberOfLevels != null &&
                   property.numberOfLevels! > 0)
@@ -760,13 +771,13 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                 _buildFeatureItem(
                   Icons.bed_outlined,
                   context.l10n.detail_bedrooms,
-                  '${property.bedrooms} ${context.l10n.detail_rooms_unit}',
+                  '${property.bedrooms} ${property.bedrooms == 1 && !AppLocale.isArabic ? 'room' : context.l10n.detail_rooms_unit}',
                 ),
               if (property.bathrooms > 0)
                 _buildFeatureItem(
                   Icons.bathtub_outlined,
                   context.l10n.detail_bathrooms,
-                  '${property.bathrooms} ${context.l10n.detail_bathrooms_unit}',
+                  '${property.bathrooms} ${property.bathrooms == 1 && !AppLocale.isArabic ? 'bathroom' : context.l10n.detail_bathrooms_unit}',
                 ),
               _buildFeatureItem(
                 Icons.visibility_outlined,
