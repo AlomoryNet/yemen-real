@@ -620,7 +620,20 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
 
   Future<void> _saveProperty({required String status}) async {
     final authUser = ref.read(authProvider).user;
-    if (authUser == null || !authUser.isVerified) {
+    if (authUser == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            context.l10n.addprop_login_required_desc,
+            style: AppFonts.cairo(),
+          ),
+          backgroundColor: AppColors.error,
+        ),
+      );
+      context.push('/login');
+      return;
+    }
+    if (!authUser.isVerified) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -1986,6 +1999,19 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authProvider);
+
+    if (authState.isLoading) {
+      return Scaffold(
+        appBar: AppHeader(
+          title: context.l10n.title_add_property,
+          showBack: true,
+        ),
+        drawer: Responsive.isDesktop(context) ? null : const AppDrawer(),
+        body: const AppPageBody(
+          child: Center(child: CircularProgressIndicator()),
+        ),
+      );
+    }
 
     if (!authState.isAuthenticated) {
       return Scaffold(

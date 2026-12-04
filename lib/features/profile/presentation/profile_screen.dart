@@ -76,6 +76,22 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     }
   }
 
+  Future<void> _sendPasswordReset() async {
+    final email = ref.read(authProvider).user?.email;
+    if (email == null || email.isEmpty) return;
+    final ok = await ref.read(authProvider.notifier).sendPasswordReset(email);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          ok ? context.l10n.forgot_link_sent : (ref.read(authProvider).errorMessage ?? context.l10n.prof_update_failure),
+          style: AppFonts.cairo(),
+        ),
+        backgroundColor: ok ? AppColors.success : AppColors.error,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authProvider);
@@ -390,6 +406,20 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         const SizedBox(height: 32),
 
                         // Sign Out & Security
+                        OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppColors.primary,
+                            side: const BorderSide(color: AppColors.primary),
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 14,
+                              horizontal: 20,
+                            ),
+                          ),
+                          icon: const Icon(Icons.lock_reset_outlined, size: 18),
+                          label: Text(context.l10n.forgot_title),
+                          onPressed: _sendPasswordReset,
+                        ),
+                        const SizedBox(height: 12),
                         OutlinedButton.icon(
                           style: OutlinedButton.styleFrom(
                             foregroundColor: AppColors.error,

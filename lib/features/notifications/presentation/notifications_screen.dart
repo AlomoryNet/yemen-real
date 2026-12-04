@@ -190,6 +190,15 @@ class _NotificationTile extends ConsumerWidget {
             ),
           ],
         ),
+        trailing: IconButton(
+          tooltip: context.l10n.delete,
+          icon: const Icon(Icons.delete_outline_rounded),
+          onPressed: () async {
+            await ref
+                .read(notificationsProvider.notifier)
+                .deleteNotification(item.id);
+          },
+        ),
         onTap: () async {
           await ref
               .read(notificationsProvider.notifier)

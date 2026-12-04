@@ -145,7 +145,32 @@ class MyRentalRequestsScreen extends ConsumerWidget {
                                               ),
                                             ),
                                           ),
-                                          StatusBadge.rentalRequest(req.status),
+                                          Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              StatusBadge.rentalRequest(req.status),
+                                              IconButton(
+                                                tooltip: context.l10n.delete,
+                                                icon: const Icon(Icons.delete_outline_rounded, size: 20),
+                                                onPressed: () async {
+                                                  final ok = await showDialog<bool>(
+                                                    context: context,
+                                                    builder: (ctx) => AlertDialog(
+                                                      title: Text(context.l10n.delete),
+                                                      content: Text('${context.l10n.delete}?'),
+                                                      actions: [
+                                                        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(context.l10n.cancel)),
+                                                        FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(context.l10n.delete)),
+                                                      ],
+                                                    ),
+                                                  );
+                                                  if (ok != true) return;
+                                                  await ref.read(rentalRequestRepositoryProvider).deleteRentalRequest(req.id, tenantId: authState.user!.id);
+                                                  ref.invalidate(userRentalRequestsProvider);
+                                                },
+                                              ),
+                                            ],
+                                          ),
                                         ],
                                       ),
                                       const SizedBox(height: 12),

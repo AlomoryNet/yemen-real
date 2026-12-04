@@ -298,6 +298,11 @@ class _MyPropertiesScreenState extends ConsumerState<MyPropertiesScreen> {
             value: stats.pending,
             label: context.l10n.status_pending,
           ),
+          _statTile(
+            icon: Icons.drafts_outlined,
+            value: stats.draft,
+            label: context.l10n.status_draft,
+          ),
         ];
 
         return isWide

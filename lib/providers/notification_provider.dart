@@ -63,6 +63,20 @@ class NotificationsNotifier extends StateNotifier<AsyncValue<List<NotificationIt
       // Keep the current list and let the user retry.
     }
   }
+
+  Future<void> deleteNotification(String id) async {
+    final userId = _ref.read(authProvider).user?.id;
+    if (userId == null) return;
+
+    try {
+      await _ref
+          .read(notificationRepositoryProvider)
+          .deleteNotification(id: id, userId: userId);
+      await loadNotifications();
+    } catch (_) {
+      // Keep the current list and let the user retry.
+    }
+  }
 }
 
 final notificationsProvider =

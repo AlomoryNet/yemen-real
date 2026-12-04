@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../config/app_config.dart';
 import '../core/constants/app_constants.dart';
@@ -27,9 +28,37 @@ class AuthRepository {
     return 'yemenreal://login-callback';
   }
 
+  static const _kDemoUserId = 'demo_current_user_id';
+
+  Future<void> _persistDemoSession(String? userId) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (userId == null) {
+        await prefs.remove(_kDemoUserId);
+      } else {
+        await prefs.setString(_kDemoUserId, userId);
+      }
+    } catch (_) {}
+  }
+
   /// Check current active user profile
   Future<UserProfile?> getCurrentUser() async {
     if (AppConfig.isDemoMode || _client == null) {
+      if (SupabaseService.demoCurrentUser == null) {
+        try {
+          final prefs = await SharedPreferences.getInstance();
+          final savedId = prefs.getString(_kDemoUserId);
+          if (savedId != null && savedId.isNotEmpty) {
+            SupabaseService.ensureDemoData();
+            for (final user in SupabaseService.demoUsers) {
+              if (user.id == savedId) {
+                SupabaseService.demoCurrentUser = user;
+                break;
+              }
+            }
+          }
+        } catch (_) {}
+      }
       return SupabaseService.demoCurrentUser;
     }
 
@@ -96,6 +125,7 @@ class AuthRepository {
           isVerified: true,
           createdAt: DateTime.now(),
         );
+        await _persistDemoSession(SupabaseService.demoCurrentUser!.id);
         return SupabaseService.demoCurrentUser!;
       }
 
@@ -125,6 +155,7 @@ class AuthRepository {
             isVerified: true,
             createdAt: DateTime.now(),
           );
+      await _persistDemoSession(SupabaseService.demoCurrentUser!.id);
       return SupabaseService.demoCurrentUser!;
     }
 
@@ -282,6 +313,7 @@ class AuthRepository {
   Future<void> signOut() async {
     if (AppConfig.isDemoMode || _client == null) {
       SupabaseService.demoCurrentUser = null;
+      await _persistDemoSession(null);
       return;
     }
     await _client.auth.signOut();

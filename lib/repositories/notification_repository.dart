@@ -89,6 +89,27 @@ class NotificationRepository {
     }
   }
 
+  Future<void> deleteNotification({
+    required String id,
+    required String userId,
+  }) async {
+    if (AppConfig.isDemoMode) {
+      SupabaseService.demoNotifications.removeWhere(
+        (item) => item.id == id && item.userId == userId,
+      );
+      return;
+    }
+
+    final client = SupabaseService.client;
+    if (client == null) return;
+
+    try {
+      await client.from(table).delete().eq('id', id).eq('user_id', userId);
+    } catch (e) {
+      throw AppException.fromSupabase(e);
+    }
+  }
+
   void _seedDemoNotifications(String userId) {
     if (SupabaseService.demoNotifications.any(
       (item) => item.userId == userId,

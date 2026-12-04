@@ -270,4 +270,21 @@ class RentalRequestRepository {
       throw AppException.fromSupabase(e);
     }
   }
+
+  Future<void> deleteRentalRequest(String requestId, {String? tenantId}) async {
+    if (AppConfig.isDemoMode || _client == null) {
+      SupabaseService.demoRentalRequests.removeWhere(
+        (r) => r.id == requestId && (tenantId == null || r.userId == tenantId),
+      );
+      return;
+    }
+
+    try {
+      var query = _client.from('rental_requests').delete().eq('id', requestId);
+      if (tenantId != null) query = query.eq('user_id', tenantId);
+      await query;
+    } catch (e) {
+      throw AppException.fromSupabase(e);
+    }
+  }
 }

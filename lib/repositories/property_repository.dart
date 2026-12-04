@@ -609,6 +609,9 @@ class PropertyRepository {
         pending: owned
             .where((p) => p.status == AppConstants.statusPending)
             .length,
+        draft: owned
+            .where((p) => p.status == AppConstants.statusDraft)
+            .length,
       );
     }
 
@@ -623,16 +626,19 @@ class PropertyRepository {
           .whereType<String>();
       var published = 0;
       var pending = 0;
+      var draft = 0;
       var total = 0;
       for (final status in statuses) {
         total++;
         if (status == AppConstants.statusPublished) published++;
         if (status == AppConstants.statusPending) pending++;
+        if (status == AppConstants.statusDraft) draft++;
       }
       return UserPropertyStats(
         total: total,
         published: published,
         pending: pending,
+        draft: draft,
       );
     } catch (e) {
       throw AppException.fromSupabase(e);

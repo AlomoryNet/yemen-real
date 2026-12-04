@@ -7,9 +7,11 @@ class UserPropertyStats {
     this.total = 0,
     this.published = 0,
     this.pending = 0,
+    this.draft = 0,
   });
 
   final int total;
   final int published;
   final int pending;
+  final int draft;
 }
