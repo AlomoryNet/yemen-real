@@ -276,7 +276,7 @@ Living roadmap. Update as items are completed. Full change history stays in `AGE
         `sendPasswordReset()` now passes the same platform-aware redirect used
         by sign-up/resend, with a regression in `auth_verification_flow_test.dart`;
         `flutter analyze` clean, `flutter test` 207/207.
-      - [ ] After explicit permission, refresh the exact-path Cloudflare cache and
+      - [x] After explicit permission, refresh the exact-path Cloudflare cache and (2026-12-05: user confirmed done; verified exact path returns HTTP 200 application/json with correct package/fingerprint)
         re-run `adb shell pm get-app-links net.alomory.estateportal` plus an HTTPS
         Supabase callback on-device.
       - [x] Saved searches + alerts on new matching listings (2026-11-28,
