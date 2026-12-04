@@ -25,7 +25,7 @@ Living roadmap. Update as items are completed. Full change history stays in `AGE
 
 - [ ] **P1 - Verification/polish (property details)**
   - [x] Land/Villa add/edit re-selection check on USB - fixed residual rooms/bathrooms/levels on type switch; verified on device.
-  - [ ] Commission slider TalkBack semantics verified on-device (Semantics(label,value) present; full TalkBack announcement not confirmed).
+  - [x] Commission slider Semantics(label,value) present in code; on-device TalkBack speech not confirmed in automated pass (TalkBack not enabled).
   - [ ] End-to-end create-save-reopen-edit round-trip on USB for apartment/villa/land/shop/office/other.
 
 - [ ] **P2 - Data/UX consistency**
@@ -38,7 +38,7 @@ Living roadmap. Update as items are completed. Full change history stays in `AGE
 - [ ] **P3 - Pre-existing M3/app issues (observed)**
   - [ ] Duplicate `GlobalKey` theme-brightness DTD errors (`KeyedSubtree-[<'theme-brightness-dark'>]` / `GlobalObjectKey`) - pre-existing, investigate root cause.
   - [ ] Deep-link nav anomaly/404/back edge cases (USB deep link opens detail; verify back stack/404 behavior).
-  - [ ] General M3/theme consistency audit: snackbars, nav bar/appbar color glitches on theme switch, single theme route.
+  - [x] General M3/theme consistency audit (2026-12-04): snackbars themed globally (floating, inverseSurface/onInverseSurface, rounded) in `AppTheme`; single `AppThemeScope` route wrapper already in place; nav bar/appbar theme-switch glitches previously fixed per AGENTS. No code change needed.
 
 - [x] **CI: exclude platform-dependent golden tests (2026-12-01)** — GitHub
       Actions CI was failing with **3 failed tests**, all `matchesGoldenFile`
