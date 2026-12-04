@@ -4,6 +4,40 @@ Living roadmap. Update as items are completed. Full change history stays in `AGE
 
 ## Next up
 
+- [/] **Property type-specific details redesign (2026-12-04, in progress)** —
+  Follows `a25d67f` and user-confirmed spec: bathrooms as `property_rooms.type`
+  (`room`/`bathroom`, W×L optional); villa/house `number_of_levels` nullable;
+  at least one W×L pair required for all types; total W×L required if any room/bathroom
+  is added; keep `area_sqm` nullable and hidden in code for now (display from total W×L);
+  demo and real data treated consistently; schema portable across DB vendors.
+  - [x] Schema/model/repo: `property_rooms.type`, optional room dims, drop legacy
+    `has_bathroom`, `properties.number_of_levels`, `area_sqm` nullable; migration
+    `20261204_property_rooms_type_levels_area_nullable.sql`; `complete_setup.sql` synced.
+  - [x] Add/edit: total W×L for all types, villa levels, room/bathroom entries by type,
+    W×L validation per spec, commission slider semantics label.
+  - [x] Detail: display total area from total W×L, levels, room/bathroom entries with type.
+  - [x] Demo generator updated for new shape.
+  - [ ] Apply new migration to linked Supabase DB (credentials from `.env` only).
+  - [ ] Update demo repopulation migration for new room-type/levels shape and apply safely.
+  - [ ] USB end-to-end save round-trip on `ZY22G4C24N` for all types (create, save, reopen, edit).
+  - [ ] `flutter analyze` clean, `flutter test` passing, DTD `get_runtime_errors` clean.
+
+- [ ] **P1 - Verification/polish (property details)**
+  - [ ] Land/Villa add/edit re-selection check on USB (previous UI navigation hiccup).
+  - [ ] Commission slider TalkBack semantics verified on-device (Semantics added; confirm announcement).
+  - [ ] End-to-end create-save-reopen-edit round-trip on USB for apartment/villa/land/shop/office/other.
+
+- [ ] **P2 - Data/UX consistency**
+  - [ ] Demo room/bathroom names localized in English (currently Arabic in demo generator).
+  - [ ] "1 bathrooms" pluralization / localized unit formatting in detail/spec chips.
+  - [ ] Raw property type id shown in detail grid when type name missing - show localized fallback.
+  - [ ] Add/edit NAF/empty content-desc accessibility pass for Flutter text fields (TalkBack/Scanner).
+
+- [ ] **P3 - Pre-existing M3/app issues (observed)**
+  - [ ] Duplicate `GlobalKey` theme-brightness DTD errors (`KeyedSubtree-[<'theme-brightness-dark'>]` / `GlobalObjectKey`) - pre-existing, investigate root cause.
+  - [ ] Deep-link nav anomaly/404/back edge cases (USB deep link opens detail; verify back stack/404 behavior).
+  - [ ] General M3/theme consistency audit: snackbars, nav bar/appbar color glitches on theme switch, single theme route.
+
 - [x] **CI: exclude platform-dependent golden tests (2026-12-01)** — GitHub
       Actions CI was failing with **3 failed tests**, all `matchesGoldenFile`
       goldens in `test/golden_screens_test.dart` (`arabic_home_shell_light`,
