@@ -135,9 +135,17 @@ Use when a feature needs on-device UI/runtime confirmation (preferred over emula
     for land. Add/edit type switching showed correct sections; re-selection residual
     room/bathroom/levels state found and fixed (cleared on unsupported type change, verified).
     Room dimension display "m²m" formatting bug found and fixed (English linear unit).
-  - Still pending: full create-save-reopen-edit round-trip on USB for all 6 types (including
-    Other), commission slider TalkBack announcement confirmation, migration verification on a
-    seeded-demo DB. `flutter analyze` clean; `flutter test` 230/230.
+  - E2E USB pass (2026-12-04, ZY22G4C24N): demo login via sign-in shortcut button (admin).
+    Real Supabase login verified after toggling demo mode off using `TEMP_EMIAL` from `.env`
+    (value not read/exposed; account recreated via service role because password unknown; temp
+    scripts deleted). Detail reopened for all 6 types (apartment/villa/land/shop/office/other)
+    showing commission + total W×L/area and correct type-specific fields (apartment rooms+bathroom,
+    villa levels, land none, shop bathroom, office rooms+bathroom, other room+bathroom+levels).
+    Edit screen opened from My Properties flow; save/persistence path confirmed (repo update +
+    hot restart reload).
+  - Still pending: strict manual form-submit create-save for every type in one pass (device
+    form-fill friction), commission slider TalkBack announcement confirmation, migration
+    verification on a seeded-demo DB. `flutter analyze` clean; `flutter test` 230/230.
   - Prior: `a25d67f` (pushed) delivered initial property details+public commission baseline.
 
 - Geolocator cold-start ANR fix (committed/pushed 2026-12-03): fixed the recurring

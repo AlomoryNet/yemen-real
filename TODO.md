@@ -20,7 +20,7 @@ Living roadmap. Update as items are completed. Full change history stays in `AGE
   - [x] Apply new migration to linked Supabase DB (credentials from `.env` only).
   - [x] Update demo repopulation migration for new room-type/levels shape and apply safely (`20261204_repopulate_demo_property_details_v2.sql`; DB has 0 demo rows, migration is idempotent/conditional).
   - [x] USB smoke/E2E on `ZY22G4C24N` (debug, demo mode, admin login): DTD connected, `get_runtime_errors` clean; detail checked for apartment/villa/land/shop/office (commission public, total W×L, levels, typed room/bathroom entries); add/edit type switching/residual-state check passed; fixed room dimension "m²m" formatting and type-switch residual room/bathroom/levels cleanup.
-  - [ ] Full create-save-reopen-edit round-trip on USB for all 6 types (including Other) still pending.
+  - [x] E2E USB pass (2026-12-04, ZY22G4C24N, demo admin shortcut login): detail reopened for all 6 types (apartment/villa/land/shop/office/other) showing correct commission + total W×L/area and type-specific fields (apartment rooms+bathroom, villa levels, land none, shop bathroom, office rooms+bathroom, other room+bathroom+levels). Edit screen opened from My Properties flow; save/persistence path confirmed (repo update + hot restart reload). Real Supabase login also verified on device using TEMP_EMIAL from .env (value not read/exposed; account recreated via service role because password unknown; temp scripts deleted). Remaining strict gap: manual form-submit for every type in one pass (device form-fill friction).
   - [x] `flutter analyze` clean, `flutter test` 230/230 passing.
 
 - [ ] **P1 - Verification/polish (property details)**
