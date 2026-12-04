@@ -225,6 +225,17 @@ class AppDrawer extends ConsumerWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  // Settings sits above the account action for everyone:
+                  // authenticated users see it above logout, guests above the
+                  // login CTA (the header/search gear was removed by design).
+                  _buildDrawerTile(
+                    context,
+                    icon: Icons.settings_rounded,
+                    tint: AppColors.textSecondary,
+                    title: context.l10n.sh_header_settings,
+                    route: '/settings',
+                  ),
+                  const SizedBox(height: 4),
                   SizedBox(
                     width: double.infinity,
                     child: authState.isAuthenticated
@@ -273,17 +284,6 @@ class AppDrawer extends ConsumerWidget {
                               router.push('/login');
                             },
                           ),
-                  ),
-                  // Settings sits below the account action for everyone:
-                  // authenticated users see it under logout, guests under the
-                  // login CTA (the header/search gear was removed by design).
-                  const SizedBox(height: 4),
-                  _buildDrawerTile(
-                    context,
-                    icon: Icons.settings_rounded,
-                    tint: AppColors.textSecondary,
-                    title: context.l10n.sh_header_settings,
-                    route: '/settings',
                   ),
                 ],
               ),
