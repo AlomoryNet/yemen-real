@@ -103,9 +103,16 @@ Future<({bool handled, DateTime? lastBackPressTime})> appBackPress({
       currentLocation == '/' || currentLocation.isEmpty || isAuthFlow;
   // `canPop` is the reliable signal for a real Navigator stack: root has no
   // route to pop, while a pushed auth screen/dialog/bottom sheet always does.
-  final canPopOverlay = nav != null && nav.canPop();
+  // Prefer GoRouter's canPop (source of truth for pushed routes); fall back to
+  // the NavigatorState for overlay routes not owned by GoRouter.
+  final canPopOverlay =
+      appRouter.canPop() || (nav != null && nav.canPop());
   if (canPopOverlay) {
-    nav.pop();
+    if (appRouter.canPop()) {
+      appRouter.pop();
+    } else {
+      nav?.pop();
+    }
     return (handled: true, lastBackPressTime: lastBackPressTime);
   }
 
