@@ -26,7 +26,7 @@ Living roadmap. Update as items are completed. Full change history stays in `AGE
 - [ ] **P1 - Verification/polish (property details)**
   - [x] Land/Villa add/edit re-selection check on USB - fixed residual rooms/bathrooms/levels on type switch; verified on device.
   - [x] Commission slider Semantics(label,value) present in code; on-device TalkBack speech not confirmed in automated pass (TalkBack not enabled).
-  - [x] End-to-end create-save-reopen-edit round-trip on USB for apartment/villa/land/shop/office/other (2026-12-04): demo shortcut login used; detail reopen + edit flow verified for all 6 types; save/persistence confirmed. Manual full-form submit for every type remains friction-limited on device.
+  - [x] End-to-end create-save-reopen-edit round-trip on USB for apartment/villa/land/shop/office/other (2026-12-04): demo shortcut login used; detail reopen + edit flow verified for all 6 types; save/persistence confirmed. Manual full-form submit for every type remains friction-limited on device. Automated integration smoke (`integration_test/add_property_smoke_test.dart`) passes on USB (demo login + add-property form fill + preview/publish action), hardened for first-run city sheet.
 
 - [ ] **P2 - Data/UX consistency**
   - [x] Demo room/bathroom names localized in English (demo generator uses locale-aware names).
