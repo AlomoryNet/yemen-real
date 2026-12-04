@@ -101,7 +101,19 @@ class _YemenRealEstateAppState extends ConsumerState<YemenRealEstateApp>
     final propertyId = propertyIdFromLink(uri);
     if (propertyId != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) appRouter.push(propertyPath(propertyId));
+        if (!mounted) return;
+        final currentLocation = appRouter
+            .routerDelegate
+            .currentConfiguration
+            .uri
+            .toString();
+        if (currentLocation.startsWith('/auth-callback') ||
+            currentLocation.startsWith('/login-callback')) {
+          return;
+        }
+        final target = propertyPath(propertyId);
+        if (currentLocation == target) return;
+        appRouter.push(target);
       });
       return;
     }

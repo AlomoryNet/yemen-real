@@ -37,7 +37,11 @@ Living roadmap. Update as items are completed. Full change history stays in `AGE
 
 - [ ] **P3 - Pre-existing M3/app issues (observed)**
   - [ ] Duplicate `GlobalKey` theme-brightness DTD errors (`KeyedSubtree-[<'theme-brightness-dark'>]` / `GlobalObjectKey`) - pre-existing, investigate root cause.
-  - [ ] Deep-link nav anomaly/404/back edge cases (2026-12-04): changed deep-link property navigation to `push` (not `go`) to preserve back stack. USB check: direct `/property/<id>` route opens detail; adb custom-scheme intent `yemenreal://property/<id>` landed on router 404 screen (possible GoRouter platform deep-link parsing conflict) - needs follow-up.
+  - [x] Deep-link nav anomaly/404/back edge cases (2026-12-04, USB ZY22G4C24N): fixed custom-scheme deep links landing on router 404 by adding GoRouter redirect for `yemenreal://property/<id>`; changed listener navigation to `push` with same-target guard to preserve back stack. Verified flows:
+    - Home -> deep link valid property -> detail: Flutter back -> Home; native back -> Home.
+    - Settings -> deep link valid property -> detail: native back -> Settings (stack preserved).
+    - Home -> deep link invalid property id -> detail not-found screen (not router 404): Flutter back -> Home.
+    - Direct `/property/<id>` route opens detail normally.
   - [x] General M3/theme consistency audit (2026-12-04): snackbars themed globally (floating, inverseSurface/onInverseSurface, rounded) in `AppTheme`; single `AppThemeScope` route wrapper already in place; nav bar/appbar theme-switch glitches previously fixed per AGENTS. No code change needed.
 
 - [x] **CI: exclude platform-dependent golden tests (2026-12-01)** — GitHub

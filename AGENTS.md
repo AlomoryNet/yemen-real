@@ -110,6 +110,7 @@ Use when a feature needs on-device UI/runtime confirmation (preferred over emula
 - **Screenshots/temp**: save to `$env:TEMP\opencode\...`; delete after use. Never commit scratch files.
 - **Property details/commission checks**: detail shows commission publicly; add/edit commission slider is sale 0-10% / rent 0-50%; apartment = rooms with W×L+optional bathroom; land/villa = total W/L only; shop = total W/L+optional bathroom; office/other = hybrid. Confirm dimensions/room details render on detail by type.
 - **UI/UX inspection (required during USB checks)**: while inspecting the device, actively verify UI/UX for unusual behavior, runtime errors, app crashes, theme inconsistency, wrong sizes, button/theme mismatches, overflow, broken states, and navigation/back-stack issues. Report findings and document them in `TODO.md` (next iteration or by priority). ALWAYS follow the `material-design-3-ui` skill when doing UI/UX enhancements, modifications, or creation.
+- **Navigation flow verification (important, required during USB checks)**: verify the actual navigation flow end-to-end. For each tested screen, confirm where the Android/native back button goes, where the Flutter/AppBar back button goes, and where in-app buttons (cancel/close/done/home) go. For deep links, verify: deep link opens the expected screen, then native back, Flutter back, and any in-app back/home action each lead to the correct destination (no 404, no unexpected exit, no wrong stack). Document any confusing or broken flow in `TODO.md` with screen -> action -> expected -> actual.
 - **Caveats**: uiautomator may show Flutter `EditText` as NAF/empty `content-desc` despite `InputDecoration.labelText`; confirm critical accessibility with TalkBack/Scanner if in doubt. Existing `AppThemeScope` brightness KeyedSubtree can produce duplicate-GlobalKey DTD errors unrelated to feature changes.
 
 ## Status - latest
@@ -146,7 +147,9 @@ Use when a feature needs on-device UI/runtime confirmation (preferred over emula
     hot restart reload).
   - Follow-up (2026-12-04): fixed demo `.local` email validator (2-63 char TLD), detail
     property-type fallback/localized name when type row missing, English singular room/bathroom
-    unit in detail, and locale-aware demo room/bathroom names. `flutter analyze` clean; `flutter test` 230/230.
+    unit in detail, and locale-aware demo room/bathroom names. Deep-link fix: GoRouter redirect
+    for `yemenreal://property/<id>` + listener `push` with same-target guard; USB verified
+    (valid/invalid deep link, Flutter/native back, back-stack from Settings). `flutter analyze` clean; `flutter test` 230/230.
   - Still pending: strict manual form-submit create-save for every type in one pass (device
     form-fill friction), commission slider TalkBack speech confirmation, migration verification
     on a seeded-demo DB.

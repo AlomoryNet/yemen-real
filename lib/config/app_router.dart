@@ -179,6 +179,16 @@ CustomTransitionPage<void> _tabPage(
 final GoRouter appRouter = GoRouter(
   navigatorKey: rootNavigatorKey,
   initialLocation: '/',
+  redirect: (context, state) {
+    final uri = state.uri;
+    if (uri.scheme == 'yemenreal' && uri.host == 'property') {
+      final segments = uri.pathSegments.where((s) => s.isNotEmpty).toList();
+      if (segments.length == 1) {
+        return '/property/${Uri.encodeComponent(segments.first)}';
+      }
+    }
+    return null;
+  },
   errorBuilder: (context, state) => Scaffold(
     appBar: AppBar(title: Text(context.l10n.sh_router_not_found)),
     body: Center(
