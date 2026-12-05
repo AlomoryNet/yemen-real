@@ -1,31 +1,23 @@
-# Database & Cache ERD
+﻿# Database & Cache ERD
 
 Two separated Mermaid `erDiagram` blocks: remote Supabase database and local cache (Hive CE + SharedPreferences).
 
-## 1. Remote Database — Supabase Postgres
+## 1. Remote Database - Supabase Postgres
 
 ```mermaid
 erDiagram
-    PROPERTIES ||--o{ PROPERTY_ROOMS : "contains (room/bathroom, optional W×L)"
+    PROPERTIES ||--o{ PROPERTY_ROOMS : "contains"
     PROPERTIES ||--o{ PROPERTY_IMAGES : "has"
     PROPERTIES }o--|| PROFILES : "owned_by"
-    PROPERTIES }o--|{ COMMISSIONS : "commission per sale/rent"
-    PROPERTIES }o--|{ SAVED_SEARCHES : "matched by notify_saved_search_matches()"
-    PROPERTIES }o--|{ RENTAL_REQUESTS : "tenant requests about"
-    PROPERTIES }o--|{ REPORTS : "reported by users"
+    PROPERTIES ||--o{ COMMISSIONS : "commission"
+    PROPERTIES ||--o{ RENTAL_REQUESTS : "requested_for"
+    PROPERTIES ||--o{ REPORTS : "reported"
 
-    PROPERTY_ROOMS ||--|{ PROPERTY_IMAGES : "room images (optional)"
-
-    PROFILES ||--o{ SAVED_SEARCHES : "creates (excludes own searches)"
-    PROFILES ||--o{ RENTAL_REQUESTS : "tenant submits"
-    PROFILES ||--o{ COMMISSIONS : "agent earns"
+    PROFILES ||--o{ SAVED_SEARCHES : "creates"
+    PROFILES ||--o{ RENTAL_REQUESTS : "submits"
+    PROFILES ||--o{ COMMISSIONS : "earns"
     PROFILES ||--o{ NOTIFICATIONS : "receives"
     PROFILES ||--o{ REPORTS : "files"
-
-    SAVED_SEARCHES }o--|| PROPERTIES : "matches properties (gov/district contains)"
-    RENTAL_REQUESTS }o--|| PROPERTIES : "references property_id"
-    COMMISSIONS }o--|| PROPERTIES : "references property_id"
-    NOTIFICATIONS }o--|| PROFILES : "user_id"
 
     PROPERTIES {
         string id PK
@@ -38,8 +30,8 @@ erDiagram
         string currency "YER|SAR|USD"
         string property_type "apartment|villa|land|shop|office|other"
         string deal_type "sale|rent"
-        int? number_of_levels "villa/house only"
-        decimal? area_sqm "nullable, hidden in UI"
+        int number_of_levels "nullable, villa/house only"
+        decimal area_sqm "nullable, hidden in UI"
         string location_type "point|area"
         int radius_meters "0 or 100"
         decimal lat
@@ -55,8 +47,8 @@ erDiagram
         string id PK
         string property_id FK
         string type "room|bathroom"
-        decimal? width_m
-        decimal? length_m
+        decimal width_m "nullable"
+        decimal length_m "nullable"
     }
 
     PROPERTY_IMAGES {
@@ -71,7 +63,7 @@ erDiagram
         string id PK "auth.users id"
         string full_name
         string phone
-        string? whatsapp
+        string whatsapp "nullable"
         string role "user|admin|super_admin"
         bool is_super_admin
         datetime created_at
@@ -93,7 +85,7 @@ erDiagram
         string id PK
         string user_id FK
         string property_id FK
-        datetime? scheduled_visit_at
+        datetime scheduled_visit_at "nullable"
         string status "pending|approved|rejected"
         text message
         datetime created_at
@@ -128,78 +120,64 @@ erDiagram
     }
 ```
 
-**RPC / triggers (annotated, not entities):**
-- `increment_property_views(property_id)` — increments view count on property detail
-- `notify_saved_search_matches()` — trigger on properties insert/update; excludes owner's own searches; bidirectional governorate/district contains matching; 0,0 = missing coordinates; falls back to governorate center
+**RPC / triggers (not entities):**
+- `increment_property_views(property_id)` - increments view count on property detail.
+- `notify_saved_search_matches()` - trigger on properties insert/update; excludes owner's own searches; bidirectional governorate/district contains matching; 0,0 treated as missing coordinates; falls back to governorate center.
 
 **Migrations:** `20261016_initial_schema.sql`, `20261018_sole_publishing_admin.sql`, `20261128_rental_request_visits.sql`, `20261128_saved_searches_and_alerts.sql`, `20261130_property_location_area.sql`, `20261204_property_rooms_type_levels_area_nullable.sql`
 
-## 2. Local Cache — Hive CE + SharedPreferences
+## 2. Local Cache - Hive CE + SharedPreferences
 
 ```mermaid
 erDiagram
-    Box["Hive Box: app_cache"] {
-        string viewed_properties "JSON list, max 100 entries"
-        string favorites_<userId> "JSON list per user"
-        datetime _cached_at "per entry"
+    HIVE_APP_CACHE ||--o{ CACHED_VIEWED_PROPERTY : "viewed_properties JSON list (max 100)"
+    HIVE_APP_CACHE ||--o{ CACHED_FAVORITES : "favorites_userId JSON list"
+
+    HIVE_APP_CACHE {
+        string box_name "app_cache"
+        string viewed_properties_key "viewed_properties"
+        string favorites_key_prefix "favorites_"
+        int max_viewed "100"
     }
 
-    Box ||--o{ CachedProperty : "stores as JSON"
-    Box ||--o{ CachedFavorites : "keyed by userId"
-
-    CachedProperty {
+    CACHED_VIEWED_PROPERTY {
         string id
         string title_ar
         decimal price
         string currency
-        datetime _cached_at
+        datetime cached_at "_cached_at ISO8601"
     }
 
-    CachedFavorites {
-        string userId FK
-        list<Property> properties
+    CACHED_FAVORITES {
+        string user_id FK
+        string properties_json "JSON list of Property"
     }
 
-    SharedPreferences["SharedPreferences (key→value)"] {
+    SHARED_PREFERENCES {
         string settings_governorate
         string settings_district
-        bool? showDemoData "tri-state: true|null; false not persisted"
+        string show_demo_data "tri-state true|null (false not persisted)"
         string currency_code "YER|SAR|USD"
         decimal usd_to_yer_rate "default 250"
         decimal sar_to_yer_rate "default 66.7"
-        string addPropertyStyle "outline|fab"
-        bool notificationsEnabled
-        string defaultMapView "list|map"
-        string textSize "small|medium|large"
+        string add_property_style "outline|fab"
+        bool notifications_enabled
+        string default_map_view "list|map"
+        string text_size "small|medium|large"
     }
 
-    DemoStore["DemoPropertiesGenerator.cachedDemoProperties<br/>440 listings, generated once per process"] {
-        list<Property> properties
-        bool isDemoMode "from AppConfig / SettingsState"
+    DEMO_STORE {
+        string source "DemoPropertiesGenerator.cachedDemoProperties"
+        int listing_count "440"
+        string scope "generated once per process"
     }
 
-    LocalCacheService["LocalCacheService"] {
-        void init() "Hive.initFlutter() + Hive.openBox('app_cache')"
-        void cacheProperty(Property)
-        List<Property> getViewedProperties()
-        Property? getCachedProperty(String id)
-        void cacheFavorites(String userId, List<Property>)
-        List<Property> getCachedFavorites(String userId)
-        void clearUserData() "on sign-out: delete favorites_* + viewed_properties"
-    }
-
-    LocalCacheService ||--|| Box : "uses"
-    LocalCacheService ||--o{ SharedPreferences : "indirectly via SettingsState"
-
-    SharedPreferences ||--o{ DemoStore : "controls demo vs live"
-
-    SupabaseService["SupabaseService<br/>client: SupabaseClient"] {
-        void initialize()
-        PostgrestFilterBuilder from(String table)
-    }
-    SupabaseService ||--o{ Box : "falls back to client when Hive unavailable"
-    StorageService["StorageService<br/>falls back to SupabaseService.client"] {
-        dynamic read/write
-    }
-    StorageService ||--|| SupabaseService : "fallback"
+    SHARED_PREFERENCES ||--o{ DEMO_STORE : "controls demo vs live"
 ```
+
+**Notes (not ERD entities):**
+- `LocalCacheService` (Hive CE): `init()` opens box `app_cache`; caches viewed properties and favorites as JSON; `clearUserData()` deletes `favorites_*` keys and `viewed_properties` on sign-out. Read-only cache (no offline mutation queue).
+- `SupabaseService`: initializes Supabase client; falls back to demo when credentials absent.
+- `StorageService`: falls back to `SupabaseService.client`.
+
+

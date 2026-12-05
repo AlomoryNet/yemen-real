@@ -1,4 +1,4 @@
-# Screen Flow
+﻿# Screen Flow
 
 Mermaid `flowchart TD` of GoRouter navigation for the Yemen Real Estate Portal.
 
@@ -7,18 +7,18 @@ flowchart TD
     %% === App Shell ===
     subgraph Shell["ShellRoute + AppThemeScope (brightness-keyed)"]
         direction TB
-        ShellEntry[("App Entry<br/>main() → ProviderScope")]
+        ShellEntry[("App Entry<br/>main() â†’ ProviderScope")]
         Router["GoRouter<br/>observers: [SentryNavigatorObserver()]"]
         ShellEntry --> Router
     end
 
     %% === Auth Routes ===
-    subgraph Auth["Auth (drawer/rail CTA only — never in app bar / bottom nav / map top bar)"]
+    subgraph Auth["Auth (drawer/rail CTA only â€” never in app bar / bottom nav / map top bar)"]
         direction LR
-        Login["/login<br/>(context.push → context.go post-auth)"]
-        Register["/register<br/>(login↔register uses pushReplacement)"]
+        Login["/login<br/>(context.push â†’ context.go post-auth)"]
+        Register["/register<br/>(loginâ†”register uses pushReplacement)"]
         Forgot["/forgot-password"]
-        Callback["/auth-callback<br/>(type=recovery → in-app new-password form)"]
+        Callback["/auth-callback<br/>(type=recovery â†’ in-app new-password form)"]
         Login <--> Register
         Login --> Forgot
         Register --> Login
@@ -29,8 +29,8 @@ flowchart TD
         direction TB
         Home["/<br/>Home<br/>(inline search + category feeds + publisher CTA)"]
         Map["/map<br/>(full-screen map, floating header, list/map toggle)"]
-        Detail["/property/<id><br/>(top-level route — avoids ShellRoute push crash)"]
-        AddEdit["/add-edit-property<br/>(location picker → form → repo save)"]
+        Detail["/property/{id}<br/>(top-level route â€” avoids ShellRoute push crash)"]
+        AddEdit["/add-edit-property<br/>(location picker â†’ form â†’ repo save)"]
         LocPicker["/location-picker<br/>(deferred, full-screen map)"]
         Contract["/contract<br/>(preview + editor sheet)"]
         Favorites["/favorites"]
@@ -47,16 +47,16 @@ flowchart TD
     %% === Chrome by Breakpoint ===
     subgraph Chrome["Chrome (responsive)"]
         direction TB
-        Desktop["Desktop ≥1100dp<br/>NavigationRail (expanded)<br/>الرئيسية/البحث/الخريطة/المفضلة + عقاراتي/طلبات/الملف الشخصي + لوحة الإدارة<br/>Account section pinned bottom"]
+        Desktop["Desktop >= 1100dp<br/>Expanded NavigationRail<br/>Home/Search/Map/Favorites + My properties/Requests/Profile + Admin<br/>Account section pinned bottom"]
         Mobile["Mobile/Tablet<br/>BottomNav: 2 destinations (Home + My properties)<br/>Drawer: account home + gradient map CTA"]
     end
 
     %% === Deep Links ===
     subgraph DeepLinks["Deep Links"]
         direction LR
-        DL1["yemenreal://property/<id> → /property/<id>"]
-        DL2["yemenreal://login-callback → /auth-callback"]
-        DL3["https://alomory.net/property/*<br/>(HTTPS App Links — pending domain/hosting)"]
+        DL1["yemenreal://property/{id} â†’ /property/{id}"]
+        DL2["yemenreal://login-callback â†’ /auth-callback"]
+        DL3["https://alomory.net/property/*<br/>(HTTPS App Links â€” pending domain/hosting)"]
     end
 
     %% === Back Button Policy ===
@@ -64,7 +64,7 @@ flowchart TD
         direction TB
         BP1["Overlay / sheet pop"]
         BP2["History back (GoRouter canPop/pop)"]
-        BP3["Root: single back → exit snackbar<br/>double back → SystemNavigator.pop()"]
+        BP3["Root: single back â†’ exit snackbar<br/>double back â†’ SystemNavigator.pop()"]
         BP4["Auth routes: pop back to Home (no exit hint)"]
     end
 
@@ -108,3 +108,6 @@ flowchart TD
     class DL1,DL2,DL3 deeplink
     class BP1,BP2,BP3,BP4 back
 ```
+
+
+

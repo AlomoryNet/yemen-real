@@ -1,4 +1,4 @@
-# Architecture Diagrams
+﻿# Architecture Diagrams
 
 This folder contains Mermaid diagrams documenting the Yemen Real Estate Portal architecture.
 
@@ -15,12 +15,12 @@ This folder contains Mermaid diagrams documenting the Yemen Real Estate Portal a
 
 Regenerate when any of these change:
 
-- `lib/config/app_router.dart` — routes, ShellRoute, redirect guards, observers
-- `pubspec.yaml` — dependencies (hive_ce, sentry_flutter, shared_preferences, supabase_flutter, go_router, flutter_riverpod)
-- `lib/models/` — new fields or model classes
-- `lib/repositories/` or `lib/providers/` — new query tables, providers, invalidation patterns
-- `lib/services/local_cache_service.dart` — Hive box keys, TTL, max entries
-- `supabase/migrations/` or `supabase/complete_setup.sql` — new tables, columns, constraints, RPCs, triggers
+- `lib/config/app_router.dart` - routes, ShellRoute, redirect guards, observers
+- `pubspec.yaml` - dependencies (hive_ce, sentry_flutter, shared_preferences, supabase_flutter, go_router, flutter_riverpod)
+- `lib/models/` - new fields or model classes
+- `lib/repositories/` or `lib/providers/` - new query tables, providers, invalidation patterns
+- `lib/services/local_cache_service.dart` - Hive box keys, TTL, max entries
+- `supabase/migrations/` or `supabase/complete_setup.sql` - new tables, columns, constraints, RPCs, triggers
 
 ## Rendering
 

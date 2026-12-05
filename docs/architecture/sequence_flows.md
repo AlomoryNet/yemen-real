@@ -1,4 +1,4 @@
-# Sequence Flows
+﻿# Sequence Flows
 
 Mermaid `sequenceDiagram` blocks for key flows in the Yemen Real Estate Portal.
 
@@ -63,13 +63,13 @@ sequenceDiagram
     end
 
     UI->>CP: getCachedFavorites(userId)
-    CP->>HIVE: box.get('favorites_<userId>')
+    CP->>HIVE: box.get('favorites_userId')
     alt Hit
         HIVE-->>CP: favorites JSON
     else Miss
         CP->>SB: from('saved_searches')... / favorites table
         SB-->>CP: favorite properties
-        CP->>HIVE: box.put('favorites_<userId>', JSON)
+        CP->>HIVE: box.put('favorites_userId', JSON)
         HIVE-->>CP: ok
     end
     CP-->>UI: render favorites
@@ -108,7 +108,7 @@ sequenceDiagram
     participant SDK as Sentry SDK
     participant DSN as String.fromEnvironment('SENTRY_DSN')
 
-    note over DSN: empty → runApp without Sentry<br/>non-empty → SentryFlutter.init
+    note over DSN: empty â†’ runApp without Sentry<br/>non-empty â†’ SentryFlutter.init
     DSN->>SF: options.dsn = sentryDsn<br/>sendDefaultPii = false<br/>tracesSampleRate = 0.2
     SF->>SDK: init
 
@@ -121,3 +121,6 @@ sequenceDiagram
     UI->>SF: captureException()
     SF->>SDK: send event (PII scrubbed via beforeSend)
 ```
+
+
+
