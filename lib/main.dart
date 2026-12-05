@@ -23,7 +23,7 @@ import 'services/map_offline_service.dart';
 import 'services/supabase_service.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
-Future<void> main() async {
+Future<void> _bootstrapApp() async {
   WidgetsFlutterBinding.ensureInitialized();
   if (kIsWeb) usePathUrlStrategy();
 
@@ -62,9 +62,13 @@ Future<void> main() async {
     unawaited(MapOfflineService.configureAmbientCache());
   });
 
+  runApp(const ProviderScope(child: YemenRealEstateApp()));
+}
+
+Future<void> main() async {
   const sentryDsn = String.fromEnvironment('SENTRY_DSN');
   if (sentryDsn.isEmpty) {
-    runApp(const ProviderScope(child: YemenRealEstateApp()));
+    await _bootstrapApp();
     return;
   }
 
@@ -78,7 +82,7 @@ Future<void> main() async {
         return event;
       };
     },
-    appRunner: () => runApp(const ProviderScope(child: YemenRealEstateApp())),
+    appRunner: _bootstrapApp,
   );
 }
 

@@ -361,7 +361,7 @@ Living roadmap. Update as items are completed. Full change history stays in `AGE
       - [x] CI: `.github/workflows/ci.yml` runs `flutter pub get`,
         `flutter analyze` and `flutter test` on pushes to `main` and on PRs,
         using Flutter 3.47.6 stable and Java 17 (2026-11-28, uncommitted).
-      - [x] Production crash reporting (Sentry/Crashlytics). (2026-12-05: added `sentry_flutter`; reads DSN from `String.fromEnvironment('SENTRY_DSN')` only (no default/secret in source), enables Sentry only when DSN is set, sets `sendDefaultPii=false` (beforeSend hook reserved for extra scrubbing), adds `SentryNavigatorObserver`. Sentry CLI handoff code expired before CLI setup; rerun with a fresh handoff code / provide DSN in env.)
+      - [x] Production crash reporting (Sentry/Crashlytics). (2026-12-05: added `sentry_flutter`; reads DSN from `String.fromEnvironment('SENTRY_DSN')` only (no default/secret in source), enables Sentry only when DSN is set, sets `sendDefaultPii=false` (beforeSend hook reserved for extra scrubbing), adds `SentryNavigatorObserver`. CLI auth completed; project `yemen-real` created in `alomory-net`; DSN stored in local `.env` (gitignored). Verification: test exception reached Sentry as YEMEN-REAL-3 (https://alomory-net.sentry.io/issues/165908943/). Fixed zone-mismatch by bootstrapping inside `SentryFlutter.init` appRunner.)
       - [ ] Offline action queue (deferred, documented): queue create/edit/favorite mutations while offline and replay when connectivity returns; requires conflict handling, retry/idempotency, and pending-state UX.
 
   - [ ] **P0 - User-reported issues (2026-12-05)**
