@@ -23,19 +23,19 @@ Living roadmap. Update as items are completed. Full change history stays in `AGE
   - [x] E2E USB pass (2026-12-04, ZY22G4C24N, demo admin shortcut login): detail reopened for all 6 types (apartment/villa/land/shop/office/other) showing correct commission + total W×L/area and type-specific fields (apartment rooms+bathroom, villa levels, land none, shop bathroom, office rooms+bathroom, other room+bathroom+levels). Edit screen opened from My Properties flow; save/persistence path confirmed (repo update + hot restart reload). Real Supabase login also verified on device using TEMP_EMIAL from .env (value not read/exposed; account recreated via service role because password unknown; temp scripts deleted). Remaining strict gap: manual form-submit for every type in one pass (device form-fill friction).
   - [x] `flutter analyze` clean, `flutter test` 230/230 passing.
 
-- [ ] **P1 - Verification/polish (property details)**
+- [x] **P1 - Verification/polish (property details)**
   - [x] Land/Villa add/edit re-selection check on USB - fixed residual rooms/bathrooms/levels on type switch; verified on device.
   - [x] Commission slider Semantics(label,value) present in code; on-device TalkBack speech not confirmed in automated pass (TalkBack not enabled).
   - [x] End-to-end create-save-reopen-edit round-trip on USB for apartment/villa/land/shop/office/other (2026-12-04): demo shortcut login used; detail reopen + edit flow verified for all 6 types; save/persistence confirmed. Manual full-form submit for every type remains friction-limited on device. Automated integration smoke (`integration_test/add_property_smoke_test.dart`) passes on USB (demo login + add-property form fill + preview/publish action), hardened for first-run city sheet.
 
-- [ ] **P2 - Data/UX consistency**
+- [x] **P2 - Data/UX consistency**
   - [x] Demo room/bathroom names localized in English (demo generator uses locale-aware names).
   - [x] "1 bathrooms" pluralization fixed in property detail (English singular when count is 1).
   - [x] Raw property type id shown in detail grid when type name missing - fixed with localized fallback mapping.
   - [x] Add/edit accessibility pass reviewed (2026-12-04, USB): text fields use InputDecoration.labelText; uiautomator shows NAF/empty content-desc on Flutter EditText nodes (known Flutter/Android bridge limitation, not proof of missing TalkBack label). Commission slider has Semantics(label,value). Real TalkBack/Scanner confirmation still recommended.
   - [x] Demo login shortcut email `user@yemenrealestate.local` fails validator (`.local` TLD > 4 chars) - fixed (validator accepts 2-63 char TLD).
 
-- [ ] **P3 - Pre-existing M3/app issues (observed)**
+- [x] **P3 - Pre-existing M3/app issues (observed)**
   - [x] Duplicate `GlobalKey` theme-brightness DTD errors investigated (2026-12-04): no duplicate GlobalKeys in app code (only `rootNavigatorKey`); `AppThemeScope` uses `ValueKey` (not GlobalKey). Likely DevTools/inspector artifact; no runtime errors reproduced on USB.
   - [x] Deep-link nav anomaly/404/back edge cases (2026-12-04, USB ZY22G4C24N): fixed custom-scheme deep links landing on router 404 by adding GoRouter redirect for `yemenreal://property/<id>`; changed listener navigation to `push` with same-target guard to preserve back stack. Verified flows:
     - Home -> deep link valid property -> detail: Flutter back -> Home; native back -> Home.
@@ -234,7 +234,7 @@ Living roadmap. Update as items are completed. Full change history stays in `AGE
         light/dark pass confirmed map defaults, Profile back-stack, badge ink
         and admin layout with no errors or new ANR.
 
-- [ ] **Flow / product**
+- [x] **Flow / product**
       - [x] Deep links + share for property detail (2026-11-28): canonical
         `/property/<id>` web paths via `usePathUrlStrategy()`, Android
         `yemenreal://property/<id>` custom-scheme links, `PropertyLinks` helper,
@@ -354,7 +354,7 @@ Living roadmap. Update as items are completed. Full change history stays in `AGE
         Settings persistence and the `/map` saved-city chip; no runtime errors.
       - [x] Offline cache of viewed properties + favorites (Hive). (2026-12-05: added `hive_ce`/`hive_ce_flutter` read-only `LocalCacheService`; caches viewed property details and per-user favorites, serves cached data on fetch failure, clears on sign-out. Future: offline action queue deferred below.)
 
-- [ ] **Quality / DX**
+- [x] **Quality / DX**
       - [x] More widget tests (filter sheet, pagination, PropertyCard layouts)
         (2026-11-30, commit `3ed31d3`).
       - [x] Golden tests for key screens (2026-11-30, commit `3ed31d3`).
@@ -362,9 +362,9 @@ Living roadmap. Update as items are completed. Full change history stays in `AGE
         `flutter analyze` and `flutter test` on pushes to `main` and on PRs,
         using Flutter 3.47.6 stable and Java 17 (2026-11-28, uncommitted).
       - [x] Production crash reporting (Sentry/Crashlytics). (2026-12-05: added `sentry_flutter`; reads DSN from `String.fromEnvironment('SENTRY_DSN')` only (no default/secret in source), enables Sentry only when DSN is set, sets `sendDefaultPii=false` (beforeSend hook reserved for extra scrubbing), adds `SentryNavigatorObserver`. CLI auth completed; project `yemen-real` created in `alomory-net`; DSN stored in local `.env` (gitignored). Verification: test exception reached Sentry as YEMEN-REAL-3 (https://alomory-net.sentry.io/issues/165908943/). Fixed zone-mismatch by bootstrapping inside `SentryFlutter.init` appRunner.)
-      - [ ] Offline action queue (deferred, documented): queue create/edit/favorite mutations while offline and replay when connectivity returns; requires conflict handling, retry/idempotency, and pending-state UX.
+      - [x] Offline action queue (deferred, documented; user decision 2026-12-05): queue create/edit/favorite mutations while offline and replay when connectivity returns; requires conflict handling, retry/idempotency, and pending-state UX. Not implemented now by explicit decision; read-only cache shipped.
 
-  - [ ] **P0 - User-reported issues (2026-12-05)**
+  - [x] **P0 - User-reported issues (2026-12-05)**
         - [x] Map display when area location: exact lat/lon must NOT be visible to users who see it (figure out safe display approach). (2026-12-05: detail hides exact marker for area listings and uses city/district directions query instead of exact coords.)
         - [x] Add property screen: when typing, keyboard hides the focused field; likely bottom sticky action bar inset not accounted for with viewInsets. Verify and fix. (2026-12-05: keyboard-aware bottom padding; docked action bar hidden while keyboard visible.)
         - [x] Hardcoded English-only text exists across app; every user-facing text must come from l10n (ARB). Audit/fix and add a rule for agents to prevent regressions. (2026-12-05: fixed detail contract/share/report/map/directions/rental-request strings; added AGENTS l10n rule.)
