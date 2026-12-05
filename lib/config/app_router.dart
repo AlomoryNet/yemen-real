@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:yemen_real_estate_portal/core/theme/app_fonts.dart';
 import '../features/admin/presentation/admin_dashboard_screen.dart'
     deferred as admin;
@@ -185,6 +186,7 @@ CustomTransitionPage<void> _tabPage(
 
 final GoRouter appRouter = GoRouter(
   navigatorKey: rootNavigatorKey,
+  observers: [SentryNavigatorObserver()],
   initialLocation: '/',
   redirect: (context, state) {
     final uri = state.uri;

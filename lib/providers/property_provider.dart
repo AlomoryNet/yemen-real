@@ -4,6 +4,7 @@ import '../core/constants/app_constants.dart';
 import '../models/property.dart';
 import '../models/user_property_stats.dart';
 import '../repositories/property_repository.dart';
+import '../services/local_cache_service.dart';
 import '../services/supabase_service.dart';
 
 final propertyRepositoryProvider = Provider<PropertyRepository>((ref) {
@@ -197,7 +198,15 @@ final propertyDetailProvider = FutureProvider.family<Property, String>((
   id,
 ) async {
   final repo = ref.watch(propertyRepositoryProvider);
-  return await repo.getPropertyById(id);
+  try {
+    final property = await repo.getPropertyById(id);
+    await LocalCacheService.cacheProperty(property);
+    return property;
+  } catch (e) {
+    final cached = LocalCacheService.getCachedProperty(id);
+    if (cached != null) return cached;
+    rethrow;
+  }
 });
 
 // User Properties Provider (full list, kept for small/cache-only callers)

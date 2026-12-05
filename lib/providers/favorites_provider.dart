@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/property.dart';
+import '../services/local_cache_service.dart';
 import 'auth_provider.dart';
 import 'property_provider.dart';
 
@@ -21,9 +22,15 @@ class FavoritesNotifier extends StateNotifier<AsyncValue<List<Property>>> {
     try {
       final repo = _ref.read(propertyRepositoryProvider);
       final list = await repo.getUserFavorites(authState.user!.id);
+      await LocalCacheService.cacheFavorites(authState.user!.id, list);
       state = AsyncValue.data(list);
     } catch (e, st) {
-      state = AsyncValue.error(e, st);
+      final cached = LocalCacheService.getCachedFavorites(authState.user!.id);
+      if (cached.isNotEmpty) {
+        state = AsyncValue.data(cached);
+      } else {
+        state = AsyncValue.error(e, st);
+      }
     }
   }
 

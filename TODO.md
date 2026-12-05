@@ -352,7 +352,7 @@ Living roadmap. Update as items are completed. Full change history stays in `AGE
         covered by a regression. `flutter analyze` clean, `flutter test`
         224/224. USB `ZY22G4C24N` verified denied and granted first-run paths,
         Settings persistence and the `/map` saved-city chip; no runtime errors.
-      - Offline cache of viewed properties + favorites (Hive).
+      - [x] Offline cache of viewed properties + favorites (Hive). (2026-12-05: added `hive_ce`/`hive_ce_flutter` read-only `LocalCacheService`; caches viewed property details and per-user favorites, serves cached data on fetch failure, clears on sign-out. Future: offline action queue deferred below.)
 
 - [ ] **Quality / DX**
       - [x] More widget tests (filter sheet, pagination, PropertyCard layouts)
@@ -361,15 +361,16 @@ Living roadmap. Update as items are completed. Full change history stays in `AGE
       - [x] CI: `.github/workflows/ci.yml` runs `flutter pub get`,
         `flutter analyze` and `flutter test` on pushes to `main` and on PRs,
         using Flutter 3.47.6 stable and Java 17 (2026-11-28, uncommitted).
-      - Production crash reporting (Sentry/Crashlytics).
+      - [x] Production crash reporting (Sentry/Crashlytics). (2026-12-05: added `sentry_flutter`; reads DSN from `String.fromEnvironment('SENTRY_DSN')` only (no default/secret in source), enables Sentry only when DSN is set, sets `sendDefaultPii=false` (beforeSend hook reserved for extra scrubbing), adds `SentryNavigatorObserver`. Sentry CLI handoff code expired before CLI setup; rerun with a fresh handoff code / provide DSN in env.)
+      - [ ] Offline action queue (deferred, documented): queue create/edit/favorite mutations while offline and replay when connectivity returns; requires conflict handling, retry/idempotency, and pending-state UX.
 
   - [ ] **P0 - User-reported issues (2026-12-05)**
-        - [ ] Map display when area location: exact lat/lon must NOT be visible to users who see it (figure out safe display approach).
-        - [ ] Add property screen: when typing, keyboard hides the focused field; likely bottom sticky action bar inset not accounted for with viewInsets. Verify and fix.
-        - [ ] Hardcoded English-only text exists across app; every user-facing text must come from l10n (ARB). Audit/fix and add a rule for agents to prevent regressions.
-        - [ ] Property screen bottom contact info shows phone/WhatsApp as [digits][+] in Arabic (wrong direction). Fix number display. Also ownership pledge checkbox below numbers must be explicitly ticked by user (do not allow preview/publish without ticking).
+        - [x] Map display when area location: exact lat/lon must NOT be visible to users who see it (figure out safe display approach). (2026-12-05: detail hides exact marker for area listings and uses city/district directions query instead of exact coords.)
+        - [x] Add property screen: when typing, keyboard hides the focused field; likely bottom sticky action bar inset not accounted for with viewInsets. Verify and fix. (2026-12-05: keyboard-aware bottom padding; docked action bar hidden while keyboard visible.)
+        - [x] Hardcoded English-only text exists across app; every user-facing text must come from l10n (ARB). Audit/fix and add a rule for agents to prevent regressions. (2026-12-05: fixed detail contract/share/report/map/directions/rental-request strings; added AGENTS l10n rule.)
+        - [x] Property screen bottom contact info shows phone/WhatsApp as [digits][+] in Arabic (wrong direction). Fix number display. Also ownership pledge checkbox below numbers must be explicitly ticked by user (do not allow preview/publish without ticking). (2026-12-05: phone/WhatsApp inputs and review phone render LTR; pledge defaults unchecked and required before preview/save.)
         - [x] Edit functionality does not work in property screen at all in demo mode; verify in demo and real-data modes and fix. (2026-12-05: fixed My Properties edit flow to await edit result and reload; save/edit now invalidates map/dashboard providers. Real-data path uses same repo update logic; demo repo update path verified by code.)
-        - [ ] Deleting a property removes it from My Properties but still shows on map screen (tested demo mode). Verify in demo and real-data modes and fix cache/invalidation behavior.
+        - [x] Deleting a property removes it from My Properties but still shows on map screen (tested demo mode). Verify in demo and real-data modes and fix cache/invalidation behavior. (2026-12-05: invalidate map/dashboard providers after My Properties mutations and add/edit saves.)
 
   [ ] **Things to be Fixed**
       - [x] The setting button in the drawer should be replaced in posission with the sign out button, now its signout -> setting, it should be setting -> signout. (2026-12-04: reordered drawer footer to Settings above Logout/Login; USB verified drawer order and Settings tap opens Settings.)

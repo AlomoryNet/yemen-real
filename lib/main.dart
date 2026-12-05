@@ -18,10 +18,12 @@ import 'l10n/app_localizations.dart';
 import 'providers/auth_provider.dart' hide AuthState;
 import 'providers/demo_mode_provider.dart';
 import 'providers/settings_provider.dart';
+import 'services/local_cache_service.dart';
 import 'services/map_offline_service.dart';
 import 'services/supabase_service.dart';
+import 'package:sentry_flutter/sentry_flutter.dart';
 
-void main() async {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   if (kIsWeb) usePathUrlStrategy();
 
@@ -31,6 +33,13 @@ void main() async {
 
   // Initialize Supabase backend service with graceful fallback
   await SupabaseService.initialize();
+
+  // Local read-only cache for viewed properties/favorites (Hive CE).
+  try {
+    await LocalCacheService.init();
+  } catch (e) {
+    debugPrint('Local cache init failed: $e');
+  }
 
   // Identify this app in OpenFreeMap access logs. MapLibre native owns the
   // User-Agent header, so a custom header is the available app identifier.
@@ -53,7 +62,24 @@ void main() async {
     unawaited(MapOfflineService.configureAmbientCache());
   });
 
-  runApp(const ProviderScope(child: YemenRealEstateApp()));
+  const sentryDsn = String.fromEnvironment('SENTRY_DSN');
+  if (sentryDsn.isEmpty) {
+    runApp(const ProviderScope(child: YemenRealEstateApp()));
+    return;
+  }
+
+  await SentryFlutter.init(
+    (options) {
+      options.dsn = sentryDsn;
+      options.sendDefaultPii = false;
+      options.tracesSampleRate = 0.2;
+      options.beforeSend = (event, hint) {
+        // sendDefaultPii is disabled; keep hook for future scrubbing.
+        return event;
+      };
+    },
+    appRunner: () => runApp(const ProviderScope(child: YemenRealEstateApp())),
+  );
 }
 
 class YemenRealEstateApp extends ConsumerStatefulWidget {
