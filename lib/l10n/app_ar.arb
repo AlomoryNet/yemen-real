@@ -1243,5 +1243,8 @@
   "addprop_type_room": "غرفة",
   "addprop_type_bathroom": "حمام",
   "detail_directions": "الاتجاهات",
-  "detail_area_location_note": "منطقة تقريبية — يتم إخفاء الموقع الدقيق للخصوصية."
+  "detail_area_location_note": "منطقة تقريبية — يتم إخفاء الموقع الدقيق للخصوصية.",
+  "detail_view_contract": "العقد",
+  "detail_report": "إبلاغ",
+  "detail_share": "مشاركة"
 }

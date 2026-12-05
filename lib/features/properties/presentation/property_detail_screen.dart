@@ -595,7 +595,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                   size: 20,
                 ),
                 label: Text(
-                  'Contract',
+                  context.l10n.detail_view_contract,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppFonts.cairo(
@@ -620,7 +620,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                     color: colors.error,
                   ),
                   label: Text(
-                    'Report',
+                    context.l10n.detail_report,
                     style: AppFonts.cairo(
                       textStyle: textTheme.labelLarge,
                       color: colors.error,
@@ -661,7 +661,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                     color: colors.onSurfaceVariant,
                   ),
                   label: Text(
-                    'Share',
+                    context.l10n.detail_share,
                     style: AppFonts.cairo(
                       textStyle: textTheme.labelLarge,
                       color: colors.onSurfaceVariant,
@@ -1118,7 +1118,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                         ),
                         icon: const Icon(Icons.map_rounded, size: 16),
                         label: Text(
-                          'Map',
+                          context.l10n.map,
                           style: AppFonts.cairo(
                             textStyle: textTheme.labelLarge,
                           ),

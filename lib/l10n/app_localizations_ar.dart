@@ -3711,4 +3711,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get detail_area_location_note => 'منطقة تقريبية — يتم إخفاء الموقع الدقيق للخصوصية.';
+
+  @override
+  String get detail_view_contract => 'العقد';
+
+  @override
+  String get detail_report => 'إبلاغ';
+
+  @override
+  String get detail_share => 'مشاركة';
 }

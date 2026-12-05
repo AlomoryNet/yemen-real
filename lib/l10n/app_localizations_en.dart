@@ -3711,4 +3711,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get detail_area_location_note => 'Approximate area — exact location is hidden for privacy.';
+
+  @override
+  String get detail_view_contract => 'Contract';
+
+  @override
+  String get detail_report => 'Report';
+
+  @override
+  String get detail_share => 'Share';
 }

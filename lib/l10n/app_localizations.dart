@@ -7462,6 +7462,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Approximate area — exact location is hidden for privacy.'**
   String get detail_area_location_note;
+
+  /// No description provided for @detail_view_contract.
+  ///
+  /// In en, this message translates to:
+  /// **'Contract'**
+  String get detail_view_contract;
+
+  /// No description provided for @detail_report.
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get detail_report;
+
+  /// No description provided for @detail_share.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get detail_share;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

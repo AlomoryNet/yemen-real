@@ -1243,5 +1243,8 @@
   "addprop_type_room": "Room",
   "addprop_type_bathroom": "Bathroom",
   "detail_directions": "Directions",
-  "detail_area_location_note": "Approximate area — exact location is hidden for privacy."
+  "detail_area_location_note": "Approximate area — exact location is hidden for privacy.",
+  "detail_view_contract": "Contract",
+  "detail_report": "Report",
+  "detail_share": "Share"
 }

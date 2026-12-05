@@ -458,6 +458,7 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
         _buildReviewItem(
           context.l10n.addprop_review_phone_label,
           _phoneController.text.trim(),
+          valueDirection: TextDirection.ltr,
         ),
         _buildReviewItem(
           context.l10n.addprop_review_status_label,
@@ -586,7 +587,7 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
     );
   }
 
-  Widget _buildReviewItem(String label, String value) {
+  Widget _buildReviewItem(String label, String value, {TextDirection? valueDirection}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
       child: Row(
@@ -610,6 +611,8 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
             flex: 3,
             child: Text(
               value,
+              textDirection: valueDirection,
+              textAlign: valueDirection == TextDirection.ltr ? TextAlign.left : null,
               style: AppFonts.cairo(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
