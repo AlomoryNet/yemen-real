@@ -3705,4 +3705,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get addprop_type_bathroom => 'حمام';
+
+  @override
+  String get detail_directions => 'الاتجاهات';
+
+  @override
+  String get detail_area_location_note => 'منطقة تقريبية — يتم إخفاء الموقع الدقيق للخصوصية.';
 }

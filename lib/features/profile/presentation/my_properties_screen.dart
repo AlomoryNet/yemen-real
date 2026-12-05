@@ -499,7 +499,11 @@ class _MyPropertiesScreenState extends ConsumerState<MyPropertiesScreen> {
       return;
     }
     if (action == 'edit') {
-      context.push('/add-property', extra: prop);
+      final result = await context.push<bool>('/add-property', extra: prop);
+      if (result == true && mounted) {
+        _invalidatePropertyCaches();
+        ref.read(userPropertiesPaginatorProvider(userId).notifier).loadFirstPage();
+      }
       return;
     }
     if (action == 'view') {
@@ -517,6 +521,18 @@ class _MyPropertiesScreenState extends ConsumerState<MyPropertiesScreen> {
     } else if (action == 'delete') {
       await repo.deleteProperty(prop.id);
     }
+    _invalidatePropertyCaches();
     ref.read(userPropertiesPaginatorProvider(userId).notifier).loadFirstPage();
+  }
+
+  void _invalidatePropertyCaches() {
+    ref.invalidate(featuredPropertiesProvider);
+    ref.invalidate(allMapPropertiesProvider);
+    ref.invalidate(propertiesForSaleProvider);
+    ref.invalidate(propertiesForRentProvider);
+    ref.invalidate(featuredCountProvider);
+    ref.invalidate(propertiesForSaleCountProvider);
+    ref.invalidate(propertiesForRentCountProvider);
+    ref.invalidate(searchPropertiesProvider);
   }
 }

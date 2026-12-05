@@ -3705,4 +3705,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addprop_type_bathroom => 'Bathroom';
+
+  @override
+  String get detail_directions => 'Directions';
+
+  @override
+  String get detail_area_location_note => 'Approximate area — exact location is hidden for privacy.';
 }

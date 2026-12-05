@@ -77,7 +77,7 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
   String _dealType = AppConstants.dealSale;
   String _propertyTypeId = 'apartment';
   String _currency = AppConstants.currencyYer;
-  bool _hasOwnershipPledge = true;
+  bool _hasOwnershipPledge = false;
   double _commissionRate = 0;
   final List<_RoomFormData> _rooms = [];
 
@@ -150,7 +150,7 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
       _currency = AppConstants.supportedCurrencies.contains(p.currency)
           ? p.currency
           : AppConstants.currencyYer;
-      _hasOwnershipPledge = p.hasOwnershipPledge;
+      _hasOwnershipPledge = false; // require explicit confirmation each submit/edit
       _commissionRate = p.commissionRate ?? 0;
       _imageUrls.addAll(p.images.map((img) => img.imageUrl));
       _rooms.addAll(p.rooms.map(_RoomFormData.fromRoom));
@@ -378,6 +378,8 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
     String? Function(String?)? validator,
     ValueChanged<String>? onChanged,
     bool readOnly = false,
+    TextDirection? textDirection,
+    TextAlign textAlign = TextAlign.start,
   }) {
     return TextFormField(
       controller: controller,
@@ -387,6 +389,8 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
       validator: validator,
       onChanged: onChanged,
       readOnly: readOnly,
+      textDirection: textDirection,
+      textAlign: textAlign,
       style: AppFonts.cairo(fontSize: 14, color: AppColors.textPrimary),
       decoration: InputDecoration(
         labelText: label,
@@ -774,11 +778,14 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
         await repo.updateProperty(updated);
       }
 
-      ref.refresh(searchPropertiesProvider);
-      ref.refresh(allMapPropertiesProvider);
-      ref.refresh(featuredPropertiesProvider);
-      ref.refresh(propertiesForSaleProvider);
-      ref.refresh(propertiesForRentProvider);
+      ref.invalidate(searchPropertiesProvider);
+      ref.invalidate(allMapPropertiesProvider);
+      ref.invalidate(featuredPropertiesProvider);
+      ref.invalidate(propertiesForSaleProvider);
+      ref.invalidate(propertiesForRentProvider);
+      ref.invalidate(featuredCountProvider);
+      ref.invalidate(propertiesForSaleCountProvider);
+      ref.invalidate(propertiesForRentCountProvider);
 
       setState(() => _isSaving = false);
 
@@ -1780,6 +1787,8 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
                 keyboardType: TextInputType.phone,
                 textInputAction: TextInputAction.next,
                 validator: Validators.phone,
+                textDirection: TextDirection.ltr,
+                textAlign: TextAlign.left,
               ),
             ),
             const SizedBox(width: 12),
@@ -1790,6 +1799,8 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
                 hint: context.l10n.addprop_whatsapp_hint,
                 keyboardType: TextInputType.phone,
                 textInputAction: TextInputAction.done,
+                textDirection: TextDirection.ltr,
+                textAlign: TextAlign.left,
               ),
             ),
           ],
@@ -2039,6 +2050,7 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
     }
 
     final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
+    final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
 
     return Scaffold(
       appBar: AppHeader(title: context.l10n.title_add_property, showBack: true),
@@ -2050,9 +2062,9 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
               child: SingleChildScrollView(
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
-                // Clearance for the docked action bar so the last field and the
-                // keyboard never sit underneath it.
-                padding: EdgeInsets.only(bottom: 96 + bottomInset),
+                // Clearance for the docked action bar + keyboard so focused
+                // fields can scroll above both.
+                padding: EdgeInsets.only(bottom: 120 + bottomInset + (keyboardInset > 0 ? 16 : 0)),
                 child: Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 760),
@@ -2088,12 +2100,13 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
                 ),
               ),
             ),
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: _actionBar(context),
-            ),
+            if (keyboardInset == 0)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: _actionBar(context),
+              ),
           ],
         ),
       ),

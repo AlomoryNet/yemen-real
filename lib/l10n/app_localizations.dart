@@ -7450,6 +7450,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Bathroom'**
   String get addprop_type_bathroom;
+
+  /// No description provided for @detail_directions.
+  ///
+  /// In en, this message translates to:
+  /// **'Directions'**
+  String get detail_directions;
+
+  /// No description provided for @detail_area_location_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Approximate area — exact location is hidden for privacy.'**
+  String get detail_area_location_note;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

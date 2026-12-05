@@ -15,7 +15,11 @@ demo/offline fallback (DemoPropertiesGenerator). State: Riverpod. Routing: GoRou
 6. User is Arabic-first; UI strings are hardcoded Arabic (no l18n/i18n — do not expect runtime
    translations and do not flip locale expecting translated strings).
 7. No destructive deletions of docs files without explicit per-item user approval.
-8. SECRETS: never copy any value from `.env` (or any untracked secret file) into a
+8. L10N: every user-facing string (labels, hints, buttons, tooltips, snackbars, dialogs,
+   empty/error states, semantic labels) MUST come from ARB l10n keys (`context.l10n.*`).
+   Do not hardcode English/Arabic text in widgets. When adding text, add keys to both
+   `lib/l10n/app_en.arb` and `lib/l10n/app_ar.arb` and regenerate (`flutter gen-l10n`).
+9. SECRETS: never copy any value from `.env` (or any untracked secret file) into a
    tracked file — not into Dart, SQL, tests, docs, comments, migrations or reports.
    `String.fromEnvironment('NAME')` is the ONLY allowed reference to an env variable
    name; it must have no literal/default value in source. `.env` and `*.env` stay
@@ -23,16 +27,16 @@ demo/offline fallback (DemoPropertiesGenerator). State: Riverpod. Routing: GoRou
    anon/service keys, tokens and credentials and redact them (never delete docs
    files wholesale). Runtime reads via `--dart-define-from-file=.env` are fine;
    printing, logging or committing the values is not.
-9. RELEASES: when the user says "create new release", always publish the GitHub
+10. RELEASES: when the user says "create new release", always publish the GitHub
    release with both the generated source archives AND an APK asset. Build the APK
    from the pushed tag and upload it to that same release. Debug signing is the
    current fallback (there is no keystore in the repo); ask for signing details if
    a properly signed APK is required.
 
-10. SCOPE: do not modify, deploy, configure, commit or push anything outside this
+11. SCOPE: do not modify, deploy, configure, commit or push anything outside this
     Flutter repo without explicit per-action permission. Read-only checks are OK
     only when the user asks for them (e.g. checking the published assetlinks URL).
-11. CLEANLINESS: never leave scratch files in the repo. Write logs/dumps/screenshots to
+12. CLEANLINESS: never leave scratch files in the repo. Write logs/dumps/screenshots to
     `C:\Users\komar\AppData\Local\Temp\opencode\` (or `$env:TEMP`), delete them when done, and
     never commit `.txt`/`.png`/`.log`/`.json` junk at the repo root. Root scratch output is
     gitignored, but that is a safety net, not a licence to litter.

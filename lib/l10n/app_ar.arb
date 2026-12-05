@@ -1241,5 +1241,7 @@
   "addprop_dimension_required": "أدخل طولاً وعرضاً واحداً على الأقل (إجمالي أو غرفة/حمام).",
   "addprop_total_dims_required_with_rooms": "الطول والعرض الإجمالي مطلوبان عند إضافة غرف أو حمامات.",
   "addprop_type_room": "غرفة",
-  "addprop_type_bathroom": "حمام"
+  "addprop_type_bathroom": "حمام",
+  "detail_directions": "الاتجاهات",
+  "detail_area_location_note": "منطقة تقريبية — يتم إخفاء الموقع الدقيق للخصوصية."
 }

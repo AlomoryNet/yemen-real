@@ -65,8 +65,8 @@ class ExternalContactButtons extends StatelessWidget {
           Expanded(
             child: ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF25D366), // WhatsApp Green
-                foregroundColor: Colors.white,
+                backgroundColor: const Color(0xFF25D366), // WhatsApp brand
+                foregroundColor: AppColors.textLight,
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),

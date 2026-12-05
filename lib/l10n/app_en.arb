@@ -1241,5 +1241,7 @@
   "addprop_dimension_required": "Enter at least one width and length pair (total or room/bathroom).",
   "addprop_total_dims_required_with_rooms": "Total width and length are required when rooms or bathrooms are added.",
   "addprop_type_room": "Room",
-  "addprop_type_bathroom": "Bathroom"
+  "addprop_type_bathroom": "Bathroom",
+  "detail_directions": "Directions",
+  "detail_area_location_note": "Approximate area — exact location is hidden for privacy."
 }

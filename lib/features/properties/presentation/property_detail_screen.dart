@@ -554,7 +554,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                   ),
                   icon: const Icon(Icons.assignment_outlined, size: 20),
                   label: Text(
-                    'Rental request',
+                    context.l10n.detail_send_rental_request,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppFonts.cairo(textStyle: textTheme.labelLarge),
@@ -993,8 +993,9 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                                 ],
                               ),
                             ),
-                          FlutterMapAdapter(
-                            child: MarkerLayer(
+                          if (!property.isAreaLocation)
+                            FlutterMapAdapter(
+                              child: MarkerLayer(
                               markers: [
                                 Marker(
                                   point: latLng,
@@ -1136,14 +1137,22 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                         ),
                         icon: const Icon(Icons.directions_outlined, size: 16),
                         label: Text(
-                          'Directions',
+                          context.l10n.detail_directions,
                           style: AppFonts.cairo(
                             textStyle: textTheme.labelLarge,
                           ),
                         ),
                         onPressed: () async {
+                          final query = property.isAreaLocation
+                              ? [
+                                  if (property.district.trim().isNotEmpty)
+                                    property.district.trim(),
+                                  property.city.trim(),
+                                  'Yemen',
+                                ].join(', ')
+                              : '${coords.$1},${coords.$2}';
                           final gmapsUri = Uri.parse(
-                            'https://www.google.com/maps/search/?api=1&query=${coords.$1},${coords.$2}',
+                            'https://www.google.com/maps/search/?api=1&query=${Uri.encodeComponent(query)}',
                           );
                           if (await canLaunchUrl(gmapsUri)) {
                             await launchUrl(

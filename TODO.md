@@ -363,6 +363,14 @@ Living roadmap. Update as items are completed. Full change history stays in `AGE
         using Flutter 3.47.6 stable and Java 17 (2026-11-28, uncommitted).
       - Production crash reporting (Sentry/Crashlytics).
 
+  - [ ] **P0 - User-reported issues (2026-12-05)**
+        - [ ] Map display when area location: exact lat/lon must NOT be visible to users who see it (figure out safe display approach).
+        - [ ] Add property screen: when typing, keyboard hides the focused field; likely bottom sticky action bar inset not accounted for with viewInsets. Verify and fix.
+        - [ ] Hardcoded English-only text exists across app; every user-facing text must come from l10n (ARB). Audit/fix and add a rule for agents to prevent regressions.
+        - [ ] Property screen bottom contact info shows phone/WhatsApp as [digits][+] in Arabic (wrong direction). Fix number display. Also ownership pledge checkbox below numbers must be explicitly ticked by user (do not allow preview/publish without ticking).
+        - [x] Edit functionality does not work in property screen at all in demo mode; verify in demo and real-data modes and fix. (2026-12-05: fixed My Properties edit flow to await edit result and reload; save/edit now invalidates map/dashboard providers. Real-data path uses same repo update logic; demo repo update path verified by code.)
+        - [ ] Deleting a property removes it from My Properties but still shows on map screen (tested demo mode). Verify in demo and real-data modes and fix cache/invalidation behavior.
+
   [ ] **Things to be Fixed**
       - [x] The setting button in the drawer should be replaced in posission with the sign out button, now its signout -> setting, it should be setting -> signout. (2026-12-04: reordered drawer footer to Settings above Logout/Login; USB verified drawer order and Settings tap opens Settings.)
       - [x] Downloading the map in the settings screen should work in the backgroud in case user closes the app, the map will continue downloading with no problem. (2026-12-04: moved offline download state/subscription to app-level `mapOfflineDownloadProvider` so download continues when leaving Settings; reopening Settings reattaches to progress. On process kill, existing downloaded region is detected on restart; mid-download resume depends on MapLibre native behavior.)
